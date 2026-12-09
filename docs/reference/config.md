@@ -140,8 +140,26 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `recall.settle_seconds` | `600` | `navyk recall index` leaves a transcript alone while it changed less than this many seconds ago, because the session may still run. |
 | `recall.index_batch_max` | `500` | Most sessions one `navyk recall index` run reads. The next run continues. |
 | `recall.timeout_seconds` | `5` | Seconds the index waits for another process that holds its file, so the SessionEnd hook stays short. |
+| `recall.show_window` | `2` | Passages shown on each side of a hit by `navyk recall show --around`, or after the first one without it, when --window is not given. |
+| `recall.show_window_max` | `8` | Most passages --window may ask for on each side. |
+| `recall.show_passage_chars` | `1200` | Longest passage `navyk recall show` prints, in characters. The rest is cut. |
 | `recall.redaction_mark` | `"[redacted]"` | What replaces a secret in stored text. |
 | `recall.redact_patterns` | 10 items, see defaults.toml | Secrets, as regular expressions, matched without regard to case. Recall takes them out of text before it is stored, and the writer refuses a proposal that holds one. A net for the obvious ones: others pass. |
+
+## Section audit
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `audit.user_folder` | `"~/.claude/skills"` | The user-level skills folder that `navyk audit` reads when no path is given, next to the project's own. `~` is the home folder. |
+| `audit.max_files` | `200` | Most files of one skill that the audit reads. A skill with more is reported as not fully scanned. |
+| `audit.max_file_bytes` | `200000` | Largest file the audit reads, in bytes. A larger one is reported as not scanned. |
+| `audit.name_chars` | `80` | Longest skill name the audit prints, in characters. |
+
+## Section learn
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `learn.command_names` | `["navyk:learn"]` | Slash command names that count as the owner asking to learn. The arguments of such a command are the owner's request. |
 
 ## Section logs
 

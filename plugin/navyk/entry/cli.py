@@ -29,13 +29,16 @@ from navyk.app.setup import run_setup
 from navyk.app.skills_view import survey
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result
-from navyk.entry import explain_cli, log_cli, problems_cli, recall_cli
+from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_cli
 from navyk.entry.compose import build_deps, catalog_for
-from navyk.entry.format import outcome_line, skills_json, skills_text
+from navyk.entry.format import outcome_line, queue_lines, skills_json, skills_text
 
 # `approve --show` and `staged` only read, so they stay open to the agent.
-_OWNER_ONLY = frozenset(
-    {"approve", "reject", "rollback", "restore", "retry", "requeue", "apply", "apply-curator"}
+_OWNER_ONLY = (
+    frozenset(
+        {"approve", "reject", "rollback", "restore", "retry", "requeue", "apply", "apply-curator"}
+    )
+    | library_cli.OWNER_ONLY
 )
 
 type Command = Callable[[Deps, argparse.Namespace, TextIO], Result[None]]
@@ -73,16 +76,7 @@ def _doctor(deps: Deps, out: TextIO) -> Result[None]:
 
 
 def _queue(deps: Deps, out: TextIO) -> Result[None]:
-    rows = sorted(deps.queue.rows(), key=lambda r: r.ended_at)
-    out.writelines(
-        deps.catalog.msg(
-            "cli.queue_row", id=row.session_id, calls=row.tool_calls, title=row.title or "-"
-        )
-        + "\n"
-        for row in rows
-    )
-    if not rows:
-        out.write(deps.catalog.msg("cli.queue_empty") + "\n")
+    out.writelines(line + "\n" for line in queue_lines(deps.catalog, list(deps.queue.rows())))
     return Ok(None)
 
 
@@ -270,6 +264,7 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
     table["log"] = log_cli.run
     recall_cli.add_arguments(sub.add_parser("recall"))
     table["recall"] = recall_cli.run
+    library_cli.register(sub, table)
     for name in _OWNER_ONLY:
         sub.choices[name].add_argument("--code", default=None, help="the owner code")
     return parser, table
@@ -294,6 +289,7 @@ def main(plugin_root: str, argv: list[str], out: TextIO = sys.stdout) -> int:
         return 1
     done = _owner_gate(deps.value, args) or table[args.command](deps.value, args, out)
     if isinstance(done, Err):
-        out.write(deps.value.catalog.describe(done.failure) + "\n")
+        if done.failure.code not in library_cli.QUIET:
+            out.write(deps.value.catalog.describe(done.failure) + "\n")
         return 1
     return 0

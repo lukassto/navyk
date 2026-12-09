@@ -28,6 +28,9 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 - [Approve a proposal](how-to/approve.md)
 - [Roll back a change](how-to/rollback.md)
 - [Search past sessions](how-to/search-past-sessions.md): the opt-in local recall index
+- [Learn a skill from a source](how-to/learn-a-skill.md): `/navyk:learn` and `navyk learn-apply`
+- [Adopt a hand-written skill](how-to/adopt-a-skill.md): `navyk adopt` and `navyk unadopt`
+- [Audit skills](how-to/audit-skills.md): `navyk audit`, an advisory scan of any skills folder
 - [Restore an archived skill](how-to/restore-a-skill.md)
 - [See your skills](how-to/see-your-skills.md)
 - [See what navyk did](how-to/see-what-navyk-did.md): `navyk log`, one timeline of every record
@@ -101,3 +104,6 @@ Each major choice has one record.
 - [0032: Logs are bounded behind a port, and every problem leaves a row](adr/0032-bounded-logs-and-a-problem-record.md)
 - [0036: Drafts live outside the .claude folder](adr/0036-drafts-live-outside-the-claude-folder.md)
 - [0037: Learning is automatic by default, and taint has two tiers](adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)
+- [0038: Lessons are linted for shape, and skills carry usage signals](adr/0038-lessons-are-linted-for-shape-and-skills-carry-usage-signals.md)
+- [0039: Adopting hand-written skills is an owner decision through the writer](adr/0039-adopting-hand-written-skills.md)
+- [0040: Learning from a source on request goes through the same writer](adr/0040-learn-on-request-through-the-same-writer.md)

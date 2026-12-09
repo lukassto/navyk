@@ -6,14 +6,17 @@ import os
 import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from navyk.core.recall import (
     MARK_CLOSE,
     MARK_OPEN,
     RecallDoc,
     RecallHit,
+    RecallPassage,
     RecallQuery,
     RecallStats,
+    RecallWindow,
     make_snippet,
     match_expression,
     occurrences,
@@ -137,15 +140,41 @@ class SqliteRecall:
         with self._open() as conn:
             fts = self._has_fts_table(conn)
             rows = self._fts_rows(conn, query) if fts else self._scan_rows(conn, query)
-        hits: dict[str, RecallHit] = {}
-        for session_id, project, day, tainted, snippet in rows:
-            hits.setdefault(session_id, RecallHit(session_id, project, day, snippet, bool(tainted)))
-        return list(hits.values())[: query.limit]
+            first: dict[str, tuple[Any, ...]] = {}
+            for row in rows:
+                first.setdefault(row[0], row)
+            return [
+                RecallHit(sid, project, day, snippet, bool(tainted), self._number(conn, sid, pid))
+                for sid, project, day, tainted, snippet, pid in list(first.values())[: query.limit]
+            ]
 
-    def _fts_rows(self, conn: sqlite3.Connection, query: RecallQuery) -> list[tuple[str, ...]]:
+    @staticmethod
+    def _number(conn: sqlite3.Connection, session_id: str, passage_id: object) -> int:
+        """The 1-based position of a passage inside its session."""
+        sql = "SELECT COUNT(*) FROM passages WHERE session_id = ? AND id <= ?"
+        return int(conn.execute(sql, (session_id, passage_id)).fetchone()[0])
+
+    def window(self, session_id: str, first: int, last: int) -> RecallWindow | None:
+        if not self._path.is_file():
+            return None
+        with self._open() as conn:
+            row = conn.execute(
+                "SELECT project, day, tainted, passages FROM sessions WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            rows = conn.execute(
+                "SELECT role, text FROM passages WHERE session_id = ? ORDER BY id LIMIT ? OFFSET ?",
+                (session_id, max(last - first + 1, 0), max(first - 1, 0)),
+            ).fetchall()
+        shown = tuple(RecallPassage(first + i, role, text) for i, (role, text) in enumerate(rows))
+        return RecallWindow(session_id, row[0], row[1], bool(row[2]), int(row[3]), shown)
+
+    def _fts_rows(self, conn: sqlite3.Connection, query: RecallQuery) -> list[tuple[Any, ...]]:
         sql = f"""
             SELECT s.session_id, s.project, s.day, s.tainted,
-                   snippet(passages_fts, 0, :open, :close, :gap, :tokens)
+                   snippet(passages_fts, 0, :open, :close, :gap, :tokens), p.id
             FROM passages_fts
             JOIN passages p ON p.id = passages_fts.rowid
             JOIN sessions s ON s.session_id = p.session_id
@@ -164,10 +193,10 @@ class SqliteRecall:
         }
         return conn.execute(sql, params).fetchall()
 
-    def _scan_rows(self, conn: sqlite3.Connection, query: RecallQuery) -> list[tuple[str, ...]]:
+    def _scan_rows(self, conn: sqlite3.Connection, query: RecallQuery) -> list[tuple[Any, ...]]:
         like = " AND ".join(f"fold(p.text) LIKE :t{i} ESCAPE '\\'" for i in range(len(query.terms)))
         sql = f"""
-            SELECT s.session_id, s.project, s.day, s.tainted, p.text
+            SELECT s.session_id, s.project, s.day, s.tainted, p.text, p.id
             FROM passages p JOIN sessions s ON s.session_id = p.session_id
             WHERE {like} {_FILTER}
             ORDER BY s.day DESC
@@ -177,7 +206,7 @@ class SqliteRecall:
         found = conn.execute(sql, {**params, **_filters(query)}).fetchall()
         # Most matches first. The sort is stable, so equal counts keep the newest first.
         found.sort(key=lambda row: -occurrences(row[4], query.terms))
-        return [(*row[:4], make_snippet(row[4], query.terms, self._words)) for row in found]
+        return [(*row[:4], make_snippet(row[4], query.terms, self._words), row[5]) for row in found]
 
     def forget(self, project: str) -> int:
         if not self._path.is_file():
