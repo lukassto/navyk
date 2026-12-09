@@ -8,7 +8,7 @@ This page lists the GitHub settings that the workflows and docs assume. The rele
 | Merge | Allow squash merge and rebase merge, merge commits off. Default commit message for squash: pull request title. Delete branch on merge on, auto-merge allowed. The rulesets narrow the methods per branch. |
 | Rulesets | `main`, `next` and `tags`, applied from `.github/rulesets/`, see below. |
 | Security | Secret scanning with push protection, Dependabot alerts (Renovate opens the updates), private vulnerability reporting, code scanning through the `codeql` workflow, immutable releases when available. |
-| Actions | Default token read-only, SHA pinning required, first-time contributor workflows need approval. "Allow GitHub Actions to create and approve pull requests" on, so release-please can open the release pull request. |
+| Actions | Default token read-only, SHA pinning required, first-time contributor workflows need approval. "Allow GitHub Actions to create and approve pull requests" on, so release-please can open the release pull request and the `promote` workflow the promotion pull request. |
 | General | Issues and Discussions on, wiki and projects off. |
 | Description | A Claude Code plugin that lets the agent learn skills safely: reviewed proposals, a deterministic writer, evidence, snapshots and a ledger. |
 | Topics | claude-code, claude-code-plugin, agent-skills, prompt-injection, python |
