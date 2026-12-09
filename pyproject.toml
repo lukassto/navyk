@@ -1,6 +1,6 @@
 [project]
 name = "navyk"
-version = "0.1.1"
+version = "0.1.2"
 description = "A Claude Code plugin that lets the agent learn skills safely: reviewed, evidenced and written only by a deterministic script."
 readme = "README.md"
 license = "MIT"
