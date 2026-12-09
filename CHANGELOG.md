@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/lukassto/navyk/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* add learn, adopt, audit and recall browsing ([#17](https://github.com/lukassto/navyk/issues/17)) ([261b1aa](https://github.com/lukassto/navyk/commit/261b1aa3dccb768e37544e83c6192a2ec07d76e5))
+* learn automatically by default and split taint into two tiers ([#15](https://github.com/lukassto/navyk/issues/15)) ([ec08959](https://github.com/lukassto/navyk/commit/ec08959db8a686838f6404727b2487e6ec990f45))
+* sharper lessons, curator dry run and skill usage signals ([#16](https://github.com/lukassto/navyk/issues/16)) ([953a79c](https://github.com/lukassto/navyk/commit/953a79c40843924d613365201540ea30fffec4fb))
+
 ## [0.2.0](https://github.com/lukassto/navyk/compare/v0.1.2...v0.2.0) (2026-12-09)
 
 
