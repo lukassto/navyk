@@ -3,6 +3,7 @@
 
 import posixpath
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +15,20 @@ _PATH_KEYS = ("file_path", "notebook_path", "path")
 _SHELL_SPLIT = re.compile(r"[\s;&|<>()=`$]+")
 # Quotes and backslashes are dropped before matching, so `c\url` and `"curl"` are still curl.
 _SHELL_QUOTES = re.compile(r"[\\'\"]")
+
+
+# A mild source: a read of a local file outside the project but inside the local scope. It is
+# recorded and shown, and it does not taint the session.
+LOCAL_PREFIX = "local:"
+_INSIDE, _LOCAL, _STRICT = 0, 1, 2
+
+
+@dataclass(frozen=True)
+class Source:
+    """One outside source a tool call pulled in. A local one does not taint the session."""
+
+    name: str
+    local: bool = False
 
 
 @dataclass(frozen=True)
@@ -31,6 +46,13 @@ class TaintRules:
     path_tools: tuple[str, ...] = ("Read",)
     bash_readers: re.Pattern[str] | None = None
     bash_safe_paths: tuple[str, ...] = ()
+    # Folders whose files count as local when read: the scope and the owner's extra roots. Empty
+    # means every read outside the project is strict.
+    local_roots: tuple[str, ...] = ()
+    # Folders that are never local, even inside a local root, such as downloads and temp folders.
+    never_local: tuple[str, ...] = ()
+    # Resolves symlinks of a path, so a link inside the scope that points out of it is strict.
+    resolve: Callable[[str], str] | None = None
 
 
 def _absolute(path: str, rules: TaintRules) -> str:
@@ -42,10 +64,23 @@ def _absolute(path: str, rules: TaintRules) -> str:
     return posixpath.normpath(path)
 
 
-def _outside(path: str, rules: TaintRules) -> bool:
+def _in(roots: tuple[str, ...], path: str) -> bool:
+    return any(within(root, path) for root in roots if root)
+
+
+def _tier(path: str, rules: TaintRules) -> int:
+    """Whether a path is inside the project (or trusted), a local file, or outside content."""
     absolute = _absolute(path, rules)
-    inside = (rules.project, *rules.project_aliases, *rules.trusted_roots)
-    return not any(within(root, absolute) for root in inside if root)
+    if _in((rules.project, *rules.project_aliases, *rules.trusted_roots), absolute):
+        return _INSIDE
+    if not _in(rules.local_roots, absolute) or _in(rules.never_local, absolute):
+        return _STRICT
+    if rules.resolve is None:
+        return _LOCAL
+    real = posixpath.normpath(rules.resolve(absolute))
+    if _in((rules.project, *rules.project_aliases), real):
+        return _INSIDE
+    return _LOCAL if _in(rules.local_roots, real) and not _in(rules.never_local, real) else _STRICT
 
 
 def _path_inputs(name: str, given: dict[str, Any]) -> list[str]:
@@ -60,30 +95,36 @@ def _subagent(name: str, given: dict[str, Any], rules: TaintRules) -> str | None
     return None
 
 
-def _bash_source(command: str, rules: TaintRules) -> str | None:
+def _read_source(kind: str, tier: int) -> Source | None:
+    if tier == _STRICT:
+        return Source(f"{kind}:outside-project" if kind != "Bash" else "Bash:read-outside")
+    return Source(f"{LOCAL_PREFIX}{kind}", local=True) if tier == _LOCAL else None
+
+
+def _bash_source(command: str, rules: TaintRules) -> Source | None:
     plain = _SHELL_QUOTES.sub("", command)
     if any(p.search(plain) for p in rules.fetch_commands):
-        return "Bash:fetch"
+        return Source("Bash:fetch")
     if rules.read_outside_project and rules.bash_readers and rules.bash_readers.search(plain):
         tokens = [t for t in _SHELL_SPLIT.split(plain) if t.startswith(("/", "~/", "../"))]
         safe = rules.bash_safe_paths
-        if any(not t.startswith(safe) and _outside(t, rules) for t in tokens):
-            return "Bash:read-outside"
+        tier = max((_tier(t, rules) for t in tokens if not t.startswith(safe)), default=_INSIDE)
+        return _read_source("Bash", tier)
     return None
 
 
-def untrusted_source(block: dict[str, Any], rules: TaintRules) -> str | None:
-    """Names the outside source a tool call pulled in, if any."""
+def classify(block: dict[str, Any], rules: TaintRules) -> Source | None:
+    """Names the outside source a tool call pulled in, if any. A strict one taints the session."""
     name = str(block.get("name") or "")
     given = block.get("input") or {}
     if name in rules.tools or name.startswith(rules.prefixes):
-        return name
+        return Source(name)
     delegated = _subagent(name, given, rules)
     if delegated:
-        return delegated
+        return Source(delegated)
     if name == "Bash":
         return _bash_source(str(given.get("command") or ""), rules)
-    outside = rules.read_outside_project and any(
-        _outside(p, rules) for p in _path_inputs(name, given)
-    )
-    return f"{name}:outside-project" if name in rules.path_tools and outside else None
+    if not (rules.read_outside_project and name in rules.path_tools):
+        return None
+    tier = max((_tier(p, rules) for p in _path_inputs(name, given)), default=_INSIDE)
+    return _read_source(name, tier)

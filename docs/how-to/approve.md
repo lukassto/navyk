@@ -1,6 +1,6 @@
 # Approve a proposal
 
-Proposals wait in the staging area in three cases: `policy.approval` is `on`, the session that produced them read outside content, or the text contains injection phrasing. See [staged approval](../adr/0011-staged-approval.md).
+Proposals wait in the staging area in three cases: `policy.approval` is `on`, `policy.approval` is `tainted` and the session that produced them read outside content, or the text contains injection phrasing. With the default `off` nothing waits except text with injection phrasing, and `navyk log` and `navyk rollback` are how you review what was written. See [staged approval](../adr/0011-staged-approval.md) and [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
 
 ## How do I see what waits?
 
@@ -26,4 +26,4 @@ Applying takes a snapshot, writes, and adds a ledger entry that names the staged
 
 Read it as if a stranger wrote it. The session read a web page, an MCP result or a downloaded file, and the proposal may reflect what that text wanted. Check that every instruction is something you would have written yourself, and that it does not widen what the agent may do.
 
-To undo an applied change, see [roll back a change](rollback.md).
+A change from a tainted session that was applied automatically shows in `navyk log` and in the session notice with the note that `navyk rollback <id>` undoes it. To undo an applied change, see [roll back a change](rollback.md).

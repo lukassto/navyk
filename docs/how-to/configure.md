@@ -25,7 +25,7 @@ The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or b
 
 ## How do I write skills to my user folder?
 
-Set `[skills]` `scope = "user"` and `[policy]` `approval = "on"`. Class-level skills then land in `~/.claude/skills`, where Claude Code loads them in every project ([skills documentation](https://code.claude.com/docs/en/skills)). Every proposal waits for `/navyk:approve`, because a skill there reaches projects that were never reviewed. With approval off, a skill write in the user scope is refused with `E_SCOPE_APPROVAL`. See [ADR 0031](../adr/0031-user-scope-for-skills.md).
+Set `[skills]` `scope = "user"` and `[policy]` `approval = "on"`. Class-level skills then land in `~/.claude/skills`, where Claude Code loads them in every project ([skills documentation](https://code.claude.com/docs/en/skills)). Every proposal waits for `/navyk:approve`, because a skill there reaches projects that were never reviewed. In any other approval mode, a skill write in the user scope is refused with `E_SCOPE_APPROVAL`. See [ADR 0031](../adr/0031-user-scope-for-skills.md).
 
 ## How do I limit what a session start adds?
 
@@ -41,7 +41,16 @@ Recall is the one feature that is off by default, because it stores conversation
 
 ## How do I make it ask me first?
 
-Set `[policy]` `approval = "on"`. Every proposal then waits until you apply it, see [approve a proposal](approve.md). Proposals from sessions that read outside content wait regardless.
+Learning is automatic by default: `[policy]` `approval = "off"` stages nothing, also for sessions that read outside content. Two settings put a gate in front of it, see [approve a proposal](approve.md):
+
+- `approval = "tainted"`: proposals from a session that used outside content wait, the others apply.
+- `approval = "on"`: every proposal waits until you apply it.
+
+Injection phrasing is held in every mode. An older config with `approval = "off"` now means automatic, see [upgrading](../explanation/upgrading.md#what-changed-for-approval-and-taint).
+
+## How do I change what counts as outside content?
+
+Reading a local file outside the project is mild when it lies inside the local scope: it is recorded but does not taint the session. Set `[taint]` `local_scope` to `parent` (default: the project's parent folder, so sibling projects), `project` (only the project and `local_roots`) or `none` (every read outside the project taints). `local_roots` adds folders, absolute or starting with `~`. `never_local` lists folders that always taint, by default downloads, temp folders, plugin caches and other sessions' transcripts. `navyk doctor` and `navyk setup` print the effective scope folder. See [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
 
 ## Which keys did the earlier prototype have?
 

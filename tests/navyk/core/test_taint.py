@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from navyk.app.rulesets import taint_rules
-from navyk.core.taint import TaintRules, untrusted_source
+from navyk.core.taint import TaintRules, classify
 from tests.fakes.world import load_settings
 
 HOME = "/home/o"
@@ -20,7 +20,8 @@ def _rules() -> TaintRules:
 
 def _source(name: str, given: dict[str, Any], rules: TaintRules | None = None) -> str | None:
     block = {"type": "tool_use", "name": name, "input": given}
-    return untrusted_source(block, rules or _rules())
+    found = classify(block, rules or _rules())
+    return found.name if found else None
 
 
 FETCHING = [
@@ -64,7 +65,7 @@ def test_local_commands_do_not_taint(command: str) -> None:
 def test_cat_of_a_downloaded_file_taints() -> None:
     assert _source("Bash", {"command": "cat /home/o/Downloads/evil.md"}) == "Bash:read-outside"
     assert _source("Bash", {"command": "cat ~/Downloads/evil.md"}) == "Bash:read-outside"
-    assert _source("Bash", {"command": "cat ../other/x.md"}) == "Bash:read-outside"
+    assert _source("Bash", {"command": "cat /mnt/other/x.md"}) == "Bash:read-outside"
 
 
 def test_cat_inside_the_project_or_dev_null_does_not_taint() -> None:
@@ -97,8 +98,8 @@ def test_a_configured_agent_type_still_taints(tool: str) -> None:
         ("Glob", {"pattern": "/mnt/**/*.md"}),
         ("Glob", {"pattern": "*.md", "path": "/mnt/x"}),
         ("NotebookRead", {"notebook_path": "/mnt/n.ipynb"}),
-        ("Read", {"file_path": "../other/x.md"}),
-        ("Read", {"file_path": "/work/p/../other/x.md"}),
+        ("Read", {"file_path": "../../other/x.md"}),
+        ("Read", {"file_path": "/work/p/../../other/x.md"}),
         ("Read", {"file_path": "/home/o/.claude/plugins/cache/x/SKILL.md"}),
         ("Read", {"file_path": "/home/o/.claude/projects/a/b.jsonl"}),
     ],

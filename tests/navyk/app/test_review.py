@@ -77,8 +77,8 @@ def test_the_reviewer_sees_existing_skills_and_a_neutralized_digest() -> None:
     assert "\u202e" not in captured[0]
 
 
-def test_a_tainted_session_stages_and_a_clean_one_does_not() -> None:
-    w = make_world()
+def test_a_tainted_session_stages_when_approval_is_tainted() -> None:
+    w = make_world("[policy]\napproval = 'tainted'\n")
     add_skill(w)
     queue_session(w, long_session().tool("WebFetch", {"url": "https://x.example"}))
     cited = dict(PATCH, evidence=[{"kind": "tool_call", "text": "uv run pytest -q"}])

@@ -6,7 +6,7 @@ import sys
 from collections.abc import Callable
 from typing import TextIO
 
-from navyk.app import curator, doctor, fsresult, owner, queueing, seen, staging
+from navyk.app import automatic, curator, doctor, fsresult, owner, queueing, seen, staging
 from navyk.app import drafts as drafts_service
 from navyk.app.deps import Deps
 from navyk.app.inventory import list_skills, overview
@@ -48,6 +48,7 @@ def _setup(deps: Deps, out: TextIO) -> Result[None]:
     out.write(deps.catalog.msg(key, path=done.value.path) + "\n")
     if done.value.skills_folder:
         out.write(deps.catalog.msg("skills_folder.created", path=done.value.skills_folder) + "\n")
+    out.write(automatic.scope_line(deps) + "\n")
     if done.value.created:
         out.write(deps.catalog.msg("setup.explain") + "\n")
         if deps.settings.flag("approval.require_owner"):

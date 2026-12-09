@@ -36,9 +36,19 @@ def _queue_line(c: Catalog, r: Report) -> str:
 
 
 def _taint_lines(c: Catalog, r: Report) -> list[str]:
+    local = (
+        c.msg("explain.local_some", count=len(r.local), sources=", ".join(r.local))
+        if r.local
+        else c.msg("explain.local_none")
+    )
     if not r.taint:
-        return [c.msg("explain.taint_none")]
-    return [c.msg("explain.taint_some", sources=", ".join(r.taint)), c.msg("explain.taint_meaning")]
+        return [c.msg("explain.taint_none"), local]
+    meaning = "explain.taint_staged" if r.approval != "off" else "explain.taint_meaning"
+    return [
+        c.msg("explain.taint_some", count=len(r.taint), sources=", ".join(r.taint)),
+        c.msg(meaning),
+        local,
+    ]
 
 
 def render(c: Catalog, r: Report) -> list[str]:

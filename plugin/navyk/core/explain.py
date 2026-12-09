@@ -97,6 +97,8 @@ class Report:
     subagents_lost: int
     digest: DigestNumbers
     taint: tuple[str, ...]
+    local: tuple[str, ...]
+    approval: str
     queue: QueueState
     min_tool_calls: int
     review_enabled: bool

@@ -17,9 +17,11 @@ from navyk.app import (
 )
 from navyk.app.deps import Deps
 from navyk.app.rule_votes import flagged
+from navyk.core.models import TAINTED
 from navyk.core.paths import join, slug
 from navyk.core.result import Ok
 
+_WRITES = ("create", "patch", "write_file", "memory")
 _JOIN = " \u00b7 "
 _GROUPS = (
     ("notice.created", ("create",)),
@@ -57,6 +59,18 @@ def _after(at: object, seen: datetime | None) -> bool:
         return False
 
 
+def _tainted_ids(deps: Deps, project: str, seen: datetime | None) -> list[str]:
+    """Ledger ids of changes since the last notice that came from a tainted session."""
+    return [
+        str(e.get("id"))
+        for e in deps.ledger.entries()
+        if e.get("project") == project
+        and e.get("provenance") == TAINTED
+        and e.get("action") in _WRITES
+        and _after(e.get("at"), seen)
+    ]
+
+
 def _changes(deps: Deps, project: str) -> str:
     """What background passes did in this project since the last notice."""
     seen_path = join(deps.paths.seen, slug(project))
@@ -80,10 +94,13 @@ def _changes(deps: Deps, project: str) -> str:
             groups[str(entry["action"])].append(str(entry.get("label")))
     fsresult.write(deps.fs, seen_path, deps.now_iso() + "\n")
     parts: list[str] = []
+    marked = _tainted_ids(deps, project, seen)
     for key, actions in _GROUPS:
         names = list(dict.fromkeys(n for action in actions for n in groups[action]))
         if names:
             parts.append(deps.catalog.msg(key, names=", ".join(names)))
+    if marked:
+        parts.append(deps.catalog.msg("notice.tainted", ids=", ".join(marked)))
     return _JOIN.join(parts)
 
 

@@ -121,10 +121,11 @@ The weekly pass gives you the inventory path and the drafts folder. Read, write 
 Creates the navyk configuration file with every default commented out and explains the main switches. Use when installing navyk or when the owner asks how to configure it.
 
 1. Run `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py" setup`. It creates `~/.claude/navyk/config.toml` (or `$NAVYK_HOME/config.toml`) with every setting commented out. An existing file is never overwritten.
-2. Run the same command with `doctor` and show the owner its output. It lists the version, the Python version, the state folder, whether the config is valid, the queue, the last review and pending approvals.
+2. Run the same command with `doctor` and show the owner its output. It lists the version, the Python version, the state folder, whether the config is valid, the queue, the last review and pending approvals, how learning is routed (automatic by default) and the local scope folder.
 3. Explain the main switches in a few lines, from the output of step 1:
    - `review.enabled`: the background review after long sessions.
-   - `policy.approval`: `on` holds every proposal until the owner applies it with `/navyk:approve`. Proposals from sessions that used outside content always wait.
+   - `policy.approval`: `off` (default) applies every proposal that passes the writer's checks, also from sessions that used outside content, and marks those changes tainted so `navyk rollback` can undo them. `tainted` holds proposals from such sessions for `/navyk:approve`, and `on` holds every proposal. Tell the owner the default is automatic and how to switch.
+   - `taint.local_scope`: files in the project's parent folder (neighbouring projects) are read without tainting a session. `project` narrows it to the project and `none` removes it.
    - `policy.web_learning`: how strictly URLs and commands must have run in the session.
    - `policy.evals`: whether new skills are tested with and without the skill.
    - `memory.enabled`: whether facts about the owner and project are written to auto memory.
@@ -137,7 +138,7 @@ Do not edit the config file yourself unless the owner asks for a specific change
 
 Lists the proposals waiting for approval, shows their diffs and applies or rejects them on the owner's decision. Use when the session notice says proposals wait, or when the owner wants to review what navyk wants to change.
 
-Proposals wait in the staging area when `policy.approval` is `on`, when the session that produced them used outside content (web pages, MCP tools, fetched files), or when the text contains injection phrasing. Nothing in the staging area has changed a skill yet.
+Proposals wait in the staging area when `policy.approval` is `on`, when it is `tainted` and the session that produced them used outside content (web pages, MCP tools, fetched files), or when the text contains injection phrasing. With the default `off` only the last case waits, and automatic changes from such sessions are marked in `navyk log` and undone with `navyk rollback`. Nothing in the staging area has changed a skill yet.
 
 The command is `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py"`.
 
@@ -251,7 +252,7 @@ Do not search for every task. One or two searches with the words that are most s
 - E_EVAL_FAILED: The eval of {skill} could not run. Fix: Read the eval log in the navyk logs folder. The skill is kept as it is.
 - E_PROPOSAL_EVIDENCE_NOT_OWNER: No cited quote is a message of the owner. Fix: Cite at least one quote from a user turn of the main conversation. Text of the assistant, a subagent, a skill or a command expansion does not count.
 - E_PROPOSAL_EVIDENCE_UNRELATED: No owner quote shares enough words with the reason or the written text. Fix: Cite the owner message that the lesson is about, and say in the reason what it asked for.
-- E_SUBAGENT_UNREADABLE: The transcript of subagent {agent} cannot be read, so the session counts as tainted. Fix: Nothing to do. A session with an unreadable subagent teaches only through staged approval.
+- E_SUBAGENT_UNREADABLE: The transcript of subagent {agent} cannot be read, so the session counts as tainted. Fix: Nothing to do. The session is marked tainted: its proposals need a tool call as evidence and carry no risky claims.
 - E_SKILL_UNREADABLE: The skill {name} cannot be read or has no valid frontmatter. Fix: Open SKILL.md of that skill and fix the frontmatter, or archive the skill.
 - E_RETRY_NOT_FOUND: No queued session {session} to retry. Fix: List the queue with `navyk queue`. A session that was reviewed is queued again when it grows.
 - E_REVIEW_CHILD: A background pass never starts another. Fix: Nothing to do.
@@ -274,7 +275,7 @@ Do not search for every task. One or two searches with the words that are most s
 - `review.enabled`, default `true`: Run the background review after a long session. Also off while the file named by files.off_switch exists.
 - `review.min_tool_calls`, default `10`: Sessions with fewer tool calls are not reviewed.
 - `review.mid_session`, default `true`: Also review in the middle of a session (Stop hook, and at compaction when new tool calls came in). A session that never ends cleanly is still learned from.
-- `policy.approval`, default `"off"`: off: proposals are applied at once. on: every proposal waits in the staging area for `navyk approve`. Tainted proposals always wait.
+- `policy.approval`, default `"off"`: Staging for `navyk approve`. off: nothing is staged, the writer applies proposals at once, also those of a tainted session (the default, learning is automatic). tainted: proposals from a tainted session wait in the staging area. on: every proposal waits. Every other guard of the writer stays on in each mode.
 - `policy.web_learning`, default `"risky-grounded"`: Where claims may come from. off: sessions that used outside content teach nothing. risky-grounded: URLs, remote code, sudo, ssh and recursive deletes must have run in the session or come from the owner. grounded: every URL and command must. on: no check, except that tainted sessions never carry risky claims.
 - `policy.evals`, default `"lenient"`: Eval policy for new skills. off: no evals. lenient: archive skills proven to add nothing. strict: keep only skills proven to help.
 - `memory.enabled`, default `true`: Let the review write facts into the project's auto memory.

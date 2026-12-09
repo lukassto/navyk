@@ -262,7 +262,7 @@ hint = "Cite the owner message that the lesson is about, and say in the reason w
 
 [errors.E_SUBAGENT_UNREADABLE]
 message = "The transcript of subagent {agent} cannot be read, so the session counts as tainted."
-hint = "Nothing to do. A session with an unreadable subagent teaches only through staged approval."
+hint = "Nothing to do. The session is marked tainted: its proposals need a tool call as evidence and carry no risky claims."
 
 [errors.E_SKILL_UNREADABLE]
 message = "The skill {name} cannot be read or has no valid frontmatter."
@@ -350,6 +350,7 @@ stuck_denied = "{count} review(s) wait because a tool was denied and are tried a
 queue = "{count} session(s) wait in the review queue"
 queue_full = "{count} session(s) wait in the review queue (queue full, new sessions are not queued)"
 staged = "{count} proposal(s) wait for your approval: /navyk:approve"
+tainted = "change(s) {ids} written from a session that used outside content, `navyk rollback <id>` undoes one"
 weekly = "weekly check is due: /navyk:skill-curate"
 weekly_audit = "weekly check is due: /navyk:skill-curate and /doctor prompt-audit"
 flagged = "{count} skill rule(s) misled sessions repeatedly: /navyk:skill-curate"
@@ -376,7 +377,7 @@ header = """navyk configuration. Every setting is commented out and shows its de
 Remove the leading # of a line to change it. Settings you leave alone follow the plugin."""
 explain = """The main switches in this file:
   review.enabled          background review after long sessions (default on)
-  policy.approval         on holds every proposal for `navyk approve` (default off, tainted ones always wait)
+  policy.approval         off applies proposals at once (default), tainted holds those of a tainted session, on holds all for `navyk approve`
   policy.web_learning     how strictly URLs and commands must have run in the session
   policy.evals            whether new skills are tested with and without the skill
   memory.enabled          let the review write facts into the project's auto memory
@@ -387,6 +388,15 @@ permissions = """Recommended in your Claude Code settings, so the agent's file t
   "permissions": {{"deny": ["Read({path}/**)", "Edit({path}/**)"]}}"""
 [skills_folder]
 created = "Created the skills folder {path}. Claude Code watches the skill folders it knows, so a folder that did not exist when the session started may need a restart or /reload-skills before skills in it show up."
+
+[automatic]
+off = "learning: automatic, nothing is staged (policy.approval = off). Every other guard of the writer stays on. Set policy.approval = tainted to hold proposals from sessions that used outside content."
+tainted = "learning: automatic, except that proposals from a session that used outside content wait for `navyk approve` (policy.approval = tainted)"
+on = "learning: every proposal waits for `navyk approve` (policy.approval = on)"
+tainted_writes = "{count} change(s) in the last {days} days were written automatically from a session that used outside content: `navyk log --since {days}d`, `navyk rollback <id>` undoes one"
+scope = "local scope: {folders} (files there are read without tainting a session, see taint.local_scope)"
+scope_project = "local scope: the project only (taint.local_scope = project)"
+scope_none = "local scope: none, every read outside the project taints a session (taint.local_scope = none)"
 
 [doctor]
 owner_on = "owner code: required for approve, reject, rollback, restore, retry, requeue and apply ({count} valid now)"
@@ -454,7 +464,8 @@ empty = "nothing recorded"
 empty_since = "nothing recorded since {since}"
 skipped = "{count} damaged row(s) skipped"
 cut = "only the newest {bytes} bytes of each record file were read, older rows are not shown"
-reviewed = "reviewed: {calls} tool calls, {note}, {untrusted} untrusted source(s)"
+reviewed = "reviewed: {calls} tool calls, {note}, {untrusted} untrusted source(s), {local} local source(s)"
+tainted = "[written from a session that used outside content, `navyk rollback {id}` undoes it]"
 queue_waiting = "waits for review: {calls} tool calls, {attempts} attempt(s) so far"
 queue_deferred = "waits for review, held back by {reason} until {until}: {calls} tool calls, {attempts} attempt(s)"
 change_create = "created skill {label}"
@@ -551,8 +562,11 @@ pass = "this pass reads tool calls {first} to {last} of {total}"
 owners = "owner turns in the digest: {window} in this pass, {kept} kept, {clipped} cut short, {dropped} dropped"
 omitted = "assistant and tool entries omitted: {omitted}"
 taint_none = "taint: no outside sources"
-taint_some = "taint: {sources}"
-taint_meaning = "a tainted session may only create or patch, every proposal needs a tool call as evidence and is staged for `navyk approve`"
+taint_some = "taint: {count} outside source(s): {sources}"
+taint_meaning = "a tainted session may only create or patch, every proposal needs a tool call as evidence and may carry no risky claim; with policy.approval = off the writer still applies it, marks the skill tainted and `navyk rollback <id>` undoes it"
+taint_staged = "a tainted session may only create or patch, every proposal needs a tool call as evidence and may carry no risky claim, and is staged for `navyk approve` (policy.approval is not off)"
+local_none = "local reads: none outside the project"
+local_some = "local reads: {count} source(s): {sources}; files near the project do not taint the session"
 evidence_some = "evidence: {count} owner turns can serve as a quote"
 evidence_none = "evidence: no owner turn available, a clean create or patch needs one quote of the owner"
 settings = "review: enabled {enabled}, min_tool_calls {min}, mid_session {mid}"
@@ -568,7 +582,7 @@ short = "session too short"
 no_owner_turns = "no owner turns in the transcript"
 owner_lost = "no owner turns survive the digest"
 not_quotable = "owner turns are too short to quote"
-tainted = "tainted: proposals will be staged"
+tainted = "tainted: proposals are limited (see taint above), and staged only when policy.approval is tainted or on"
 enough = "enough material"
 
 [explain.next]

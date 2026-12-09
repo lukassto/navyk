@@ -63,8 +63,8 @@ def test_approval_on_stages_instead_of_writing() -> None:
     assert w.fs.is_file(f"/state/navyk/staged/{out.staged_id}/diff.patch")
 
 
-def test_tainted_proposals_are_staged_whatever_the_setting() -> None:
-    w = make_world()
+def test_tainted_proposals_are_staged_in_the_tainted_and_on_modes() -> None:
+    w = make_world("[policy]\napproval = 'tainted'\n")
     add_skill(w)
     facts = SessionFacts(
         owner_text=FACTS.owner_text,
@@ -93,7 +93,7 @@ def test_a_write_failure_is_a_refusal() -> None:
 
 
 def test_curator_changes_to_tainted_skills_inherit_the_taint() -> None:
-    w = make_world()
+    w = make_world("[policy]\napproval = 'tainted'\n")
     add_skill(w, "old", extra="provenance: tainted\n")
     p = proposal(skill="old", old="1. Run the build.", new="1. Build it.", evidence=())
     curator = Provenance(CLEAN, "", "curator")

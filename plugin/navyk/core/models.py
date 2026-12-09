@@ -75,9 +75,14 @@ class QueueRow:
     retry_after: str = ""
     defer_reason: str = ""
     untrusted_sources: tuple[str, ...] = ()
+    local_sources: tuple[str, ...] = ()  # mild: local files outside the project, no taint
 
     def to_json(self) -> dict[str, Any]:
-        return {**self.__dict__, "untrusted_sources": list(self.untrusted_sources)}
+        return {
+            **self.__dict__,
+            "untrusted_sources": list(self.untrusted_sources),
+            "local_sources": list(self.local_sources),
+        }
 
     @classmethod
     def from_json(cls, data: dict[str, Any]) -> "QueueRow | None":
@@ -97,6 +102,7 @@ class QueueRow:
                 retry_after=str(data.get("retry_after", "")),
                 defer_reason=str(data.get("defer_reason", "")),
                 untrusted_sources=tuple(str(s) for s in data.get("untrusted_sources", ())),
+                local_sources=tuple(str(s) for s in data.get("local_sources", ())),
             )
         except (KeyError, TypeError, ValueError):
             return None
@@ -110,7 +116,8 @@ class SessionFacts:
     assistant_text: str = ""
     ran: tuple[str, ...] = ()  # inputs of tool calls that succeeded
     attempted: tuple[str, ...] = ()  # inputs of every tool call
-    untrusted: tuple[str, ...] = ()  # sources of outside content
+    untrusted: tuple[str, ...] = ()  # sources of outside content, which taint the session
+    local: tuple[str, ...] = ()  # local files outside the project, recorded, no taint
     loaded_skills: tuple[str, ...] = ()
     tool_calls: int = 0  # tool calls in the part of the transcript that was read
 

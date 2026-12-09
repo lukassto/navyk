@@ -54,8 +54,8 @@ def test_hook_round_trip(tmp_path: Path) -> None:
     assert "with uv" not in inst.skill().read_text(encoding="utf-8")
 
 
-def test_a_tainted_session_waits_for_approval_even_with_approval_off(tmp_path: Path) -> None:
-    inst = install(tmp_path)
+def test_a_tainted_session_waits_for_approval_with_approval_tainted(tmp_path: Path) -> None:
+    inst = install(tmp_path, config="[policy]\napproval = 'tainted'\n")
     inst.transcript.write_text(
         inst.transcript.read_text(encoding="utf-8")
         + json.dumps(

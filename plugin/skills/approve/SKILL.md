@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Approve staged proposals
 
-Proposals wait in the staging area when `policy.approval` is `on`, when the session that produced them used outside content (web pages, MCP tools, fetched files), or when the text contains injection phrasing. Nothing in the staging area has changed a skill yet.
+Proposals wait in the staging area when `policy.approval` is `on`, when it is `tainted` and the session that produced them used outside content (web pages, MCP tools, fetched files), or when the text contains injection phrasing. With the default `off` only the last case waits, and automatic changes from such sessions are marked in `navyk log` and undone with `navyk rollback`. Nothing in the staging area has changed a skill yet.
 
 The command is `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py"`.
 

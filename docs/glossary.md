@@ -30,8 +30,8 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Snapshot.** A copy of a skill taken by the writer before it changes anything, so the change can be undone. See [how learning works](explanation/how-learning-works.md).
 
-**Staged proposal.** A proposal that waits for the owner's approval together with its diff. See [ADR 0011](adr/0011-staged-approval.md).
+**Staged proposal.** A proposal that waits for the owner's approval together with its diff. Only with `policy.approval` set to `tainted` or `on`, or when the scan holds the text. See [ADR 0011](adr/0011-staged-approval.md) and [ADR 0037](adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
 
-**Taint.** The mark on a session that read outside content, which restricts what its proposals may contain. See [ADR 0010](adr/0010-taint-tracking.md).
+**Taint.** The mark on a session that read outside content, which restricts what its proposals may contain. Reading a local file near the project is mild: recorded as `local:<kind>`, no taint. See [ADR 0010](adr/0010-taint-tracking.md) and [ADR 0037](adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
 
 **Writer.** The deterministic script that is the only thing allowed to change skills and memory. See [ADR 0006](adr/0006-deterministic-skill-writer.md).

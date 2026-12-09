@@ -12,6 +12,7 @@ from navyk.core.logpolicy import LogLimits
 from navyk.core.redact import Redactor, compile_redactor
 from navyk.core.result import Err, Ok, Result
 from navyk.core.scan import compile_patterns
+from navyk.core.scope import scope_roots
 from navyk.core.settings import Settings
 from navyk.core.taint import TaintRules
 
@@ -64,6 +65,20 @@ def live_logs(s: Settings) -> tuple[str, ...]:
     return (s.string("files.hook_log"), s.string("files.problems"))
 
 
+def _expand(home: str, folders: Sequence[str]) -> tuple[str, ...]:
+    return tuple(home + f[1:] if f.startswith("~") else f for f in folders)
+
+
+def local_roots(
+    s: Settings, project: str, home: str, resolve: Callable[[str], str] | None
+) -> tuple[str, ...]:
+    """The folders whose files count as local: the scope of `taint.local_scope` and the extras."""
+    as_is = (lambda path: path) if resolve is None else resolve
+    extra = tuple(as_is(f) for f in _expand(home, s.words("taint.local_roots")))
+    homes = (home, as_is(home))
+    return scope_roots(s.string("taint.local_scope"), as_is(project), homes, extra)
+
+
 def taint_rules(
     s: Settings,
     project: str,
@@ -77,7 +92,8 @@ def taint_rules(
     The transcript holds the paths as the tools saw them, the project is resolved. Both spellings
     count as inside: `raw` are the unresolved folders, `resolve` resolves them and the roots.
     """
-    roots = tuple(home + r[1:] if r.startswith("~") else r for r in s.words("taint.trusted_roots"))
+    roots = _expand(home, s.words("taint.trusted_roots"))
+    never = _expand(home, s.words("taint.never_local"))
     folders = tuple(dict.fromkeys(f for f in (project, *raw) if f))
     resolved = tuple(resolve(f) for f in folders) if resolve else ()
     readers = s.words("taint.bash_readers")
@@ -96,6 +112,9 @@ def taint_rules(
         if readers
         else None,
         bash_safe_paths=s.words("taint.bash_safe_paths"),
+        local_roots=local_roots(s, project, home, resolve),
+        never_local=(*never, *(resolve(n) for n in never)) if resolve else never,
+        resolve=resolve,
     )
 
 
