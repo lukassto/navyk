@@ -43,7 +43,7 @@ A session can teach from work its subagents did. The review reads each subagent 
 
 ## What happens to a new skill?
 
-A new skill is active at once, so learning stays automatic. For `probation.days` days and `probation.uses` uses, whichever comes later, it is on probation: each session start and each background pass re-scans it with the current scanner and lint, and counts harm signals. A skill from a tainted session is watched longer and archived on weaker evidence. A harmful skill is archived through the normal writer, with a snapshot and a ledger entry, and can be restored. After probation without findings it is marked proven. The checks use no model, and nothing here touches hand-written, pinned or locked skills. See [skill probation](../how-to/skill-probation.md) and [ADR 0041](../adr/0041-skills-are-scored-and-new-ones-are-on-probation.md).
+A new skill is active at once, so learning stays automatic. For `probation.days` days and `probation.uses` uses, whichever comes later, it is on probation: each session start and each background pass re-scans it with the current scanner and lint, and counts harm signals. A skill from a tainted session is watched longer and archived on weaker evidence. A harmful skill is archived through the normal writer, with a snapshot and a ledger entry, and can be restored. After probation without findings it is marked proven. The checks use no model, and nothing here touches hand-written, pinned or locked skills. See [skill probation](../how-to/skill-probation.md) and [ADR 0045](../adr/0045-skills-are-scored-and-new-ones-are-on-probation.md).
 
 ## What happens to old skills?
 
