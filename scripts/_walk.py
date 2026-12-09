@@ -17,6 +17,7 @@ SKIP_DIRS = frozenset(
         "dist",
         "build",
         "LICENSES",
+        ".claude",  # Agent checkouts (.claude/worktrees/) are not part of the tree.
     }
 )
 

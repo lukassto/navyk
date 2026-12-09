@@ -50,6 +50,7 @@ The package imports only the standard library and itself. `tests/navyk/test_stdl
 ## Workflow
 
 - `uv run poe check` runs ruff, the format check, mypy, pytest with coverage, vulture, the dash check, the invisible character check, the SPDX check, the docs link check and the code standards check, the layer contracts (`layers`), the key check (`keys`) and the drift check of the generated reference pages (`reference`). It must pass before a commit. Single steps: `uv run poe lint`, `format`, `types`, `test`, `dead`, `dashes`, `chars`, `spdx`, `links`, `standards`, `layers`, `keys`, `reference`.
+- The checks and tools skip `.claude/`, where agent worktrees live (`.claude/worktrees/`). A new script that walks the repository uses `scripts/_walk.py`, which holds the skipped folder names.
 - uv only, with the committed `uv.lock`. Do not add pip, poetry or `requirements.txt`. The runtime has no dependencies, and a new development dependency goes into the `dev` group.
 - Never push to `main` or `next`. Open a pull request into `next` from a branch of its own. It is squash-merged, so the PR title is the commit message. `next` goes into `main` with one rebase-merged pull request, and the maintainer does that and the release by hand, see [how releases work](docs/how-to/release.md) and [ADR 0005](docs/adr/0005-next-and-main-branches-and-hand-releases.md).
 - Never commit secrets. gitleaks runs in pre-commit and CI.
