@@ -1,0 +1,40 @@
+# Uninstall navyk
+
+Removing the plugin stops the hooks and the background review. What navyk wrote stays until you remove it yourself, so you decide what to keep.
+
+## Remove the plugin
+
+```sh
+claude plugin uninstall navyk@navyk
+claude plugin marketplace remove navyk
+```
+
+The first command removes the plugin and its hooks, and the second removes the marketplace entry. If you installed `navyk-party`, remove it the same way with `claude plugin uninstall navyk-party@navyk`.
+
+## Delete navyk's own state (optional)
+
+navyk keeps its state in `~/.claude/navyk/`, or in `$NAVYK_HOME`. That folder holds the config, the ledger, the snapshots, the review queue and, if you turned recall on, `recall.db`, see [plugin layout](../reference/plugin-layout.md).
+
+```sh
+rm -rf ~/.claude/navyk
+```
+
+Deleting it removes the ledger and the snapshots, so you can no longer [roll back a change](rollback.md). Keep the folder if you might come back.
+
+## What stays in your projects
+
+Skills that navyk created or patched are ordinary files in `.claude/skills/` of each project, and archived ones are in `.claude/skills-archive/`. Claude Code keeps loading them without the plugin. Memory facts that the review wrote are in the project's auto memory folder.
+
+To find the agent-made skills in a project, run this before you uninstall:
+
+```sh
+python3 -I <plugin>/bin/navyk_cli.py skills
+```
+
+The listing marks them `agent-made`. Without the plugin, search the front matter instead:
+
+```sh
+grep -l "origin: navyk" .claude/skills/*/SKILL.md
+```
+
+The ledger, `~/.claude/navyk/ledger.jsonl`, lists every change with its target and session, one JSON object per line. Read it before you delete the folder if you want to know what navyk touched. Delete a skill by removing its folder, or keep it: it is plain text that you can edit.

@@ -1,0 +1,10 @@
+{
+  "name": "navyk",
+  "version": "0.1.0",
+  "description": "Lets Claude Code learn skills safely: a background review proposes changes, and only a deterministic script writes them, with evidence, a snapshot and a ledger.",
+  "author": { "name": "navyk contributors", "url": "https://github.com/lukassto/navyk" },
+  "homepage": "https://github.com/lukassto/navyk",
+  "repository": "https://github.com/lukassto/navyk",
+  "license": "MIT",
+  "keywords": ["skills", "learning", "memory", "safety", "audit"]
+}

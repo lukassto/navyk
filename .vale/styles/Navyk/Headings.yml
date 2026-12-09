@@ -1,0 +1,36 @@
+extends: capitalization
+message: "Use sentence case in headings: '%s'."
+level: error
+scope: heading
+match: $sentence
+indicators:
+  - ':'
+exceptions:
+  - I
+  - API
+  - ADR
+  - ADRs
+  - CLI
+  - FAQ
+  - JSON
+  - TOML
+  - YAML
+  - SPDX
+  - MIT
+  - CI
+  - Python
+  - Markdown
+  - Claude
+  - Code
+  - GitHub
+  - GitLab
+  - Renovate
+  - Diataxis
+  - navyk
+  - Navyk
+  - defaults.toml
+  - en.toml
+  - plugin.json
+  - Conventional Commits
+  - AGENTS.md
+  - SKILL.md

@@ -1,0 +1,101 @@
+<h1 align="center">
+  <img src="assets/logo/navyk-lockup.svg" alt="navyk" width="420">
+</h1>
+
+<p align="center"><b>Skills earn their place</b></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <img src="assets/hero-light.svg" alt="Three Claude Code sessions each have the same sentence typed in: run the linter before you commit. Only the repeated instruction is learned: a one-off, fix a typo, is not kept. The three lines become one skill, lint before commit, which is checked before it is written. In a fourth session you type commit my changes and Claude runs the linter first. You did not have to say it again." width="880">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/lukassto/navyk/actions/workflows/ci.yml"><img src="https://github.com/lukassto/navyk/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT"></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-blue" alt="Python 3.12 or newer">
+  <img src="https://img.shields.io/badge/typed-mypy%20strict-blue" alt="Typed with mypy strict">
+  <img src="https://img.shields.io/badge/runtime%20dependencies-none-blue" alt="No runtime dependencies">
+</p>
+
+
+**Say it three times and Claude remembers it.** navyk watches for instructions you keep repeating and turns them into skills, so you stop repeating them. A plain script does the writing, never the model, so nothing a web page says can slip into your skills. The name is the Russian word навык (navyk), a skill acquired by practice.
+
+## Install
+
+You need Claude Code and Python 3.12 or newer as `python3`. Nothing else is installed.
+
+```sh
+claude plugin marketplace add lukassto/navyk
+claude plugin install navyk@navyk
+```
+
+Then run `/navyk:setup` in Claude Code. More in [install navyk](docs/how-to/install.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/demo-dark.svg">
+    <img src="assets/demo-light.svg" alt="Terminal transcript: install the plugin with two commands and start Claude. Asked to add zod, Claude runs npm install; you say no, use pnpm, not npm, and it uses pnpm. A few sessions later, the next start shows the notice that navyk created the skill use-pnpm. Asked to add dayjs, Claude uses pnpm right away, no reminder needed." width="880">
+  </picture>
+</p>
+
+## Why does it exist?
+
+An agent that rewrites its own skills and memory can be steered by any text it reads. A web page, an issue or a tool output can try to plant an instruction in a skill, and from there it runs in every later session. navyk keeps the model on the proposing side and puts the writing in plain code that can be read, tested and audited.
+
+## How does it work?
+
+The review reads a digest of the session and writes drafts only. The writer treats every draft as untrusted input: it takes a snapshot, asks for evidence from the session, lints the result and records the change in a ledger. Nothing is deleted, only archived. See [how learning works](docs/explanation/how-learning-works.md).
+
+## What keeps it safe?
+
+| Guard | What it stops |
+| --- | --- |
+| [Deterministic writer](docs/adr/0006-deterministic-skill-writer.md) | A model changing skills directly, or a lesson with no evidence in the session. |
+| [Scan of every write](docs/adr/0009-scan-every-write.md) | Hidden characters, hidden comments and instructions aimed at the AI. |
+| [Taint tracking](docs/adr/0010-taint-tracking.md) | A lesson, URL or command planted through a page or tool result. |
+| [Staged approval](docs/adr/0011-staged-approval.md) | Unattended change from a tainted session or flagged text. |
+| [Rollback](docs/adr/0012-rollback.md) | A bad change that got through. |
+| [Recall output scan](docs/adr/0028-recall-results-are-data.md) | A poisoned past session that would re-inject itself when quoted. |
+
+The [threat model](docs/explanation/threat-model.md) explains each guard. navyk does not judge whether a skill is true or wise, and it cannot stop a person from approving a bad change: see [what we do not stop](docs/explanation/what-we-do-not-stop.md).
+
+## Good to know
+
+- **Platforms.** macOS and Linux. The hooks call `python3`, and Windows is not supported.
+- **Cost.** The review runs one Claude call in the background after a long session (10 or more tool calls) and uses tokens. It is bounded by `review.max_turns` (40) and `review.timeout_seconds` (3600), and there is no dollar cap. Switch it off with `review.enabled = false` or by creating the file `auto-off` in `~/.claude/navyk`, see [configure navyk](docs/how-to/configure.md#how-do-i-turn-things-off).
+- **Privacy.** Everything stays on your machine under `~/.claude/navyk`. There is no telemetry, and the plugin makes no network calls. The one thing that leaves is the review call, which goes through your own Claude Code.
+- **Limits.** navyk does not judge whether a skill is wise, and it cannot stop you from approving a bad one. Read [what we do not stop](docs/explanation/what-we-do-not-stop.md) before you rely on it.
+- **Uninstall.** Two commands, and your skills stay. See [uninstall navyk](docs/how-to/uninstall.md).
+
+## Day to day
+
+Most of the time there is nothing to do. These are the commands you may reach for:
+
+- `navyk doctor` checks that the plugin, Python and the hooks work.
+- `navyk problems` shows what went wrong in a background pass, and `navyk retry <session>` tries a stuck session again ([see what went wrong](docs/how-to/see-what-went-wrong.md)).
+- `navyk skills` lists your skills, where they came from and what the next archive pass would do ([see your skills](docs/how-to/see-your-skills.md)).
+- `/navyk:approve` reviews proposals that wait for you ([approve a proposal](docs/how-to/approve.md)).
+- `navyk restore <skill>` brings an archived skill back ([restore a skill](docs/how-to/restore-a-skill.md)).
+- `navyk rollback <id>` undoes one change from the ledger ([roll back a change](docs/how-to/rollback.md)).
+- `navyk recall` searches your past sessions, once you opt in ([search past sessions](docs/how-to/search-past-sessions.md)).
+
+## Optional pieces
+
+`navyk-party` is a second plugin that shows a coloured line and plays a chime when a skill is created ([install it](docs/how-to/install-party.md)). Recall is a local index of your past sessions, off by default and stored as redacted text on your disk only.
+
+## Prior art
+
+Self-learning skills for coding agents are an established idea. navyk's contribution is the safety layer: a deterministic writer, lessons that rest on evidence only, a review that tracks taint, a scan of every write and optional staged approval. See [prior art](docs/explanation/prior-art.md).
+
+## Where to go next
+
+- [Documentation index](docs/README.md): tutorial, how-to guides, reference, explanation and decisions.
+- [Your first learned skill](docs/tutorials/first-learned-skill.md): a worked example with the pnpm correction.
+- [llms.txt](llms.txt) and [llms-agents.txt](llms-agents.txt) if you are an AI agent.
+- [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) if you work on the code.
+
+## Licence
+
+navyk is open source under the [MIT License](LICENSE).

@@ -1,0 +1,8 @@
+title = "navyk"
+
+[extend]
+useDefault = true
+
+# No allowlists are needed yet. Test fixtures that look like secrets are built
+# from parts at run time. If one is ever needed, add a [[allowlists]] block
+# here with a description and the exact path, and say so in the PR.

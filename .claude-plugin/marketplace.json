@@ -1,0 +1,36 @@
+{
+  "name": "navyk",
+  "owner": {
+    "name": "navyk contributors"
+  },
+  "metadata": {
+    "description": "navyk: safe, auditable skill learning for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "navyk",
+      "source": "./plugin",
+      "homepage": "https://github.com/lukassto/navyk",
+      "repository": "https://github.com/lukassto/navyk",
+      "description": "Lets Claude Code learn skills safely: reviewed proposals, a deterministic writer, evidence, snapshots and a ledger.",
+      "category": "productivity",
+      "tags": [
+        "skills",
+        "learning",
+        "safety"
+      ]
+    },
+    {
+      "name": "navyk-party",
+      "source": "./party",
+      "homepage": "https://github.com/lukassto/navyk",
+      "repository": "https://github.com/lukassto/navyk",
+      "description": "Optional companion: one coloured line and a short chime when a skill is created or updated.",
+      "category": "productivity",
+      "tags": [
+        "skills",
+        "sound"
+      ]
+    }
+  ]
+}

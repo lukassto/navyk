@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MIT
+"""A queued session as the review sees it: verifiable facts and a neutralized digest."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+
+from navyk.app import fsresult, subagents
+from navyk.app.deps import Deps
+from navyk.app.rulesets import digest_limits, taint_rules
+from navyk.app.seen import shown_skills
+from navyk.core import digest
+from navyk.core.models import QueueRow, SessionFacts
+from navyk.core.result import Ok, Result
+from navyk.core.transcript import build_facts, entries
+
+
+@dataclass(frozen=True)
+class SessionData:
+    row: QueueRow
+    facts: SessionFacts
+    digest: str
+    seals: Mapping[str, str] = field(default_factory=dict)  # skill texts the digest shows
+    covered: int = 0  # tool calls reviewed once this pass is done
+    total: int = 0  # tool calls the session has now
+
+    @property
+    def ground(self) -> str:
+        """What may ground a claim: the owner's own words and the inputs of tool calls that ran."""
+        return "\n".join([self.facts.owner_text, *self.facts.ran])
+
+
+def read_lines(deps: Deps, path: str) -> Result[list[str]]:
+    text = fsresult.read(deps.fs, path)
+    return Ok(text.value.splitlines()) if isinstance(text, Ok) else text
+
+
+def load(deps: Deps, row: QueueRow, overview: list[str]) -> Result[SessionData]:
+    lines = read_lines(deps, row.transcript_path)
+    if not isinstance(lines, Ok):
+        return lines
+    parsed = list(entries(lines.value))
+    subs = subagents.load(deps, row.transcript_path, parsed, row.session_id, "review")
+    rules = taint_rules(
+        deps.settings, row.project, deps.env.home(), resolve=deps.fs.resolve, raw=(row.cwd,)
+    )
+    facts = build_facts(parsed, rules, subs.entries, subs.lost)
+    limits = digest_limits(deps.settings)
+    total = digest.count_calls(parsed)
+    take = deps.settings.number("review.pass_tool_calls")
+    covered = min(total, row.reviewed_tool_calls + take)
+    window = digest.lines_of(parsed, limits, row.reviewed_tool_calls, take)
+    window += digest.sub_lines(subs.entries, limits, deps.settings.number("digest.subagent_lines"))
+    body = digest.fit(window, limits.max_chars)
+    notice = deps.catalog.msg("digest.data_notice")
+    shown = shown_skills(deps, row.project)
+    marked = replace(row, untrusted_sources=facts.untrusted)
+    text = digest.render(marked, body, overview, notice, shown.lines)
+    return Ok(SessionData(row, facts, text, shown.seals or {}, covered, total))
