@@ -74,6 +74,23 @@ def test_damaged_state_rows_are_logged_once_and_doctor_says_so() -> None:
     assert _codes(w).count("E_STATE_DAMAGED") == 2
 
 
+def test_a_staged_item_written_by_navyk_is_not_damaged() -> None:
+    w = make_world("[policy]\napproval = 'on'\n")
+    add_skill(w)
+    out = process(w.deps, proposal(), Context(PROJECT, clean(), FACTS, ""))
+    assert out.status == "staged"
+    item = f"{w.deps.paths.staged}/{out.staged_id}/item.json"
+    assert len(w.fs.read_text(item).split("\n")) > 5
+    assert "damaged row" not in doctor.report(w.deps)
+    assert "E_STATE_DAMAGED" not in _codes(w)
+
+
+def test_a_broken_staged_item_counts_once() -> None:
+    w = make_world()
+    w.fs.write_text(f"{w.deps.paths.staged}/abcd1234/item.json", '{\n "id": \n')
+    assert "1 damaged row(s) in staged" in doctor.report(w.deps)
+
+
 def test_a_stale_lock_takeover_is_recorded() -> None:
     w = make_world()
     w.fs.write_text(w.deps.paths.lock, "old\n")

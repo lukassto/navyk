@@ -31,6 +31,17 @@ def _bad_lines(deps: Deps, path: str, *, queue: bool = False) -> int:
     return bad
 
 
+def _bad_item(deps: Deps, path: str) -> int:
+    """A staged item is one JSON object over several lines, not a row per line."""
+    if not deps.fs.is_file(path):
+        return 0
+    try:
+        item = json.loads(deps.fs.read_text(path))
+    except json.JSONDecodeError:
+        return 1
+    return 0 if isinstance(item, dict) else 1
+
+
 def damaged(deps: Deps) -> dict[str, int]:
     """Rows that cannot be read, by file. Each is skipped by the readers, never fatal."""
     p = deps.paths
@@ -39,7 +50,7 @@ def damaged(deps: Deps) -> dict[str, int]:
         deps.settings.string("files.reviewed"): _bad_lines(deps, p.reviewed),
         deps.settings.string("files.ledger"): _bad_lines(deps, p.ledger),
         deps.settings.string("files.staged"): sum(
-            _bad_lines(deps, join(p.staged, name, "item.json")) or 0
+            _bad_item(deps, join(p.staged, name, "item.json"))
             for name in deps.fs.list_dir(p.staged)
         ),
     }
