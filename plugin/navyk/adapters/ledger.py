@@ -2,7 +2,7 @@
 """The ledger as a JSON Lines file that is only ever appended to."""
 
 from navyk.adapters.filelock import exclusive
-from navyk.adapters.jsonl import append_row, read_rows
+from navyk.adapters.jsonl import append_row, highest_id, read_rows
 from navyk.ports.errors import PortError
 from navyk.ports.filesystem import FileSystem
 from navyk.ports.ledger import Entry
@@ -19,7 +19,7 @@ class JsonlLedger:
         return read_rows(self._fs, self._path)
 
     def next_id(self) -> int:
-        return max((int(e.get("id", 0)) for e in self.entries()), default=0) + 1
+        return highest_id(self._fs, self._path) + 1
 
     def append(self, entry: Entry) -> int:
         """Reads the last id and writes the row under one lock, so processes never share an id."""
