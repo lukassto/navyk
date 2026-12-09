@@ -23,6 +23,7 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 ## How-to guides
 
 - [Install navyk](how-to/install.md)
+- [Try the next version before it is released](how-to/try-next.md)
 - [Configure navyk](how-to/configure.md)
 - [Approve a proposal](how-to/approve.md)
 - [Roll back a change](how-to/rollback.md)
@@ -104,7 +105,7 @@ Each major choice has one record.
 - [0032: Logs are bounded behind a port, and every problem leaves a row](adr/0032-bounded-logs-and-a-problem-record.md)
 - [0036: Drafts live outside the .claude folder](adr/0036-drafts-live-outside-the-claude-folder.md)
 - [0037: Learning is automatic by default, and taint has two tiers](adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)
-- [0041: Skills are scored and new ones are on probation](adr/0041-skills-are-scored-and-new-ones-are-on-probation.md)
+- [0045: Skills are scored and new ones are on probation](adr/0045-skills-are-scored-and-new-ones-are-on-probation.md)
 - [0038: Lessons are linted for shape, and skills carry usage signals](adr/0038-lessons-are-linted-for-shape-and-skills-carry-usage-signals.md)
 - [0039: Adopting hand-written skills is an owner decision through the writer](adr/0039-adopting-hand-written-skills.md)
 - [0040: Learning from a source on request goes through the same writer](adr/0040-learn-on-request-through-the-same-writer.md)
