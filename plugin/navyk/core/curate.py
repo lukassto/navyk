@@ -15,11 +15,12 @@ class CuratorRules:
     archive_after_sessions: int
     archive_after_days: int
     stale_after_days: int
+    review_patches: int = 0  # 0 turns the review flag off
 
 
 @dataclass(frozen=True)
 class Action:
-    kind: str  # "archive" or "stale"
+    kind: str  # "archive", "review" or "stale"
     skill: SkillInfo
     idle_days: int
     idle_sessions: int
@@ -77,13 +78,25 @@ def archive_blocker(skill: SkillInfo, today: date, rules: CuratorRules, idle: Id
     return "" if due else "not-due"
 
 
+def needs_review(skill: SkillInfo, rules: CuratorRules) -> bool:
+    """An agent-made skill patched often and not used again since its last patch."""
+    return (
+        managed(skill)
+        and rules.review_patches > 0
+        and skill.patches >= rules.review_patches
+        and skill.reused_after_patch is False
+    )
+
+
 def decide(skill: SkillInfo, today: date, rules: CuratorRules, starts: list[str]) -> Action | None:
-    """What the archive pass does with one skill: archive it, report it as stale, or nothing."""
+    """What the archive pass does with a skill: archive, flag, report as stale, or nothing."""
     idle = idle_of(skill, today, starts)
     if skill.flat or idle is None:
         return None
     if not archive_blocker(skill, today, rules, idle):
         return Action("archive", skill, idle.days, idle.sessions, managed(skill))
+    if needs_review(skill, rules):
+        return Action("review", skill, idle.days, idle.sessions, managed(skill))
     if idle.days >= rules.stale_after_days:
         return Action("stale", skill, idle.days, idle.sessions, managed(skill))
     return None

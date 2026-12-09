@@ -3,9 +3,10 @@
 
 import re
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from navyk.core.frontmatter import PROTECTED_KEYS, parse, stray_lines, top_level_keys
+from navyk.core.lint_shape import ShapeRules, shape_findings
 
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}\Z")
 _MARKETING = ("powerful", "comprehensive", "seamless", "advanced", "cutting-edge", "robust")
@@ -35,6 +36,7 @@ class LintLimits:
     body_max_chars: int
     body_max_lines: int
     references_max: int
+    shape: ShapeRules = field(default_factory=ShapeRules)
 
 
 @dataclass(frozen=True)
@@ -81,7 +83,7 @@ def _description(meta: dict[str, str], body: str, limits: LintLimits) -> list[Fi
 
 def _body(body: str, limits: LintLimits) -> list[Finding]:
     prose = _CODE.sub("", body)
-    found: list[Finding] = []
+    found = [Finding("warn", rule, text) for rule, text in shape_findings(prose, limits.shape)]
     incidents = _INCIDENT.findall(prose)
     if len(incidents) >= _INCIDENT_MIN:
         found.append(

@@ -89,6 +89,8 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `curator.archive_after_sessions` | `30` | Sessions a skill must go unused before it is archived. |
 | `curator.archive_after_days` | `30` | Days a skill must go unused before it is archived. |
 | `curator.stale_after_days` | `14` | Days of non-use after which a skill is reported as stale. |
+| `curator.usage_window_days` | `30` | Days that count as recent use of a skill in `navyk skills` and in the curator inventory. |
+| `curator.review_patches` | `3` | An agent-made skill patched this many times and not used again after its last patch is flagged for review. 0 turns the flag off. |
 | `curator.interval_days` | `7` | Days between curator runs and reminders. |
 | `curator.prompt_audit` | `"remind"` | remind: the weekly notice also mentions the prompt audit. off: it does not. |
 
@@ -227,6 +229,10 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `lint.body_max_chars` | `24000` | Body size that is a warning. |
 | `lint.body_max_lines` | `500` | Body line count that is a warning. |
 | `lint.references_max` | `60` | Reference files that make a skill sprawl. |
+| `lint.session_log_hits_min` | `1` | Matches of one pattern list below at which a skill is flagged as shaped like a session log. 0 turns the three checks off. |
+| `lint.session_reference_patterns` | 6 items, see defaults.toml | Phrases that tie a skill to the day or the session it came from, as regular expressions matched without regard to case. A skill states a class of problem, not what happened today. |
+| `lint.session_id_patterns` | 2 items, see defaults.toml | Session identifiers in a skill, as regular expressions matched without regard to case. |
+| `lint.negative_claim_patterns` | 3 items, see defaults.toml | Negative claims about a tool or a feature ("X does not work"), as regular expressions matched without regard to case. They go stale and mislead later sessions. |
 
 ## Section env
 

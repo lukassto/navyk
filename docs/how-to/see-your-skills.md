@@ -9,7 +9,7 @@ navyk skills
 ```
 
 ```text
-deploy  agent-made  active  used 4x  idle 3 days, 2 sessions
+deploy  agent-made  active  used 4x  idle 3 days, 2 sessions  last used 2026-12-05, 3x in 30 days, patched 1x, used again after the last patch: yes
 notes  hand-written  stale  used 0x  idle 40 days, 12 sessions, kept because it is hand-written
 use-pnpm  agent-made (pinned)  stale  used 1x  idle 22 days, 5 sessions, kept because it is pinned
 old-helper  agent-made  will be archived next pass  used 0x  idle 61 days, 35 sessions
@@ -20,6 +20,8 @@ Each line has:
 
 - **Origin.** `agent-made` for skills with `origin: navyk`, otherwise `hand-written`. A skill can also be `pinned` or `locked`, which keeps navyk from changing it.
 - **Use.** How often sessions loaded or read the skill, counted from the session transcripts.
+- **Last use and recent use.** The date of the last use and the uses in the last `curator.usage_window_days` days (30 by default).
+- **Patches.** For a skill the writer patched, how often, and whether a session used it again after the last patch. A skill with `curator.review_patches` patches and no use since shows `needs a review`. It is only a flag: nothing is archived because of it.
 - **Idle.** Days since the last use or the creation, and the number of sessions started since. Without either date it says `unknown`.
 - **Status.** `active`, `stale` once it is idle for `curator.stale_after_days`, or `will be archived next pass`.
 - **Why it is kept.** For a stale skill the archive pass leaves alone, the reason: hand-written, pinned, locked, automatic archiving off, newer than the stale limit, or not idle long enough for the archive limits.
@@ -42,6 +44,14 @@ The listing calls the same function as the archive pass, with the same settings,
 navyk skills --json
 ```
 
-The output has the `project`, a `skills` list with one object per skill (`name`, `origin`, `provenance`, `pinned`, `locked`, `uses`, `last_used`, `days_idle`, `sessions_idle`, `status`, `held_by`) and a `pass` object with `auto_archive`, the names the pass would `archive` and the names it would report as stale (`report_stale`). `status` is `active`, `stale` or `archive-next`. `days_idle` and `sessions_idle` are `null` when unknown.
+The output has the `project`, a `skills` list with one object per skill (`name`, `origin`, `provenance`, `pinned`, `locked`, `uses`, `last_used`, `recent_uses`, `patches`, `last_patched`, `reused_after_patch` (`null` when never patched), `days_idle`, `sessions_idle`, `status`, `held_by`) and a `pass` object with `auto_archive`, the names the pass would `archive` and the names it would report as stale (`report_stale`). `status` is `active`, `stale`, `review` or `archive-next`. `pass.review` lists the skills flagged for review. `days_idle` and `sessions_idle` are `null` when unknown.
+
+## How do I see what the curator would do?
+
+```sh
+navyk apply-curator --dry-run
+```
+
+It lists the skills the archive pass would archive, report as stale or flag for review, each with a reason, and the curator drafts that wait with whether the writer can plan them. It writes no file, no ledger entry and no snapshot, and needs no owner code. The writer can still hold or refuse a draft when it really judges it. After a real pass, `navyk log` shows one `curator pass` line with the counts and names.
 
 To bring back a skill that was archived, see [restore an archived skill](restore-a-skill.md).

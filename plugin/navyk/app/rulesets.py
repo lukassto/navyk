@@ -8,7 +8,9 @@ from navyk.core.curate import CuratorRules
 from navyk.core.digest import DigestLimits
 from navyk.core.judge import JudgeRules
 from navyk.core.lint import LintLimits
+from navyk.core.lint_shape import NEGATIVE_CLAIM, SESSION_ID, SESSION_REFERENCE, ShapeRules
 from navyk.core.logpolicy import LogLimits
+from navyk.core.messages import Catalog
 from navyk.core.redact import Redactor, compile_redactor
 from navyk.core.result import Err, Ok, Result
 from navyk.core.scan import compile_patterns
@@ -17,7 +19,25 @@ from navyk.core.settings import Settings
 from navyk.core.taint import TaintRules
 
 
-def lint_limits(s: Settings) -> LintLimits:
+def _shape(s: Settings, catalog: Catalog) -> ShapeRules:
+    """The session-log checks. A bad pattern is refused at load by `pattern_failure`."""
+    keys = {
+        SESSION_REFERENCE: ("lint.session_reference_patterns", "lint.session_reference"),
+        SESSION_ID: ("lint.session_id_patterns", "lint.session_id"),
+        NEGATIVE_CLAIM: ("lint.negative_claim_patterns", "lint.negative_claim"),
+    }
+    patterns: dict[str, tuple[re.Pattern[str], ...]] = {}
+    for rule, (setting, _) in keys.items():
+        compiled = compile_patterns(s.words(setting))
+        patterns[rule] = compiled.value if isinstance(compiled, Ok) else ()
+    return ShapeRules(
+        s.number("lint.session_log_hits_min"),
+        patterns,
+        {rule: catalog.msg(text) for rule, (_, text) in keys.items()},
+    )
+
+
+def lint_limits(s: Settings, catalog: Catalog) -> LintLimits:
     return LintLimits(
         name_max=s.number("lint.name_max"),
         description_hard=s.number("lint.description_hard_max"),
@@ -25,6 +45,7 @@ def lint_limits(s: Settings) -> LintLimits:
         body_max_chars=s.number("lint.body_max_chars"),
         body_max_lines=s.number("lint.body_max_lines"),
         references_max=s.number("lint.references_max"),
+        shape=_shape(s, catalog),
     )
 
 
@@ -43,6 +64,7 @@ def digest_limits(s: Settings) -> DigestLimits:
 
 def curator_rules(s: Settings) -> CuratorRules:
     return CuratorRules(
+        review_patches=s.number("curator.review_patches"),
         auto_archive=s.flag("curator.auto_archive"),
         archive_after_sessions=s.number("curator.archive_after_sessions"),
         archive_after_days=s.number("curator.archive_after_days"),
@@ -154,7 +176,14 @@ def redactor(s: Settings) -> Result[Redactor]:
     return compile_redactor(s.words("recall.redact_patterns"), s.string("recall.redaction_mark"))
 
 
-_PATTERN_KEYS = ("taint.fetch_commands", "scan.injection_patterns", "recall.redact_patterns")
+_PATTERN_KEYS = (
+    "taint.fetch_commands",
+    "scan.injection_patterns",
+    "recall.redact_patterns",
+    "lint.session_reference_patterns",
+    "lint.session_id_patterns",
+    "lint.negative_claim_patterns",
+)
 
 
 def pattern_failure(s: Settings) -> Err | None:

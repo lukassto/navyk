@@ -29,7 +29,9 @@ def damaged(deps: Deps, project: str) -> tuple[tuple[str, str], ...]:
             files = deps.fs.walk_files(join(root, name))
             errors = [
                 str(f)
-                for f in lint_skill(name, text.value, files, lint_limits(deps.settings))
+                for f in lint_skill(
+                    name, text.value, files, lint_limits(deps.settings, deps.catalog)
+                )
                 if f.level == "error"
             ]
             if errors:
