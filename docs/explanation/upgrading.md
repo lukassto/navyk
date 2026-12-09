@@ -30,7 +30,7 @@ The coloured line and the chime are now part of the `navyk` plugin, and the sepa
 
 ## What happens to my skills and the ledger?
 
-Nothing. Skills navyk wrote stay as they are, the ledger is only appended to, and snapshots stay until `snapshots.keep` prunes the oldest. Snapshots are plain `tar.gz` files.
+Nothing. Skills navyk wrote stay as they are, the ledger is only appended to, and snapshots stay until `snapshots.keep` prunes the oldest. Snapshots are plain `tar.gz` files. The drafts folder lives outside the navyk home, and the cleanup removes an old `drafts/` folder inside it.
 
 ## How do I go back?
 

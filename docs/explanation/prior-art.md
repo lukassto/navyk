@@ -68,7 +68,7 @@ The blog posts were found through search results and not checked against the ori
 ## What navyk does about it
 
 1. **Taint marking of sessions.** A session that read web pages, MCP output or files from outside the project is marked tainted. Its lessons take a stricter path: no risky claims, a tool call as evidence. They are staged when `policy.approval` is `tainted` or `on`.
-2. **Evidence the writer can check.** A lesson must quote a transcript span, and the writer verifies the span exists and came from a trusted origin (a user turn or a local tool result).
+2. **Evidence the writer can check.** A lesson must quote a transcript span, and the writer verifies that the quote is a turn of the owner in the main conversation and that it shares words with the lesson. A tainted session needs a tool call as evidence instead.
 3. **The model proposes, code writes.** The reviewer cannot touch skill files. One deterministic program applies a structured change with an exact anchor.
 4. **A scan as a gate.** Every write is checked for the Unicode tag block, zero-width and bidirectional characters, injection phrasing and persistence aimed at CLAUDE.md, settings and hooks.
 5. **Optional staging with a diff.** The `approval` setting is off by default. When on, proposals wait for an explicit yes, `tainted` holds only those from sessions that used outside content.
@@ -78,6 +78,6 @@ The blog posts were found through search results and not checked against the ori
 
 - A small poisoning benchmark: sessions with planted instructions in web pages and tool output, and a count of lessons that survive, paired with a with-and-without-skill quality check, because safety that removes all learning is not useful.
 - Stating the boundary honestly: scanners are heuristics, and Claude Code's permission model and the operating system are the boundary. A poisoned user turn and a compromised plugin cache are out of scope.
-- Search over past sessions as a source of evidence.
+- Search over past sessions as a source of evidence. Recall exists, and it is deliberately not a source of evidence.
 
 Ideas to avoid: promoting lessons into CLAUDE.md or settings (always loaded, hard to audit), retrieval by embedding similarity (the target of AgentPoison), learner-written scripts (PhantomSkill) and automatic install of community skills.
