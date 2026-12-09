@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/lukassto/navyk/compare/v0.1.0...v0.1.1) (2026-12-09)
+
+
+### Bug fixes
+
+* keep reviewer drafts outside the .claude folder ([#4](https://github.com/lukassto/navyk/issues/4)) ([a2f819b](https://github.com/lukassto/navyk/commit/a2f819bba7eb288aa7b46766524c649f5a1ed18a))
+
 ## 0.1.0 (2026-12-09)
 
 
