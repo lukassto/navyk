@@ -29,6 +29,12 @@ For every proposal, in this order:
 
 New skills must carry eval cases. After the review they are tested with and without the skill. With `policy.evals = "lenient"` a skill that proves to add nothing is archived, with `"strict"` only skills that prove a gain stay.
 
+## When does a lesson become a skill and when a memory fact?
+
+The reviewer is told to decide this first, in plain words: a skill is a procedure or rule about how to work that applies to a class of future tasks, such as "use pnpm, not npm, in this project", "run the linter before every commit" or how to deploy. A memory fact is something that is true and is not a set of steps: who the owner is, the state of the project, a preference that is not a procedure, an external reference.
+
+A repeated owner instruction or correction about how to do work is a skill candidate first. Repeated means two or more times, or once with "always", "never" or "from now on". The reviewer patches an agent-made skill on the topic before it creates a new one, and writes a memory fact only for the part that is not procedural. A lesson with both parts becomes a patch or a skill for the procedure and a short fact for the rest. The deterministic side does not favour either kind: the same evidence, scan and lint rules apply, and a memory fact may not hold a command or an instruction to the assistant, which is one more reason a procedure belongs in a skill.
+
 ## What about memory?
 
 The review may write facts about the owner or the project into the project's auto memory, in the format Claude Code loads: a topic file with `name`, `description` and `metadata.type`, and one line in `MEMORY.md`. Types `user` and `project` are written when the session supports them. `feedback` needs the owner's own general words (such as "always" or "never"), quoted exactly from the session. A fact that says nearly the same as an existing one updates it.
