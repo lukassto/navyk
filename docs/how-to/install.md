@@ -46,6 +46,10 @@ They come with the plugin. When you installed the separate `navyk-party` plugin 
 
 Run `/navyk:setup` once. It creates a commented config file and prints the state with `navyk doctor`. See [configure navyk](configure.md).
 
+## How do I get an owner code?
+
+Deciding commands such as `approve` and `rollback` need one. A terminal session shows a code in the message at its start. The VS Code panel does not show that message, so open a terminal there (Terminal, New Terminal) and run `navyk code`. The code is valid for `approval.code_minutes`, see [approve a proposal](approve.md).
+
 ## How do I protect the owner code?
 
 Add a deny rule for the navyk home to your Claude Code settings, so the agent's file tools cannot read or change the hashed owner codes. `navyk setup` prints it for your folder:

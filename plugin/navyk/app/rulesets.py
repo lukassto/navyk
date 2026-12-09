@@ -140,7 +140,7 @@ def log_limits(s: Settings) -> LogLimits:
 
 def live_logs(s: Settings) -> tuple[str, ...]:
     """The logs that are appended to for a long time. Pruning never deletes them."""
-    return (s.string("files.hook_log"), s.string("files.problems"))
+    return (s.string("files.hook_log"), s.string("files.problems"), s.string("files.notifications"))
 
 
 def _expand(home: str, folders: Sequence[str]) -> tuple[str, ...]:

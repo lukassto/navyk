@@ -33,9 +33,42 @@ The plugin ships a small mod, so no second install is needed. When a skill event
 | `navyk apply <session>` prints `applied <name> (ledger ...)` | `✨ Skill change applied: <name>` |
 | `navyk restore <name>` prints `Restored <name> ...` | `✨ Skill restored: <name>` |
 
-It stays silent for skills that the background review writes and for archives by probation, because navyk's writer runs in its own process and no tool call shows it. The plain notice `Skills: navyk created <name>` at the next session start is all you get. It also stays silent for `navyk approve <id> --show`, `reject` and `rollback`.
+## What do I see and hear when navyk works in the background?
 
-To switch it off without disabling navyk, set the plugin option `party` to off in the plugin's configuration (`/plugin`, then navyk). The hooks, skills and writer keep working. The code and the colour are in `plugin/hooks/register.tsx`, and `uv run python -m scripts.make_chime` regenerates the chime. The mod's test runs with `claude plugin test plugin`, see [ADR 0043](../adr/0043-the-party-mod-ships-inside-the-main-plugin.md).
+The background review and the probation sweep run in their own process, so no tool call shows them. The writer therefore appends one row per event to `logs/notifications.jsonl` in the navyk home, and the mod reads that file when a session starts and when a turn ends. A mod can read files through `$.fs`, so nothing else is needed.
+
+For every kind of event that is new since the last look, the mod shows one toast, writes one line into the session history (`$.ui.log`, which Claude does not read) and plays the chime once. The VS Code panel shows toasts and plays the chime. The hook message at the start of a session is not shown there, which is why the mod and `navyk code` exist.
+
+| Kind | What happened | Toast and history line | Sound |
+| --- | --- | --- | --- |
+| `created` | The writer created a skill | `✨ Skill created: <names>` | chime |
+| `updated` | The writer patched a skill or wrote a file in it | `✨ Skill updated: <names>` | chime |
+| `restored` | A skill came back from the archive | `✨ Skill restored: <names>` | chime |
+| `staged` | A change waits for your approval | `✨ Skill change waits for your approval: <names>` | chime |
+| `archived` | The curator or the probation sweep archived a skill | `○ Skill archived: <names>` | softer chime |
+| `problem` | A background pass gave up | `○ navyk needs a look, run navyk problems: <code>` | softer chime |
+
+The calm mark `○` and the shorter toast mark archived and problem events. Nothing is red, because red reads as an error. Toasts and history lines are plain text, so the mod cannot colour them. The coloured lines of the table above stay for what happens in your session.
+
+Rules that keep it quiet:
+
+- At most one chime every 30 seconds, tool call chimes included, and one chime for a whole batch.
+- Changes you made or approved by hand (`navyk approve`, `restore`, `rollback`) write no row, because you were there. A proposal the writer refused is routine guard work and writes no row either. Only a problem at a stage such as the queue, the reviewer, the lock or the state files does.
+- The first session start after an install takes the history as seen. Rows older than a day are never shown.
+- A row holds a time, a kind, a skill name, the source and an error code. A name that is not plain letters, digits, dots, dashes and underscores becomes `-`, and the mod checks every field again. Transcript and skill text never reach a toast.
+
+The mod keeps the time of the last row it showed in its own store (`$.store`), and navyk never writes it. The file is a log like the others: it rotates at `logs.max_bytes` and keeps `logs.keep` files, see [state and disk use](../explanation/state-and-disk-use.md). If the file is missing, unreadable or larger than 1 MiB, the mod shows nothing and the session carries on.
+
+The code and the colour of the lines for your own session are in `plugin/hooks/register.tsx`, and `uv run python -m scripts.make_chime` regenerates the chime.
+
+## How do I switch it off?
+
+- The plugin option `events` off (`/plugin`, then navyk) keeps the mod from reading the file. The coloured tool lines and the chime for what happens in your session stay.
+- The plugin option `party` off switches the whole mod off.
+- `[notify] enabled = false` in `config.toml` stops navyk from writing rows. `kinds` limits them, for example `kinds = ["created", "problem"]`, and `quiet_stages` lists the problem stages that stay silent. `name_max` caps a name. The keys are in the [configuration reference](../reference/config.md).
+- Setting `gain` and the gap in the `EVENTS` block of `plugin/hooks/events.ts` changes the volume (`quietGain` 0 keeps archived and problem events silent) and the spacing. The mod's tests run with `claude plugin test plugin`, see [ADR 0044](../adr/0044-background-events-reach-the-mod-through-a-file.md).
+
+What the mod could not be tested in is a real VS Code window: the tests run on the plugin test kit, which stands in for the engine.
 
 ## How do I narrow it down?
 

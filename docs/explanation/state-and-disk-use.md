@@ -12,6 +12,7 @@ Everything navyk keeps has a bound, or is small by construction, or is history o
 | Snapshots before a write | `snapshots/` | The newest `snapshots.keep`. |
 | Hook log | `logs/hooks.log` | `logs.max_bytes` per file, `logs.keep` rotated files. |
 | Problem record | `logs/problems.jsonl` | The same, and rotation keeps the newest rows. |
+| Notifications | `logs/notifications.jsonl` | The same. One row per background event for the mod, see [see what navyk did](../how-to/see-what-navyk-did.md). |
 | Per-pass logs | `logs/<session>.log`, `<session>.review.log` | Reviewer output is cut to `logs.capture_bytes` with a `[truncated N bytes]` marker, and a log over `logs.max_bytes` is clipped to its tail. |
 | The whole logs folder | `logs/` | `logs.budget_bytes`, and no file older than `logs.max_age_days`. The oldest are deleted first, never a live log. |
 | Digests | `digests/` | Removed after a successful review. One that is left behind is removed after `state.digest_max_age_days` once its session is no longer queued. |

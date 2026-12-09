@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type { Register } from 'claude-code'
+import { chimeNow, newState, showNewEvents } from './events'
 
 // Everything an operator or contributor may want to change lives here.
 const CONFIG = {
@@ -76,6 +77,24 @@ export const register: Register = (on, options) => {
   if (options.party === false) {
     return
   }
+  const state = newState()
+
+  // Events of the background review and the probation sweep reach the mod through a file that navyk appends to, see
+  // events.ts. They are read when a session starts and when a turn ends. The plugin option `events` switches this part off.
+  if (options.events !== false) {
+    on('session.start', async ($, e, next) => {
+      const result = await next(e)
+      await showNewEvents($, state, true, CONFIG.chime)
+      return result
+    })
+    on('turn.complete', async ($, e, next) => {
+      const result = await next(e)
+      if (e.agentId === undefined) {
+        await showNewEvents($, state, false, CONFIG.chime)
+      }
+      return result
+    })
+  }
 
   // The chime plays once the call ended without an error, for a skill file or a navyk result.
   on('tool.call', { tool: ['Edit', 'Write', 'Bash'] }, async ($, e, next) => {
@@ -85,7 +104,7 @@ export const register: Register = (on, options) => {
     }
     const input = e as unknown
     if (eventOf(e.tool, input, result.result) !== null) {
-      $.audio.play({ asset: CONFIG.chime }, { gain: CONFIG.gain }).catch(() => undefined)
+      await chimeNow($, state, CONFIG.gain, CONFIG.chime)
     }
     return result
   })

@@ -23,5 +23,8 @@ class ProcessEnvironment:
     def token_hex(self, nbytes: int) -> str:
         return secrets.token_hex(nbytes)
 
+    def is_terminal(self) -> bool:
+        return sys.stdin.isatty() and sys.stdout.isatty()
+
     def python_version(self) -> tuple[int, int]:
         return (sys.version_info.major, sys.version_info.minor)

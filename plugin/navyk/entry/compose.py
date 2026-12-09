@@ -15,6 +15,8 @@ from navyk.adapters.recall_sqlite import SqliteRecall
 from navyk.adapters.snapshots import TarSnapshotStore
 from navyk.app.config import load_catalog, load_config, load_floor
 from navyk.app.deps import Deps
+from navyk.app.notify import Notifier
+from navyk.app.notifying_ledger import NotifyingLedger
 from navyk.app.rulesets import live_logs, log_limits
 from navyk.core.messages import Catalog
 from navyk.core.result import Ok, Result
@@ -56,7 +58,7 @@ def build_deps(plugin_root: str) -> Result[Deps]:
             runner=runner,
             env=env,
             snapshots=TarSnapshotStore(paths.snapshots),
-            ledger=JsonlLedger(fs, paths.ledger),
+            ledger=NotifyingLedger(JsonlLedger(fs, paths.ledger), Notifier(logs, clock, settings)),
             logs=logs,
             queue=JsonlQueue(fs, paths.queue, paths.reviewed),
             reviewer=ClaudeReviewer(runner, expanded),

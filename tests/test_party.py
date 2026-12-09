@@ -1,11 +1,20 @@
 # SPDX-License-Identifier: MIT
 import json
 import re
+import tomllib
 from pathlib import Path
+
+from navyk.core import notify
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugin"
-MOD_FILES = ("hooks/register.tsx", "hooks/register.test.tsx", "sounds/chime.wav")
+MOD_FILES = (
+    "hooks/register.tsx",
+    "hooks/register.test.tsx",
+    "hooks/events.ts",
+    "hooks/events.test.tsx",
+    "sounds/chime.wav",
+)
 MARKETPLACE = ROOT / ".claude-plugin/marketplace.json"
 SKIP_SUFFIXES = {".wav"}
 # Names of sounds that belong to an operating system, and anything that reaches the network.
@@ -80,7 +89,7 @@ def test_no_mod_file_reaches_the_network() -> None:
 
 
 def test_every_mod_source_file_has_an_spdx_line() -> None:
-    sources = [p for p in _files() if p.suffix == ".tsx"]
+    sources = [p for p in _files() if p.suffix in {".ts", ".tsx"}]
     assert sources
     for path in sources:
         assert path.read_text(encoding="utf-8").startswith("// SPDX-License-Identifier: MIT")
@@ -89,3 +98,44 @@ def test_every_mod_source_file_has_an_spdx_line() -> None:
 def test_the_module_keeps_its_colour_in_one_config_block() -> None:
     text = (PLUGIN / "hooks/register.tsx").read_text(encoding="utf-8")
     assert text.count("#FF4D5E") == 1
+
+
+def _events() -> str:
+    return (PLUGIN / "hooks/events.ts").read_text(encoding="utf-8")
+
+
+def test_the_mod_reads_the_file_the_writer_appends_to() -> None:
+    defaults = tomllib.loads((PLUGIN / "navyk/config/defaults.toml").read_text(encoding="utf-8"))
+    name = f"{defaults['files']['logs']}/{defaults['files']['notifications']}"
+    assert f"file: '{name}'" in _events()
+    assert f"homeDefault: '{defaults['paths']['home_default']}'" in _events()
+    assert f"'{defaults['env']['home']}'" in _events()
+
+
+def test_the_mod_knows_every_kind_the_writer_can_name() -> None:
+    labels = _events().split("const LABELS")[1].split("}")[0]
+    for kind in notify.KINDS:
+        assert f"{kind}:" in labels
+
+
+def test_the_mod_never_writes_a_file_and_keeps_its_marker_in_its_own_store() -> None:
+    for path in _files():
+        if not path.name.endswith(".test.tsx"):
+            text = path.read_text(encoding="utf-8")
+            assert "$.fs.write" not in text
+            assert "$.process" not in text
+    assert "$.store.set" in _events()
+
+
+def test_the_events_option_is_a_boolean_that_defaults_to_on() -> None:
+    config = _json(PLUGIN / ".claude-plugin/plugin.json")["userConfig"]
+    assert isinstance(config, dict)
+    assert config["events"]["type"] == "boolean"
+    assert config["events"]["default"] is True
+    assert "options.events" in (PLUGIN / "hooks/register.tsx").read_text(encoding="utf-8")
+
+
+def test_no_mark_of_the_mod_is_an_alarm() -> None:
+    marks = re.findall(r"(?:loudMark|quietMark): '([^']+)'", _events())
+    assert len(marks) == 2
+    assert not any(m in "⚠❌🔴🚨⛔" for m in marks)
