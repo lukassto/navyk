@@ -44,7 +44,7 @@ test('a written skill and a navyk result play the chime, everything else stays s
 })
 
 for (const surface of ['terminal', 'vscode'] as const) {
-  const mount = ($: any, props: unknown) => $.ui.mount({ plugin: 'navyk-party', surface, component: 'ToolUse', props })
+  const mount = ($: any, props: unknown) => $.ui.mount({ plugin: 'navyk', surface, component: 'ToolUse', props })
 
   test(`${surface}: a new skill file becomes one "created" line in the accent colour`, async $ => {
     const ui = await mount($, write(SKILL, { type: 'create' }))
@@ -90,3 +90,20 @@ for (const surface of ['terminal', 'vscode'] as const) {
     }
   })
 }
+
+test('with the party option off the mod stays silent and draws nothing', { options: { party: false } }, async ($, on) => {
+  const played: string[] = []
+  on('audio.play', (_, e) => {
+    played.push('asset' in e.clip ? String(e.clip.asset) : '?')
+    return { value: undefined }
+  })
+  on('tool.call', { tool: 'Write' }, (_, e) => ({
+    result: { type: 'create', filePath: e.file_path, content: e.content, structuredPatch: [], originalFile: null },
+  }))
+  await $.tool.call({ tool: 'Write', file_path: SKILL, content: 'x' })
+  expect(played).toEqual([])
+
+  const ui = await $.ui.mount({ plugin: 'navyk', surface: 'terminal', component: 'ToolUse', props: write(SKILL, { type: 'create' }) })
+  expect(await ui.find({ type: 'Text', text: /✨ Skill/ })).toBeUndefined()
+  await ui.unmount()
+})

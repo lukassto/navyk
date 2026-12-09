@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Synthesises the chime of the optional navyk-party plugin: two soft sine tones, decaying.
+"""Synthesises the chime of the navyk party mod: two soft sine tones, decaying.
 
 The sound is generated, not recorded or copied, so it is covered by the project licence and no
 third-party sound is redistributed. The output is deterministic: the same code gives the same
-bytes. `python -m scripts.make_chime` rewrites `party/sounds/chime.wav`.
+bytes. `python -m scripts.make_chime` rewrites `plugin/sounds/chime.wav`.
 """
 
 import io
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from scripts._walk import repo_root
 
-OUTPUT = "party/sounds/chime.wav"
+OUTPUT = "plugin/sounds/chime.wav"
 SAMPLE_RATE = 44_100
 DURATION_S = 0.7
 PEAK = 0.3  # of full scale, so the chime stays quiet

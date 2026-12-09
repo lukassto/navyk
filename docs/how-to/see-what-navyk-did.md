@@ -21,6 +21,22 @@ A change that came from a session that used outside content ends with `[written 
 
 The kinds are `review`, `change`, `problem`, `staged`, `requeue`, `rollback` and `eval`. A session that still waits in the queue shows as a `review` line, with the reason when a usage limit or a permission denial holds it back.
 
+## What do I see and hear in the session?
+
+The plugin ships a small mod, so no second install is needed. When a skill event shows up as a tool call that ended without an error, the tool row becomes one line in the accent colour, for example `✨ Skill created: deploying-apps`, and a short chime plays once. The expanded view (ctrl+o or `--verbose`) keeps the original row.
+
+| Trigger | Line |
+| --- | --- |
+| The agent writes a new `.claude/skills/<name>/SKILL.md` with the Write tool | `✨ Skill created: <name>` |
+| The agent edits that file with Edit or Write | `✨ Skill updated: <name>` |
+| `navyk approve <id>` prints `Applied <id> ...` | `✨ Skill change applied: <id>` |
+| `navyk apply <session>` prints `applied <name> (ledger ...)` | `✨ Skill change applied: <name>` |
+| `navyk restore <name>` prints `Restored <name> ...` | `✨ Skill restored: <name>` |
+
+It stays silent for skills that the background review writes and for archives by probation, because navyk's writer runs in its own process and no tool call shows it. The plain notice `Skills: navyk created <name>` at the next session start is all you get. It also stays silent for `navyk approve <id> --show`, `reject` and `rollback`.
+
+To switch it off without disabling navyk, set the plugin option `party` to off in the plugin's configuration (`/plugin`, then navyk). The hooks, skills and writer keep working. The code and the colour are in `plugin/hooks/register.tsx`, and `uv run python -m scripts.make_chime` regenerates the chime. The mod's test runs with `claude plugin test plugin`, see [ADR 0043](../adr/0043-the-party-mod-ships-inside-the-main-plugin.md).
+
 ## How do I narrow it down?
 
 - `navyk log --since today` starts at midnight. `--since 7d` starts seven days ago. `--since 2026-12-01` starts at that date.

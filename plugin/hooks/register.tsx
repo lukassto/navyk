@@ -71,7 +71,12 @@ function eventOf(tool: string, input: unknown, output: unknown): Event | null {
   return fileEvent(tool, input, output) ?? cliEvent(tool, input, output)
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  // The plugin option `party` (manifest userConfig, default on) switches the whole mod off without touching navyk.
+  if (options.party === false) {
+    return
+  }
+
   // The chime plays once the call ended without an error, for a skill file or a navyk result.
   on('tool.call', { tool: ['Edit', 'Write', 'Bash'] }, async ($, e, next) => {
     const result = await next(e)

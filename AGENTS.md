@@ -10,13 +10,13 @@ navyk is a Claude Code plugin that lets the agent learn skills safely. After a n
 
 - `plugin/`: the installable plugin, which is the folder the marketplace entry points to.
   - `.claude-plugin/plugin.json`: the manifest and the single source of the version.
-  - `hooks/hooks.json`, `skills/` (`skill-review`, `skill-curate`, `setup`, `approve`, `recall`, `learn`), `agents/` (`skill-reviewer`, `skill-curator`): what Claude Code loads.
+  - `hooks/hooks.json` (command hooks and the mod module), `hooks/register.tsx`, `sounds/`, `skills/` (`skill-review`, `skill-curate`, `setup`, `approve`, `recall`, `learn`), `agents/` (`skill-reviewer`, `skill-curator`): what Claude Code loads.
   - `bin/`: thin entry scripts. They parse nothing and hold no logic: they put `plugin/` on the import path and call into `navyk.entry`.
   - `navyk/`: the Python package, standard library only, in layers: `core` (pure rules and models), `ports` (one `Protocol` per module), `app` (services that take a `Deps` object of ports), `adapters` (the real ports), `entry` (hooks and command line, the composition root). `navyk/config/defaults.toml` holds configuration, `navyk/messages/en.toml` the user-visible text and the error codes.
 - `tests/`: mirrors `plugin/navyk/`. `tests/fakes/` has a fake for every port, `tests/scripts/` tests the repository checks.
 - `scripts/`: repository checks and maintenance scripts, standard library only, typed and tested. `gen_reference.py` writes `docs/reference/` from the catalogs, `check_keys.py` finds unused and missing config and message keys.
 - `docs/`: Diataxis tree, `adr/` and `agents/`. `docs/reference/config.md`, `error-codes.md` and `hooks.md` are generated: run `uv run python -m scripts.gen_reference` after changing the catalogs.
-- `.claude-plugin/marketplace.json`: the marketplace `navyk` with the plugin `navyk` (source `./plugin`) and the optional `navyk-party` (source `./party`, a Claude Code mod with a TSX hooks module and a generated chime, [ADR 0025](docs/adr/0025-an-optional-party-plugin.md)). `scripts/make_chime.py` writes `party/sounds/chime.wav`; its test runs with `claude plugin test party`.
+- `.claude-plugin/marketplace.json`: the marketplace `navyk` with the one plugin `navyk` (source `./plugin`). The plugin also holds the party mod: a TSX hooks module `plugin/hooks/register.tsx` listed under `modules` in `plugin/hooks/hooks.json`, its test `plugin/hooks/register.test.tsx` (run with `claude plugin test plugin`) and the generated chime `plugin/sounds/chime.wav` that `scripts/make_chime.py` writes ([ADR 0043](docs/adr/0043-the-party-mod-ships-inside-the-main-plugin.md)).
 
 The package imports only the standard library and itself. `tests/navyk/test_stdlib_only.py` fails otherwise. Layers depend downward only, enforced by import-linter ([ADR 0015](docs/adr/0015-layers-are-enforced.md)): `core` imports nothing of ours, `ports` import `core`, `app` services import both, `adapters` implement ports and are the only code that touches the operating system, and `entry` composes everything. The scripts in `plugin/bin/` call `navyk.entry`.
 

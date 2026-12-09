@@ -87,7 +87,7 @@ Most of the time there is nothing to do. These are the commands you may reach fo
 
 ## Optional pieces
 
-`navyk-party` is a second plugin that shows a coloured line and plays a chime when a skill is created ([install it](docs/how-to/install-party.md)). Recall is a local index of your past sessions, off by default and stored as redacted text on your disk only.
+The plugin also shows a coloured line and plays a chime when a skill is created ([what you see and hear](docs/how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session)). Recall is a local index of your past sessions, off by default and stored as redacted text on your disk only.
 
 ## Prior art
 

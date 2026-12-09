@@ -23,7 +23,7 @@ The model is in [ADR 0005](../adr/0005-next-and-main-branches-and-hand-releases.
 5. The `uv-lock` job of the same workflow runs `uv lock` on the release branch and pushes a commit `chore: update uv.lock for <version>` when `uv.lock` changed.
 6. You close and reopen the release pull request, merge it, and the merge creates the tag and a GitHub release.
 
-release-please keeps `pyproject.toml`, `plugin/.claude-plugin/plugin.json` and `party/.claude-plugin/plugin.json` in step (the last two through `extra-files`). It cannot edit `uv.lock`: its TOML updater matches nothing there. So the `uv-lock` job in `release.yml` runs `uv lock` on the release branch, with the pinned `setup-uv`, and pushes the one-line version change as its own commit. It runs only when release-please reports that it created or updated a pull request, and has `contents: write` for that job only. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
+release-please keeps `pyproject.toml` and `plugin/.claude-plugin/plugin.json` in step (the plugin manifest through `extra-files`). It cannot edit `uv.lock`: its TOML updater matches nothing there. So the `uv-lock` job in `release.yml` runs `uv lock` on the release branch, with the pinned `setup-uv`, and pushes the one-line version change as its own commit. It runs only when release-please reports that it created or updated a pull request, and has `contents: write` for that job only. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
 
 ## Promote next to main
 

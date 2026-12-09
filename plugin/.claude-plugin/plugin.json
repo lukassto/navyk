@@ -9,6 +9,14 @@
   "homepage": "https://github.com/lukassto/navyk",
   "repository": "https://github.com/lukassto/navyk",
   "license": "MIT",
+  "userConfig": {
+    "party": {
+      "type": "boolean",
+      "title": "Party mod",
+      "description": "Show one coloured line and play a short chime when a skill is created, updated, applied or restored. Turn it off to keep navyk silent.",
+      "default": true
+    }
+  },
   "keywords": [
     "skills",
     "learning",
