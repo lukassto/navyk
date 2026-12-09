@@ -21,26 +21,47 @@ from navyk.core.transcript import entries
 _SUFFIX = ".jsonl"
 
 
-def _inside_projects(deps: Deps, path: str) -> bool:
-    return within(deps.fs.resolve(deps.paths.projects), deps.fs.resolve(path))
+def _roots(deps: Deps) -> list[str]:
+    """Where transcripts may live: the configured projects folder, and the default one.
+
+    A relocated NAVYK_HOME moves the configured folder below the navyk home, but Claude Code keeps
+    writing transcripts to its own folder below the user's home, so both are searched.
+    """
+    default = join(deps.env.home(), deps.settings.string("paths.projects_default"))
+    roots = [deps.fs.resolve(deps.paths.projects), deps.fs.resolve(default)]
+    return list(dict.fromkeys(roots))
+
+
+def _known_transcript(deps: Deps, session: str) -> str:
+    """The transcript path the queue or the reviewed list recorded for a session, if it exists."""
+    queued = queueing.find(deps, session)
+    paths = [queued.transcript_path] if queued else []
+    paths += [
+        str(r.get("transcript_path", ""))
+        for r in deps.queue.reviewed()
+        if r.get("session_id") == session
+    ]
+    return next((p for p in paths if p and deps.fs.is_file(p)), "")
 
 
 def locate(deps: Deps, target: str) -> Result[tuple[str, str]]:
     """(session id, transcript path) of a session id or a transcript path."""
+    roots = _roots(deps)
     if "/" in target or target.endswith(_SUFFIX):
-        if not _inside_projects(deps, target):
+        resolved = deps.fs.resolve(target)
+        if not any(within(root, resolved) for root in roots):
             return err(ErrorCode.EXPLAIN_OUTSIDE, path=target)
         if not deps.fs.is_file(target):
             return err(ErrorCode.EXPLAIN_NOT_FOUND, session=target)
         return Ok((target.rsplit("/", 1)[-1].removesuffix(_SUFFIX), target))
-    queued = queueing.find(deps, target)
-    if queued and deps.fs.is_file(queued.transcript_path):
-        return Ok((target, queued.transcript_path))
-    root = deps.paths.projects
-    for folder in deps.fs.list_dir(root):
-        path = join(root, folder, target + _SUFFIX)
-        if deps.fs.is_file(path):
-            return Ok((target, path))
+    known = _known_transcript(deps, target)
+    if known:
+        return Ok((target, known))
+    for root in roots:
+        for folder in deps.fs.list_dir(root):
+            path = join(root, folder, target + _SUFFIX)
+            if deps.fs.is_file(path):
+                return Ok((target, path))
     return err(ErrorCode.EXPLAIN_NOT_FOUND, session=target)
 
 
