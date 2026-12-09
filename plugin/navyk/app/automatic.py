@@ -54,7 +54,7 @@ def scope_line(deps: Deps, project: str | None = None) -> str:
 
 
 def review_state(deps: Deps) -> str:
-    """`on`, or why the background review is off: the switch in the config or the off-switch file."""
+    """`on`, or why the review is off: the config switch or the off-switch file."""
     msg = deps.catalog.msg
     if deps.fs.exists(deps.paths.off_switch):
         return msg("doctor.off_switch", file=deps.settings.string("files.off_switch"))

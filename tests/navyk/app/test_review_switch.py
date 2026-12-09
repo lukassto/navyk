@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The doctor and setup show the real state of the background review, the off-switch file included."""
+"""The doctor and setup show the real state of the review, the off-switch file included."""
 
 from navyk.app import automatic, doctor
 from tests.fakes.world import make_world

@@ -220,6 +220,18 @@ hint = "Read the log in the navyk logs folder. The session stays queued."
 message = "The reviewer for {session} stopped at a usage or rate limit."
 hint = "The session is tried again later (review.deferral_minutes) without using up an attempt. Run `navyk retry {session}` after the limit resets."
 
+[errors.E_APPLY_BUSY]
+message = "The drafts of {session} are already applied, or another run is applying them."
+hint = "Nothing was written. Check `navyk log`, then run the command again if the session is still queued."
+
+[errors.E_APPLY_REFUSED]
+message = "Every draft of {session} was refused and nothing was applied."
+hint = "The refused lines above name the reason of each. Fix the cause, or leave the drafts."
+
+[errors.E_REVIEW_AUTH]
+message = "The reviewer for {session} is not logged in."
+hint = "Run `claude` and log in, then `navyk retry {session}`. The session waits and is tried again later without using up an attempt."
+
 [errors.E_REVIEW_DENIED]
 message = "The reviewer for {session} was denied a tool."
 hint = "Check the log of the pass in the navyk logs folder and your Claude Code permission rules, and run `navyk doctor`: Claude Code denies every write below a .claude folder in dontAsk mode, so the drafts folder must be outside one. The session is tried again later without using up an attempt."
