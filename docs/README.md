@@ -33,7 +33,7 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 - [Restore an archived skill](how-to/restore-a-skill.md)
 - [See your skills](how-to/see-your-skills.md)
 - [Skill probation](how-to/skill-probation.md)
-- [See what navyk did](how-to/see-what-navyk-did.md): `navyk log`, one timeline of every record
+- [See what navyk did](how-to/see-what-navyk-did.md): `navyk log`, one timeline of every record, and what the mod shows and plays for background events
 - [Explain a session](how-to/explain-a-session.md): `navyk explain`, why a session taught nothing
 - [See what went wrong](how-to/see-what-went-wrong.md): the problem record, `navyk problems` and `navyk retry`
 - [Update navyk](how-to/update.md)
@@ -110,3 +110,4 @@ Each major choice has one record.
 - [0040: Learning from a source on request goes through the same writer](adr/0040-learn-on-request-through-the-same-writer.md)
 - [0041: A weekly train that only opens the promotion pull request](adr/0041-a-weekly-train-that-only-opens-the-promotion.md)
 - [0043: The party mod ships inside the main plugin](adr/0043-the-party-mod-ships-inside-the-main-plugin.md)
+- [0044: Background events reach the mod through a file, and `navyk code` gives the owner a code](adr/0044-background-events-reach-the-mod-through-a-file.md)

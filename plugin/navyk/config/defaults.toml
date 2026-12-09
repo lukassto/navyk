@@ -349,6 +349,16 @@ closed_staged_keep = 200
 # Days a digest of a session that is no longer queued stays on disk.
 digest_max_age_days = 14
 
+[notify]
+# Append one row to the notifications file for each background event, so the mod of the plugin can show a toast and play the chime. Off writes nothing. The rows hold a time, a kind, a skill name, the source and an error code, never text from a session.
+enabled = true
+# The kinds that are written: created, updated, archived, restored, staged, problem.
+kinds = ["created", "updated", "archived", "restored", "staged", "problem"]
+# Problems of these stages are routine guard work (a proposal the writer refused) and stay quiet. The problem record keeps them.
+quiet_stages = ["scan", "judge", "plan"]
+# Longest skill name in a row. A longer or unusual name is written as a dash.
+name_max = 64
+
 [problems]
 # Days that count as recent in `navyk doctor`.
 recent_days = 7
@@ -496,6 +506,8 @@ logs = "logs"
 hook_log = "hooks.log"
 # The append-only record of problems in background passes, in the logs folder.
 problems = "problems.jsonl"
+# The file in the logs folder that tells the mod of the plugin what happened in the background, see the [notify] section.
+notifications = "notifications.jsonl"
 # The lock that allows one pass at a time.
 lock = "review.lock"
 # Create this file to stop background passes.
