@@ -23,11 +23,11 @@ Code runs later, on four Claude Code events, as `python3 -B -I` on a script unde
 
 ## How is the code kept small?
 
-- **No runtime dependencies.** The package imports the standard library and itself. `tests/navyk/test_stdlib_only.py` fails otherwise, and CI imports the package with `python3 -I`. A dependency needs an ADR first ([ADR 0001](../adr/0001-python-standard-library-runtime.md)).
+- **No runtime dependencies.** The package imports the standard library and itself. `tests/navyk/test_stdlib_only.py` fails otherwise, and CI imports the package with `python3 -I`. A dependency needs a documented reason ([why](design-choices.md#standard-library-only-at-runtime)).
 - **Development tools are pinned.** ruff, mypy, pytest, vulture, import-linter and poethepoet are in the `dev` group of `pyproject.toml`, and `uv.lock` pins their versions. CI runs `uv sync --locked` and `uv lock --check`. None of them ships in the plugin.
 - **Actions are pinned by SHA.** Each GitHub Actions step in `.github/workflows/` names a commit, with the version in a comment. Renovate proposes updates, and only after a version is seven days old.
 - **Checks on every change.** CodeQL, zizmor, gitleaks, the dependency review, OSV scanner and the OpenSSF scorecard run in CI.
-- **Release by hand.** A maintainer promotes `next` to `main` and merges the release pull request that release-please opens. There is no automated publish. See [ADR 0005](../adr/0005-next-and-main-branches-and-hand-releases.md).
+- **Release by hand.** A maintainer promotes `next` to `main` and merges the release pull request that release-please opens. There is no automated publish. The default token cannot start checks on pull requests it opens and the project holds no long-lived token, so a release stays a deliberate act, see [design choices](design-choices.md#two-long-lived-branches-and-releases-by-hand).
 
 ## How do I check what I installed?
 

@@ -19,7 +19,7 @@ The hooks call `python3 -I`. macOS ships `/usr/bin/python3` as 3.9, and the plug
 navyk needs Python 3.12 or newer (found 3.9). Install it and make python3 point to it, see the install guide.
 ```
 
-To fix it, install Python 3.12 or newer, for example with `brew install python` on macOS, `uv python install 3.12` or the packages of your Linux distribution, and make `python3` resolve to it on the `PATH` that Claude Code sees. `navyk doctor` prints the Python version it runs on and warns when it is below the floor. The floor is the one line in `plugin/python-floor.txt`. See [ADR 0016](../adr/0016-python-floor-and-guard.md).
+To fix it, install Python 3.12 or newer, for example with `brew install python` on macOS, `uv python install 3.12` or the packages of your Linux distribution, and make `python3` resolve to it on the `PATH` that Claude Code sees. `navyk doctor` prints the Python version it runs on and warns when it is below the floor. The floor is the one line in `plugin/python-floor.txt`. See [why](../explanation/design-choices.md#python-312-is-the-floor-and-old-interpreters-get-a-clear-message).
 
 ## Install from the marketplace
 

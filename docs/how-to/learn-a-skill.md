@@ -20,7 +20,7 @@ Claude gives you a command to run in your own terminal:
 navyk learn-apply <session> --code <code> --source docs/release-notes.md
 ```
 
-The owner code comes from `navyk code` in your own terminal (it is also shown at the start of a terminal session), see [ADR 0033](../adr/0033-owner-code-for-deciding-commands.md). Claude never has it. Add one `--source` for every directory or file that you want treated as a source. Then the writer:
+The owner code comes from `navyk code` in your own terminal (it is also shown at the start of a terminal session), see [why](../explanation/design-choices.md#deciding-commands-need-an-owner-code). Claude never has it. Add one `--source` for every directory or file that you want treated as a source. Then the writer:
 
 - accepts only `create` drafts,
 - requires a quote of your request, and for a source also the tool call that read it, copied from the session,
@@ -39,4 +39,4 @@ A source outside the project, and outside the folders listed in `taint.trusted_r
 
 ## What does it not do?
 
-It creates new skills only. Patching an existing skill is the review's job, and a hand-written skill needs [adoption](adopt-a-skill.md) first. See [ADR 0040](../adr/0040-learn-on-request-through-the-same-writer.md).
+It creates new skills only. Patching an existing skill is the review's job, and a hand-written skill needs [adoption](adopt-a-skill.md) first. See [why](../explanation/design-choices.md#learning-from-a-source-on-request).
