@@ -2,12 +2,14 @@
 """A hook never breaks the session. A failure leaves one line: code and exception type."""
 
 import io
+import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from navyk.app.deps import Deps
+from navyk.entry import hooks
 from navyk.entry.hook_runner import Handler, run_hook
 from tests.fakes.real import Install, install
 from tests.fakes.world import PLUGIN
@@ -79,3 +81,43 @@ def test_a_failing_logger_cannot_change_the_exit_status(monkeypatch: pytest.Monk
 
     monkeypatch.setattr("navyk.core.messages.Catalog.msg", broken)
     assert _run(_explode)[0] == 0
+
+
+def _invalid_config(inst: Install) -> None:
+    (inst.home / "config.toml").write_text("[review]\nbogus = 1\n", encoding="utf-8")
+
+
+def _start(monkeypatch: pytest.MonkeyPatch, source: str) -> tuple[int, str]:
+    out = io.StringIO()
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps({"source": source})))
+    monkeypatch.setattr("sys.stdout", out)
+    return hooks.session_start(ROOT), out.getvalue()
+
+
+def test_an_invalid_config_is_announced_to_the_owner_at_a_session_start(
+    inst: Install, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _invalid_config(inst)
+    code, text = _start(monkeypatch, "startup")
+    assert code == 0
+    answer = json.loads(text)
+    assert list(answer) == ["systemMessage"]  # nothing for the model's context
+    assert "review.bogus" in answer["systemMessage"]
+    assert "navyk doctor" in answer["systemMessage"]
+    assert "Traceback" not in text
+    assert not (inst.home / "logs" / "hooks.log").exists()
+
+
+def test_the_other_hooks_and_a_compaction_stay_quiet_with_an_invalid_config(
+    inst: Install, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _invalid_config(inst)
+    assert _start(monkeypatch, "compact") == (0, "")
+    assert _run(_say) == (0, "")
+    assert _run(_say, "{not json") == (0, "")
+
+
+@pytest.mark.usefixtures("inst")
+def test_a_valid_config_gets_no_config_notice(monkeypatch: pytest.MonkeyPatch) -> None:
+    _, text = _start(monkeypatch, "startup")
+    assert "configuration is not valid" not in text
