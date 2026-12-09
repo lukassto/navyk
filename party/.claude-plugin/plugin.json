@@ -1,6 +1,6 @@
 {
   "name": "navyk-party",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Optional companion of navyk: one coloured line and a short chime when a skill is created or updated.",
   "author": {
     "name": "navyk contributors"

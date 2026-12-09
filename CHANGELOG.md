@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/lukassto/navyk/compare/v0.3.0...v0.3.1) (2026-12-09)
+
+
+### Bug fixes
+
+* read a staged item as one JSON object in the doctor state check ([#20](https://github.com/lukassto/navyk/issues/20)) ([65eb591](https://github.com/lukassto/navyk/commit/65eb5918b40f7efb545d070062082e07c64da0d0))
+
 ## [0.3.0](https://github.com/lukassto/navyk/compare/v0.2.0...v0.3.0) (2026-12-09)
 
 
