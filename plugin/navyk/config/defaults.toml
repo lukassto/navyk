@@ -253,6 +253,14 @@ default_limit = 20
 # Days a proposal may wait for approval before `navyk skills` calls it stuck.
 stuck_staged_days = 14
 
+[timeline]
+# Entries `navyk log` shows when --limit is not given.
+default_limit = 50
+# Bytes `navyk log` reads from the end of each record file, so a huge file cannot make it slow. Older rows are not shown.
+read_bytes = 1048576
+# Staged items `navyk log` reads, in folder order.
+staged_max = 200
+
 [evidence]
 # A quote or tool call cited as evidence must be at least this long, so it cannot be trivial.
 min_chars = 12

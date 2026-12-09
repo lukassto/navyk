@@ -75,6 +75,8 @@ def lines(deps: Deps) -> list[str]:
     out.append(
         msg("doctor.problems", count=len(recent), days=deps.settings.number("problems.recent_days"))
     )
+    if recent:
+        out.append(msg("doctor.log_next", days=deps.settings.number("problems.recent_days")))
     use = deps.logs.usage()
     out.append(msg("doctor.logs", used=use.bytes_used, budget=use.budget, files=use.files))
     return out
