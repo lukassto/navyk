@@ -14,9 +14,8 @@ COMPACT_EVENT = "PreCompact"
 
 
 def _reviewed_so_far(deps: Deps, session: str) -> int:
-    done = next((r for r in deps.queue.reviewed() if r.get("session_id") == session), {})
     queued = queueing.find(deps, session)
-    return max(int(done.get("tool_calls", 0)), queued.tool_calls if queued else 0)
+    return max(queueing.covered_calls(deps, session), queued.tool_calls if queued else 0)
 
 
 def checkpoint(deps: Deps, payload: Mapping[str, Any], event: str) -> Result[QueueRow]:

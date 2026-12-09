@@ -78,6 +78,8 @@ def assemble(
         "omitted": fitted.omitted,
         "summaries": sum(x.startswith(SUMMARY_MARK) for x in window),
         "chars": len(text),
+        "first_call": row.reviewed_tool_calls,
+        "last_call": covered,
     }
     skills_chars = sum(len(x) + 1 for x in shown.lines)
     found = (subs.found, len(subs.lost))

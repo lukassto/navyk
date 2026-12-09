@@ -42,12 +42,17 @@ def _skip(deps: Deps, summary: Summary, session: str) -> Err | None:
         return err(ErrorCode.QUEUE_REVIEW_SESSION)
     if summary.tool_calls < deps.settings.number("review.min_tool_calls"):
         return err(ErrorCode.QUEUE_SHORT, calls=summary.tool_calls)
-    if _reviewed_calls(deps, session) >= summary.tool_calls:
+    if covered_calls(deps, session) >= summary.tool_calls:
         return err(ErrorCode.QUEUE_SEEN)
     return None
 
 
-def _reviewed_calls(deps: Deps, session: str) -> int:
+def covered_calls(deps: Deps, session: str) -> int:
+    """Tool calls the reviews of a session covered so far, 0 for a session never reviewed.
+
+    The reviewed row's `tool_calls` has always held this number. Rows written before 0.3.2 hold a
+    stale pass offset in `reviewed_tool_calls` (a multiple of the pass size), so it is not read.
+    """
     done = next((r for r in deps.queue.reviewed() if r.get("session_id") == session), None)
     return int(done.get("tool_calls", 0)) if done else 0
 
@@ -81,7 +86,7 @@ def enqueue(deps: Deps, payload: Mapping[str, Any]) -> Result[QueueRow]:
         cwd=str(payload.get("cwd") or ""),
         started_at=summary.first_ts,
         title=summary.title[:120],
-        reviewed_tool_calls=_reviewed_calls(deps, session),
+        reviewed_tool_calls=covered_calls(deps, session),
         untrusted_sources=summary.untrusted,
         local_sources=summary.local,
     )
@@ -201,7 +206,16 @@ def mark_done(
     deps.queue.save(rest)
     old = deps.queue.reviewed()
     kept = [r for r in old if r.get("session_id") != row.session_id]
-    done = {**row.to_json(), "tool_calls": reached, "reviewed_at": deps.now_iso(), "note": note}
+    # `reviewed_tool_calls` is what the reviews covered, the same as `tool_calls` (kept for old
+    # readers). `attempts` is what the finishing pass needed, so the row is no stale copy of the
+    # queue row from before the pass.
+    done = {
+        **row.to_json(),
+        "tool_calls": reached,
+        "reviewed_tool_calls": reached,
+        "reviewed_at": deps.now_iso(),
+        "note": note,
+    }
     if stats is not None:
         # One entry per pass, so a session read in several passes keeps all of them.
         before: object = next(
