@@ -16,6 +16,7 @@ from navyk.app.rule_votes import flagged
 from navyk.app.rulesets import curator_rules
 from navyk.app.seen import Shown, shown_skills
 from navyk.app.skill_plan import prepare_archive
+from navyk.app.skill_scoring import score_skills
 from navyk.core.codes import ErrorCode
 from navyk.core.curate import Action, managed, plan
 from navyk.core.lint import flat_file
@@ -109,14 +110,19 @@ def inventory_text(deps: Deps, project: str, shown: Shown | None = None) -> str:
     """The library as the curator sees it: provenance, use and the rules that misled sessions."""
     skills, _ = with_usage(deps, project, list_skills(deps, project))
     flagged_rules = flagged(deps, project)
+    scores = {s.name: s.total for s in score_skills(deps, project, skills)}
+    # Weak skills first, so the curator looks at them before the good ones.
+    listed = sorted(
+        (s for s in skills if not s.flat),
+        key=lambda s: (s.name not in scores, scores.get(s.name, 0)),
+    )
     rows = [
         f"- {s.name} | origin={s.origin or 'hand-written'} | provenance={s.provenance} "
         f"| uses={s.uses} "
         f"| last_used={s.last_used or '-'} | pinned={s.pinned} | locked={s.locked} "
         f"| recent_uses={s.recent_uses} | patches={s.patches} "
-        f"| reused_after_patch={_again(s)}"
-        for s in skills
-        if not s.flat
+        f"| reused_after_patch={_again(s)} | score={scores.get(s.name, '-')}"
+        for s in listed
     ]
     rules = [
         f"- {r['skill']}: {r['rule']} (harmful {r['harmful']}, helpful {r['helpful']})"

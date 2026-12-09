@@ -32,6 +32,9 @@ class SkillRow:
     last_patched: str  # empty when never patched
     reused_after_patch: bool | None  # None when never patched
     held_by: str  # why the archive pass keeps a stale skill, empty otherwise
+    probation: str = ""  # "probation", "proven", "regular" or empty when not judged
+    probation_until: str = ""
+    probation_uses_left: int = 0
 
 
 _STATUS = {"archive": ARCHIVE_NEXT, "review": REVIEW}

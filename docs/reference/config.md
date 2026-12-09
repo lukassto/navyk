@@ -101,6 +101,51 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `rules.counters` | `true` | Score the rules of loaded skills as helpful or harmful. |
 | `rules.harmful_votes_to_flag` | `3` | Harmful votes after which a rule is flagged to the curator. |
 
+## Section score
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `score.weight_form` | `15` | Weights of the eight parts of `navyk skills --score`. The ordering score is their weighted mean over the parts that are known. A part with weight 0 is left out. The score is a heuristic proxy that can be wrong: it orders skills for a look and is one input to probation, never a reason to archive an old proven skill. |
+| `score.weight_generality` | `15` |  |
+| `score.weight_concreteness` | `15` |  |
+| `score.weight_findability` | `10` |  |
+| `score.weight_usage` | `15` |  |
+| `score.weight_stability` | `10` |  |
+| `score.weight_redundancy` | `10` |  |
+| `score.weight_effect` | `10` |  |
+| `score.redundancy_threshold` | `0.5` | Token overlap (Jaccard, 0 to 1) at or above which two skills count as overlapping. |
+| `score.usage_full_uses` | `3` | Uses inside curator.usage_window_days at which the usage part reaches 100. |
+| `score.description_min_chars` | `40` | A description shorter than this many characters is too short to route the skill. The upper limit is lint.description_soft_max. |
+| `score.trigger_patterns` | 8 items, see defaults.toml | Phrases that say when a skill applies, as regular expressions matched without regard to case. |
+
+## Section probation
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `probation.enabled` | `true` | Watch new agent-made skills for harm and archive a harmful one at once. A skill is active from the start, probation only decides how closely it is watched. Off skips every check below. |
+| `probation.auto_archive` | `true` | Archive a skill that reaches the harm threshold. Off only reports it. Hand-written, pinned and locked skills are never touched either way. |
+| `probation.days` | `7` | A new skill is on probation until this many days have passed and it was used `uses` times, whichever comes later. |
+| `probation.uses` | `3` |  |
+| `probation.tainted_days` | `21` | The same for a skill written from a session that used outside content. It is watched longer. |
+| `probation.tainted_uses` | `6` |  |
+| `probation.sweep_seconds` | `3` | Seconds the sweep may work, so a session start stays inside its hook time limit. |
+| `probation.max_transcripts` | `30` | Most session transcripts the sweep reads per run, newest first. |
+| `probation.max_transcript_bytes` | `20000000` | Largest transcript the sweep reads, in bytes. A larger one is skipped. |
+| `probation.correction_phrases` | 18 items, see defaults.toml | Phrases that make the owner's next turn after a skill was used a correction, matched without regard to case as whole phrases. Keep them conservative: a weak signal that only counts over several sessions. |
+| `probation.correction_chars` | `200` | Only this many leading characters of the owner's next turn are checked for a correction phrase. |
+| `probation.error_window` | `3` | Tool results after a skill was read that are checked for errors, and how many of them must be errors for the session to count. |
+| `probation.error_hits` | `2` |  |
+| `probation.votes_sessions` | `2` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict counts at once. |
+| `probation.correction_sessions` | `3` |  |
+| `probation.error_sessions` | `3` |  |
+| `probation.harm_points` | `2` | Signals (each counts once) that archive a skill during probation. A skill from a session that used outside content needs fewer and one session fewer per signal. |
+| `probation.tainted_harm_points` | `1` |  |
+| `probation.tainted_discount` | `1` |  |
+| `probation.settled_votes_sessions` | `3` | The same numbers for a skill whose probation ended with findings, so it is not proven. |
+| `probation.settled_correction_sessions` | `5` |  |
+| `probation.settled_error_sessions` | `5` |  |
+| `probation.settled_harm_points` | `3` |  |
+
 ## Section taint
 
 | Key | Default | Meaning |

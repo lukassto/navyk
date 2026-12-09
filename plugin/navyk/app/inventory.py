@@ -65,7 +65,7 @@ def overview(skills: list[SkillInfo]) -> list[str]:
     ]
 
 
-def _transcripts(deps: Deps, project: str) -> list[tuple[bool, str]]:
+def transcripts(deps: Deps, project: str) -> list[tuple[bool, str]]:
     """(is a main session, path) of every transcript of the project or of a folder below it.
 
     Subagent transcripts live in a subfolder of the session. They count as use, not as a session.
@@ -103,7 +103,7 @@ def with_usage(
     """
     stamps: dict[str, list[str]] = {}
     starts: list[str] = []
-    for is_main, path in _transcripts(deps, project):
+    for is_main, path in transcripts(deps, project):
         text = fsresult.read(deps.fs, path)
         if not isinstance(text, Ok):
             continue

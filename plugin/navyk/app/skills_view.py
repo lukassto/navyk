@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 """The read-only listing of a project's skills. It shares its rules and data with the curator."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from navyk.app import skill_health
+from navyk.app import probation, skill_health
 from navyk.app.deps import Deps
 from navyk.app.inventory import list_skills, with_usage
 from navyk.app.rulesets import curator_rules
@@ -36,7 +36,17 @@ def survey(deps: Deps, project: str) -> Survey:
     skills, starts = with_usage(deps, project, list_skills(deps, project))
     rules = curator_rules(deps.settings)
     today = deps.clock.now().date()
-    rows = [row_of(s, today, rules, starts) for s in skills if not s.flat]
+    standing = probation.standings(deps, project, skills)
+    rows = [
+        replace(
+            row_of(s, today, rules, starts),
+            probation=standing[s.name].state,
+            probation_until=standing[s.name].until,
+            probation_uses_left=standing[s.name].uses_left,
+        )
+        for s in skills
+        if not s.flat
+    ]
     return Survey(
         tuple(sorted(rows, key=lambda r: r.name)),
         rules.auto_archive,

@@ -26,12 +26,11 @@ from navyk.app.review import apply_session
 from navyk.app.rollback import rollback
 from navyk.app.session_data import load
 from navyk.app.setup import run_setup
-from navyk.app.skills_view import survey
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result
-from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_cli
+from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_cli, skills_cli
 from navyk.entry.compose import build_deps, catalog_for
-from navyk.entry.format import outcome_line, queue_lines, skills_json, skills_text
+from navyk.entry.format import outcome_line, queue_lines
 
 # `approve --show` and `staged` only read, so they stay open to the agent.
 _OWNER_ONLY = (
@@ -203,13 +202,6 @@ def _restore(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
     return Ok(None)
 
 
-def _skills(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
-    project = queueing.project_of(deps, {})
-    found = survey(deps, project)
-    out.write(skills_json(found, project) if args.json else skills_text(deps.catalog, found))
-    return Ok(None)
-
-
 def _curated(deps: Deps, out: TextIO) -> Result[None]:
     project = queueing.project_of(deps, {})
     stamp = join(deps.paths.curated, f"manual-{slug(project)}")
@@ -250,8 +242,8 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
     table["rollback"] = _rollback
     sub.add_parser("restore").add_argument("name")
     table["restore"] = _restore
-    sub.add_parser("skills").add_argument("--json", action="store_true")
-    table["skills"] = _skills
+    skills_cli.add_arguments(sub.add_parser("skills"))
+    table["skills"] = skills_cli.run
     problems_cli.add_problems_arguments(sub.add_parser("problems"))
     table["problems"] = problems_cli.run_problems
     problems_cli.add_retry_arguments(sub.add_parser("retry"))

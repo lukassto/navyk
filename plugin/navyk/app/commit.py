@@ -20,6 +20,7 @@ class CommitMeta:
     evidence: tuple[str, ...] = ()
     staged: str = ""
     approved_by: str = ""
+    reasons: tuple[str, ...] = ()  # reason codes of an automatic archive, shown by `navyk log`
 
 
 def _apply(deps: Deps, plan: Plan) -> Err | None:
@@ -71,6 +72,7 @@ def commit(deps: Deps, plan: Plan, meta: CommitMeta) -> Result[int]:
         "evidence": list(meta.evidence),
         "staged": meta.staged,
         "approved_by": meta.approved_by,
+        "reasons": list(meta.reasons),
     }
     try:
         written = deps.ledger.append(entry)

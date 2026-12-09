@@ -11,12 +11,14 @@ from navyk.app import (
     housekeeping,
     launcher,
     owner,
+    probation,
     queueing,
     skill_context,
     staging,
 )
 from navyk.app.deps import Deps
 from navyk.app.rule_votes import flagged
+from navyk.core import probation as probation_core
 from navyk.core.models import TAINTED
 from navyk.core.paths import join, slug
 from navyk.core.result import Ok
@@ -71,6 +73,24 @@ def _tainted_ids(deps: Deps, project: str, seen: datetime | None) -> list[str]:
     ]
 
 
+def _watched(deps: Deps, project: str, seen: datetime | None) -> list[str]:
+    """Skills the probation sweep archived or found harmful since the last notice, and why."""
+    keys = {"archive": "notice.probation_archived", "probation_flag": "notice.probation_flagged"}
+    found: list[str] = []
+    for e in deps.ledger.entries():
+        key = keys.get(str(e.get("action")))
+        if (
+            key
+            and e.get("project") == project
+            and e.get("source") == "probation"
+            and _after(e.get("at"), seen)
+        ):
+            codes = tuple(str(c) for c in e.get("reasons") or [])
+            reasons = probation_core.reasons_text(deps.catalog, codes)
+            found.append(deps.catalog.msg(key, name=e.get("label"), reasons=reasons))
+    return found
+
+
 def _changes(deps: Deps, project: str) -> str:
     """What background passes did in this project since the last notice."""
     seen_path = join(deps.paths.seen, slug(project))
@@ -92,8 +112,9 @@ def _changes(deps: Deps, project: str) -> str:
             continue
         if entry.get("action") in groups and _after(at, seen):
             groups[str(entry["action"])].append(str(entry.get("label")))
+    watched = _watched(deps, project, seen)
     fsresult.write(deps.fs, seen_path, deps.now_iso() + "\n")
-    parts: list[str] = []
+    parts: list[str] = [*watched]
     marked = _tainted_ids(deps, project, seen)
     for key, actions in _GROUPS:
         names = list(dict.fromkeys(n for action in actions for n in groups[action]))
@@ -154,6 +175,8 @@ def session_start(deps: Deps, payload: dict[str, Any]) -> dict[str, Any]:
     rule = deps.catalog.msg("rule.text", cli=f"python3 -I {cli}")
     project = queueing.project_of(deps, payload)
     housekeeping.run(deps)
+    if payload.get("source", "startup") != "compact":
+        probation.run_locked(deps, project)
     announce.mark_now(deps, project)
     known = skill_context.skills_line(deps, project)
     out: dict[str, Any] = {

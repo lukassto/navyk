@@ -41,6 +41,10 @@ For skills loaded in a session, the review may score a rule as helpful or harmfu
 
 A session can teach from work its subagents did. The review reads each subagent transcript from the `subagents` folder next to the session file and classifies its tool calls like the main conversation's. A subagent that used the web, an MCP tool, a fetching command or a file outside the project taints the session. A subagent whose transcript cannot be read does too, and the problem record says which one. A subagent that stayed inside the project does not. What a subagent wrote is assistant-side evidence, never the owner's words ([ADR 0035](../adr/0035-subagents-teach-without-tainting-every-session.md)).
 
+## What happens to a new skill?
+
+A new skill is active at once, so learning stays automatic. For `probation.days` days and `probation.uses` uses, whichever comes later, it is on probation: each session start and each background pass re-scans it with the current scanner and lint, and counts harm signals. A skill from a tainted session is watched longer and archived on weaker evidence. A harmful skill is archived through the normal writer, with a snapshot and a ledger entry, and can be restored. After probation without findings it is marked proven. The checks use no model, and nothing here touches hand-written, pinned or locked skills. See [skill probation](../how-to/skill-probation.md) and [ADR 0041](../adr/0041-skills-are-scored-and-new-ones-are-on-probation.md).
+
 ## What happens to old skills?
 
 Nothing is deleted. A skill that is no longer wanted is moved to `.claude/skills-archive/<date>/`, where it stays recoverable. Any change can be undone with [`navyk rollback`](../how-to/rollback.md).

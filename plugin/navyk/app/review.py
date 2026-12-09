@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from navyk.app import drafts as drafts_service
-from navyk.app import evals, lock, problems, queueing, seen
+from navyk.app import evals, lock, probation, problems, queueing, seen
 from navyk.app.apply_drafts import Applied, apply_drafts
 from navyk.app.deps import Deps
 from navyk.app.fsresult import write
@@ -26,10 +26,11 @@ from navyk.ports.reviewer import ReviewRequest
 
 @dataclass(frozen=True)
 class Passed:
-    """One background pass: the review, then one line per skill that was evaluated."""
+    """One background pass: the review, the evals and the probation sweep."""
 
     review: Result[Applied]
     evals: tuple[str, ...] = ()
+    probation: tuple[str, ...] = ()  # lines about skills the probation sweep archived
 
 
 def _context(data: SessionData, seals: Mapping[str, str]) -> Context:
@@ -201,7 +202,8 @@ def run_pass(deps: Deps, session_id: str, *, evaluate: bool = True) -> Passed:
     try:
         reviewed = _review_locked(deps, row.value, token)
         lines = evals.run_pending(deps, lambda: lock.refresh(deps, token)) if evaluate else []
-        return Passed(reviewed, tuple(lines))
+        swept = probation.lines(deps, probation.sweep(deps, row.value.project))
+        return Passed(reviewed, tuple(lines), tuple(swept))
     finally:
         lock.release(deps, token)
 

@@ -78,6 +78,7 @@ Most of the time there is nothing to do. These are the commands you may reach fo
 - `navyk explain <session>` shows, in numbers, why a session taught something or nothing ([explain a session](docs/how-to/explain-a-session.md)).
 - `navyk log` shows one timeline of what navyk did and why it did nothing ([see what navyk did](docs/how-to/see-what-navyk-did.md)).
 - `navyk skills` lists your skills, where they came from and what the next archive pass would do ([see your skills](docs/how-to/see-your-skills.md)).
+- `navyk skills --score` rates your agent-made skills, and new ones are watched and archived when harmful ([skill probation](docs/how-to/skill-probation.md)).
 - `/navyk:approve` reviews proposals that wait for you ([approve a proposal](docs/how-to/approve.md)).
 - `navyk restore <skill>` brings an archived skill back ([restore a skill](docs/how-to/restore-a-skill.md)).
 - `navyk rollback <id>` undoes one change from the ledger ([roll back a change](docs/how-to/rollback.md)).

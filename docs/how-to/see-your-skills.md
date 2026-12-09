@@ -28,6 +28,39 @@ Each line has:
 
 Below the list, `navyk skills` also flags `damaged:` skills (the `SKILL.md` cannot be read, has no frontmatter or fails the lint rules) and `stuck:` skills (a proposal waits for approval for longer than `problems.stuck_staged_days`).
 
+## How good is a skill?
+
+```sh
+navyk skills --score
+```
+
+```text
+deploy  score 72
+  form              100  no lint findings
+  generality         65  reads like the log of one session: session-reference
+  concreteness      100  has commands, paths and ordered steps
+  findability       100  the description says when to use it
+  usage              67  2 use(s) in the usage window
+  stability         100  never patched
+  redundancy         90  no skill with similar text
+  effect        unknown  no eval result and no votes yet, not counted
+```
+
+Each agent-made skill gets eight parts from 0 to 100, each with a short reason, and one ordering number, the weighted mean of the parts that are known. Skills are listed weakest first. The curator inventory (`navyk inventory`) shows the same number as `score=` and lists weak skills first, so the curator looks at them before the good ones. `--json` gives the same data for scripts: per skill the `score` and a `parts` list with `part`, `value` (`null` when unknown), `reason`, `detail` and `text`.
+
+- **form.** The lint result of the skill: errors give 0, warnings lower it.
+- **generality.** Whether the text reads like one session's log: dates, session ids, "today", negative claims. It uses the patterns of `lint.*_patterns`.
+- **concreteness.** Commands, paths and ordered steps.
+- **findability.** Whether the description says when to use the skill, and whether its length is sensible.
+- **usage.** Uses in `curator.usage_window_days`, and whether a patched skill was used again.
+- **stability.** Patches against uses.
+- **redundancy.** Token overlap with the other skills of the library, against `score.redundancy_threshold`.
+- **effect.** The eval result and the rule votes. Without either, the part is `unknown`: it is left out of the mean and never counts as good.
+
+The score is a heuristic proxy and it can be wrong. It orders skills for a look and is one input to [probation](skill-probation.md). It is never the sole reason to archive an old proven skill, and nothing is archived because of it alone. The weights and thresholds are in `[score]` of the config ([configure navyk](configure.md)).
+
+`navyk skills` also shows where a skill stands in probation: `on probation until 2026-12-12 and 3 more use(s)` or `proven`. The JSON listing has `probation`, `probation_until` and `probation_uses_left` per skill.
+
 ## What if a new skill does not show up in a session?
 
 `navyk setup` and `navyk doctor` create `.claude/skills` in the project when it is missing, and say so once. The Claude Code [skills documentation](https://code.claude.com/docs/en/skills) states that Claude Code watches the skill folders and picks up an added, edited or removed skill within the current session, and that `/reload-skills` helps when a new skill does not appear. It does not say what happens when the skills folder itself did not exist when the session started, so after a first run, restart the session or run `/reload-skills` to be sure. That case is not verified here.

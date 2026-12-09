@@ -4,7 +4,7 @@
 import sys
 from typing import TextIO
 
-from navyk.app import curator, curator_report, housekeeping, launcher, lock, problems
+from navyk.app import curator, curator_report, housekeeping, launcher, lock, probation, problems
 from navyk.app.curator import ArchiveRun
 from navyk.app.deps import Deps
 from navyk.app.review import run_pass
@@ -26,6 +26,7 @@ def review_session(deps: Deps, session_id: str, out: TextIO) -> int:
         else:
             out.write(deps.catalog.describe(result.failure) + "\n")
         out.writelines(f"eval {line}\n" for line in passed.evals)
+        out.writelines(f"{line}\n" for line in passed.probation)
     finally:
         housekeeping.run(deps)
         launcher.spawn_next(deps)
@@ -43,6 +44,9 @@ def curate_project(deps: Deps, project: str, out: TextIO) -> int:
         try:
             run = curator.run_archive(deps, project)
             out.writelines(line + "\n" for line in run.lines)
+            out.writelines(
+                line + "\n" for line in probation.lines(deps, probation.sweep(deps, project))
+            )
         finally:
             lock.release(deps, taken.value)
     else:
