@@ -36,6 +36,8 @@ class Event:
     params: Mapping[str, str] = field(default_factory=dict)
     session: str = ""
     code: str = ""
+    note: str = ""  # catalog key of a mark appended to the text
+    note_params: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

@@ -74,7 +74,7 @@ def test_a_new_finding_still_blocks_next_to_an_old_one() -> None:
 
 def test_a_tainted_session_gets_no_baseline() -> None:
     keeps = patch(old=OLD, new=f"{OLD} Then test.", evidence=(CALL,))
-    assert reasons(run(keeps, BEFORE, TAINTED_PROV)) == ("tainted", "injection")
+    assert reasons(run(keeps, BEFORE, TAINTED_PROV)) == ("injection",)
 
 
 def test_hidden_characters_are_refused_unless_they_were_already_in_the_file() -> None:

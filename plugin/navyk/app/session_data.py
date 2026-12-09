@@ -66,7 +66,7 @@ def assemble(
     fitted = fit(window, limits.max_chars, limits.owner_share, limits.user_floor)
     notice = deps.catalog.msg("digest.data_notice")
     shown = shown_skills(deps, row.project)
-    marked = replace(row, untrusted_sources=facts.untrusted)
+    marked = replace(row, untrusted_sources=facts.untrusted, local_sources=facts.local)
     owners = deps.catalog.msg(
         "digest.owner_turns", count=fitted.owner_turns, clipped=fitted.owner_clipped
     )

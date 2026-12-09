@@ -54,8 +54,8 @@ The review reads a digest of the session and writes drafts only. The writer trea
 | --- | --- |
 | [Deterministic writer](docs/adr/0006-deterministic-skill-writer.md) | A model changing skills directly, or a lesson with no evidence in the session. |
 | [Scan of every write](docs/adr/0009-scan-every-write.md) | Hidden characters, hidden comments and instructions aimed at the AI. |
-| [Taint tracking](docs/adr/0010-taint-tracking.md) | A lesson, URL or command planted through a page or tool result. |
-| [Staged approval](docs/adr/0011-staged-approval.md) | Unattended change from a tainted session or flagged text. |
+| [Taint tracking](docs/adr/0010-taint-tracking.md), two tiers ([ADR 0037](docs/adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)) | A lesson, URL or command planted through a page or tool result. Reading a neighbouring project does not count. |
+| [Staged approval](docs/adr/0011-staged-approval.md), optional and off by default (`policy.approval`) | With `tainted` or `on`, an unattended change from a tainted session or any session. Flagged text is always held. |
 | [Rollback](docs/adr/0012-rollback.md) | A bad change that got through. |
 | [Recall output scan](docs/adr/0028-recall-results-are-data.md) | A poisoned past session that would re-inject itself when quoted. |
 
@@ -89,7 +89,7 @@ Most of the time there is nothing to do. These are the commands you may reach fo
 
 ## Prior art
 
-Self-learning skills for coding agents are an established idea. navyk's contribution is the safety layer: a deterministic writer, lessons that rest on evidence only, a review that tracks taint, a scan of every write and optional staged approval. See [prior art](docs/explanation/prior-art.md).
+Self-learning skills for coding agents are an established idea. navyk's contribution is the safety layer: a deterministic writer, lessons that rest on evidence only, a review that tracks taint, a scan of every write and optional staged approval. Learning is automatic by default, and every automatic change from a session that used outside content is marked and can be rolled back. See [prior art](docs/explanation/prior-art.md).
 
 ## Where to go next
 

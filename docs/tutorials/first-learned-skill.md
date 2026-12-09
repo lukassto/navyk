@@ -25,7 +25,7 @@ Start Claude Code in your project and run `/navyk:setup`. It runs `navyk setup`,
 Created <state>/config.toml
 The main switches in this file:
   review.enabled          background review after long sessions (default on)
-  policy.approval         on holds every proposal for `navyk approve` (default off, tainted ones always wait)
+  policy.approval         off applies proposals at once (default), tainted holds those of a tainted session, on holds all for `navyk approve`
   policy.web_learning     how strictly URLs and commands must have run in the session
   policy.evals            whether new skills are tested with and without the skill
   memory.enabled          let the review write facts into the project's auto memory
@@ -173,7 +173,7 @@ The skill folder moves into `<project>/.claude/skills-archive/<date>/use-pnpm`. 
 
 ## Turn on staged approval
 
-By default a clean session's proposals apply at once. To look at each one first, open `<state>/config.toml`, remove the leading `#` from `[policy]` and from the `approval` line, and set it to `on`:
+By default every proposal that passes the checks applies at once. To look at each one first, open `<state>/config.toml`, remove the leading `#` from `[policy]` and from the `approval` line, and set it to `on`:
 
 ```toml
 [policy]
@@ -216,7 +216,7 @@ Claude shows you the diff and asks. Only on your yes does it run `navyk approve 
 Applied 151d50e8 (ledger 4)
 ```
 
-The ledger entry now names the staged item and says `approved_by` is `owner`. A session that read outside content is held in the same way whatever `policy.approval` says, and `/navyk:approve` then tells you to read the item as if a stranger wrote it. See [approve a proposal](../how-to/approve.md).
+The ledger entry now names the staged item and says `approved_by` is `owner`. With `approval = "tainted"` a session that read outside content is held in the same way, and `/navyk:approve` then tells you to read the item as if a stranger wrote it. See [approve a proposal](../how-to/approve.md).
 
 ## What next?
 

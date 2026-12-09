@@ -13,7 +13,7 @@ The first command refreshes the marketplace `navyk` from its source, and the sec
 
 ## Read what changed
 
-The release notes are the changelog that release-please writes in `CHANGELOG.md` and on the GitHub release. They list features, fixes and breaking changes, and a breaking change is marked. Look for config keys that were renamed or removed: a config file with an unknown key is refused as a whole.
+The release notes are the changelog that release-please writes in `CHANGELOG.md` and on the GitHub release. They list features, fixes and breaking changes, and a breaking change is marked. Look for config keys that were renamed or removed: a config file with an unknown key is refused as a whole. A key can also keep its name and change its meaning, as `policy.approval = "off"` did, see [upgrading](../explanation/upgrading.md#what-changed-for-approval-and-taint).
 
 ## Check afterwards
 

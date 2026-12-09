@@ -77,15 +77,30 @@ def test_a_session_of_summaries_only_has_no_owner_turns() -> None:
     assert r.verdict == core.NO_OWNER_TURNS
 
 
-def test_a_tainted_session_names_its_sources_and_is_staged() -> None:
+def test_a_tainted_session_names_its_sources_and_is_applied_by_default() -> None:
     w = make_world()
     put(w, long_session().tool("WebSearch", {"query": "q"}).bash("curl -s x"))
     r = report(w)
     assert r.taint == ("Bash:fetch", "WebSearch")
     assert r.verdict == core.TAINTED
     text = lines(w, r)
-    assert "taint: Bash:fetch, WebSearch" in text
-    assert "staged" in text
+    assert "taint: 2 outside source(s): Bash:fetch, WebSearch" in text
+    assert "navyk rollback" in text
+    assert "is staged" not in text
+
+
+def test_a_tainted_session_is_staged_when_approval_is_tainted() -> None:
+    w = make_world("[policy]\napproval = 'tainted'\n")
+    put(w, long_session().tool("WebSearch", {"query": "q"}))
+    assert "is staged for `navyk approve`" in lines(w, report(w))
+
+
+def test_local_reads_are_counted_apart_and_do_not_taint() -> None:
+    w = make_world()
+    put(w, long_session().tool("Read", {"file_path": "/work/sibling/notes.md"}))
+    r = report(w)
+    assert (r.taint, r.local, r.verdict) == ((), ("local:Read",), core.ENOUGH)
+    assert "local reads: 1 source(s): local:Read" in lines(w, r)
 
 
 def test_a_short_session_waits() -> None:

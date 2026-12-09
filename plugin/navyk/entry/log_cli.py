@@ -29,7 +29,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def _text(deps: Deps, event: Event) -> str:
-    return deps.catalog.msg(event.key, **event.params)
+    text = deps.catalog.msg(event.key, **event.params)
+    return f"{text} {deps.catalog.msg(event.note, **event.note_params)}" if event.note else text
 
 
 def _json(deps: Deps, found: timeline.Timeline) -> str:

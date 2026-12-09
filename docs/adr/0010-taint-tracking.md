@@ -1,6 +1,6 @@
 # 0010: Track whether a session read outside content
 
-Status: Accepted
+Status: Accepted, amended by [ADR 0037](0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)
 
 ## Context
 

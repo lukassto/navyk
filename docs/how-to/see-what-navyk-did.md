@@ -17,6 +17,8 @@ One line per event, newest last: the time, the kind, the first eight characters 
 2026-12-08 09:40  eval      -         evaluated skill git-fix: helps
 ```
 
+A change that came from a session that used outside content ends with `[written from a session that used outside content, `navyk rollback <id>` undoes it]`. A `review` line counts untrusted and local sources apart.
+
 The kinds are `review`, `change`, `problem`, `staged`, `requeue`, `rollback` and `eval`. A session that still waits in the queue shows as a `review` line, with the reason when a usage limit or a permission denial holds it back.
 
 ## How do I narrow it down?

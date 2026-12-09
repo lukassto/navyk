@@ -17,7 +17,7 @@ Keeping skills by hand avoids this, and it also means a lesson is lost unless so
 - **Risky claims must have run.** A URL, remote code, `sudo`, `ssh` or a recursive delete enters a skill only if it ran in the session or the owner wrote it, and never from a tainted session.
 - **Every write is scanned.** Hidden characters are refused. Injection phrasing is held for the owner.
 - **Every change can be undone.** A snapshot before the write, a ledger entry after it, an archive instead of a delete, and a rollback command.
-- **The owner can put a gate in front of all of it.** With `policy.approval = "on"` every proposal waits with its diff.
+- **The owner can put a gate in front of all of it.** Learning is automatic by default. With `policy.approval = "tainted"` proposals from sessions that used outside content wait with their diff, and with `"on"` every proposal does.
 
 The steps in order are on the [architecture](architecture.md) page, and the reasoning for each is in the [decision records](../README.md#decisions).
 

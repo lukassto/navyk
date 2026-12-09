@@ -56,7 +56,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `policy.web_learning` | `"risky-grounded"` | Where claims may come from. off: sessions that used outside content teach nothing. risky-grounded: URLs, remote code, sudo, ssh and recursive deletes must have run in the session or come from the owner. grounded: every URL and command must. on: no check, except that tainted sessions never carry risky claims. |
-| `policy.approval` | `"off"` | off: proposals are applied at once. on: every proposal waits in the staging area for `navyk approve`. Tainted proposals always wait. |
+| `policy.approval` | `"off"` | Staging for `navyk approve`. off: nothing is staged, the writer applies proposals at once, also those of a tainted session (the default, learning is automatic). tainted: proposals from a tainted session wait in the staging area. on: every proposal waits. Every other guard of the writer stays on in each mode. |
 | `policy.evals` | `"lenient"` | Eval policy for new skills. off: no evals. lenient: archive skills proven to add nothing. strict: keep only skills proven to help. |
 
 ## Section approval
@@ -107,7 +107,10 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `taint.tool_prefixes` | `["mcp__"]` | Tool name prefixes with the same meaning, such as every MCP tool. |
 | `taint.agent_types` | `[]` | Subagent types whose every call counts as outside content, whatever they did. "*" means every subagent. Empty by default: the transcript of each subagent is read and its own tool calls are classified like the main chain's. A subagent whose transcript cannot be read taints the session. |
 | `taint.fetch_commands` | 15 items, see defaults.toml | Shell commands that fetch or install from outside, as regular expressions. Quotes and backslashes are removed from a command before matching. |
-| `taint.read_outside_project` | `true` | A file read from outside the project, and outside the trusted roots, taints the session. |
+| `taint.read_outside_project` | `true` | A file read from outside the project, and outside the trusted roots and the local scope, taints the session. |
+| `taint.local_scope` | `"parent"` | Which local files outside the project are only recorded, not tainting. parent: the project's parent folder (symlinks resolved) and everything below it, so sibling projects count. project: only local_roots. none: nothing, every read outside the project taints. A parent that is the filesystem root or your home folder falls back to project. A session that read outside content too is still tainted. |
+| `taint.local_roots` | `[]` | Extra folders that count as local, absolute or starting with ~. Used by parent and project, not by none. |
+| `taint.never_local` | 6 items, see defaults.toml | Folders that never count as local, even inside the local scope, because they hold other people's or fetched content: downloads, temp folders, plugin caches and the transcripts of other sessions. A leading ~ is the home folder. |
 | `taint.path_tools` | `["Read", "Grep", "Glob", "NotebookRead"]` | Tools whose path inputs are checked against the project and the trusted roots. |
 | `taint.bash_readers` | 18 items, see defaults.toml | Shell commands that read a file. One of them with an absolute path outside the project taints the session. |
 | `taint.bash_safe_paths` | `["/dev/"]` | Shell paths that are never outside content. |

@@ -18,6 +18,12 @@ Through the marketplace, when you ask for it. navyk never replaces itself, has n
 
 Before 1.0 a minor version can include a breaking change, marked with `!` in the commit and listed in the changelog.
 
+## What changed for approval and taint
+
+`policy.approval = "off"` used to apply proposals from clean sessions and stage every proposal from a tainted session. It now stages nothing: learning is automatic, also from a session that used outside content. No key was renamed, so a config with `approval = "off"` stays valid and now means automatic. To keep the old behaviour, set `approval = "tainted"`. `"on"` is unchanged. Automatic changes from tainted sessions keep every other guard, are marked `tainted` and are undone with `navyk rollback <id>`. `navyk doctor` prints the mode and counts such changes of the last seven days.
+
+Reading a local file outside the project but inside the parent folder no longer taints a session. It is recorded as `local:<kind>`. Set `taint.local_scope = "project"` for the old rule. See [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
+
 ## What happens to my skills and the ledger?
 
 Nothing. Skills navyk wrote stay as they are, the ledger is only appended to, and snapshots stay until `snapshots.keep` prunes the oldest. Snapshots are plain `tar.gz` files.

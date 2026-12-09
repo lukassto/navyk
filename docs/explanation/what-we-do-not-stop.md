@@ -6,7 +6,15 @@ navyk limits what a learned skill or memory fact can contain and records where i
 
 Evidence proves that something was said or ran in the session, not that it was wise. If the person types an instruction, or approves a command, because a page talked them into it, navyk treats it as theirs.
 
-What to do: read what an agent proposes before you accept it, and keep `policy.approval = "on"` for projects where you cannot watch the sessions. See [approve a proposal](../how-to/approve.md).
+What to do: read what an agent proposes before you accept it, and keep `policy.approval = "tainted"` or `"on"` for projects where you cannot watch the sessions. See [approve a proposal](../how-to/approve.md).
+
+## A poisoned session that teaches automatically
+
+With the default `policy.approval = "off"`, a session that read a poisoned web page, MCP result or downloaded file can add or patch a skill without a human seeing it first. Nothing is staged.
+
+What still limits it: the writer allows create and patch only, with no archive and no file writes. The lesson needs a tool call that ran as evidence. A URL, remote code, `sudo`, `ssh` or a recursive delete never enters it, whether it ran or not. Hidden characters, secrets and injection phrasing are refused or held for you. The skill is marked `provenance: tainted`, and so is every skill that copies from it, so the curator never lets it ground a claim. Every change takes a snapshot and lands in the ledger, `navyk log` and the session notice name it, and `navyk rollback <id>` undoes it. A lesson that is wrong but plain, such as a bad habit written in harmless words, passes all of this.
+
+What to do: set `[policy]` `approval = "tainted"` so that proposals from such sessions wait for `/navyk:approve`, or `"on"` for all. `navyk doctor` shows the mode and counts the tainted changes of the last seven days. See [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
 
 ## A tainted agent that gets the owner code
 
@@ -53,6 +61,8 @@ What to do: leave `scan.on_injection` at `stage`, so a match waits for you inste
 Taint tracking matches tool calls, it does not read what came back. A shell command that builds its fetch at run time (`$(...)`, a variable, a script that fetches) matches no pattern. A symlink inside the project that points outside is read as inside, because the transcript holds only the path and navyk does not touch the disk for it. A tool the config does not list is not checked. A subagent is judged by what its own transcript shows, so the same blind spots apply inside it, and a subagent that wrote an instruction into a project file is not noticed by taint tracking, only by the owner-quote rule and the scan. If Claude Code stores a subagent transcript somewhere other than the `subagents` folder next to the session, the session is tainted as unreadable, which is safe but noisy. A hook reads a transcript only up to `review.tool_call_cap` tool calls, and the background review recomputes the taint from the whole file.
 
 What to do: keep `taint.fetch_commands` and `taint.bash_readers` up to date for the tools you use.
+
+The mild tier widens this on purpose. A file in a neighbouring project counts as local, so text planted there is read without tainting the session. Set `taint.local_scope = "project"` to count only the project, or add folders to `taint.never_local`.
 
 ## A hook that cannot start
 

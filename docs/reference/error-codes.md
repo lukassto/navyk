@@ -71,7 +71,7 @@ Expected failures are returned as a result with one of these stable codes. They 
 | `E_EVAL_FAILED` | The eval of {skill} could not run. | Read the eval log in the navyk logs folder. The skill is kept as it is. |
 | `E_PROPOSAL_EVIDENCE_NOT_OWNER` | No cited quote is a message of the owner. | Cite at least one quote from a user turn of the main conversation. Text of the assistant, a subagent, a skill or a command expansion does not count. |
 | `E_PROPOSAL_EVIDENCE_UNRELATED` | No owner quote shares enough words with the reason or the written text. | Cite the owner message that the lesson is about, and say in the reason what it asked for. |
-| `E_SUBAGENT_UNREADABLE` | The transcript of subagent {agent} cannot be read, so the session counts as tainted. | Nothing to do. A session with an unreadable subagent teaches only through staged approval. |
+| `E_SUBAGENT_UNREADABLE` | The transcript of subagent {agent} cannot be read, so the session counts as tainted. | Nothing to do. The session is marked tainted: its proposals need a tool call as evidence and carry no risky claims. |
 | `E_SKILL_UNREADABLE` | The skill {name} cannot be read or has no valid frontmatter. | Open SKILL.md of that skill and fix the frontmatter, or archive the skill. |
 | `E_RETRY_NOT_FOUND` | No queued session {session} to retry. | List the queue with `navyk queue`. A session that was reviewed is queued again when it grows. |
 | `E_REVIEW_CHILD` | A background pass never starts another. | Nothing to do. |
