@@ -22,11 +22,11 @@ Before 1.0 a minor version can include a breaking change, marked with `!` in the
 
 `policy.approval = "off"` used to apply proposals from clean sessions and stage every proposal from a tainted session. It now stages nothing: learning is automatic, also from a session that used outside content. No key was renamed, so a config with `approval = "off"` stays valid and now means automatic. To keep the old behaviour, set `approval = "tainted"`. `"on"` is unchanged. Automatic changes from tainted sessions keep every other guard, are marked `tainted` and are undone with `navyk rollback <id>`. `navyk doctor` prints the mode and counts such changes of the last seven days.
 
-Reading a local file outside the project but inside the parent folder no longer taints a session. It is recorded as `local:<kind>`. Set `taint.local_scope = "project"` for the old rule. See [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
+Reading a local file outside the project but inside the parent folder no longer taints a session. It is recorded as `local:<kind>`. Set `taint.local_scope = "project"` for the old rule. See [why](design-choices.md#taint-has-two-tiers).
 
 ## What changed for the party mod
 
-The coloured line and the chime are now part of the `navyk` plugin, and the separate plugin `navyk-party` is gone from the marketplace. If you installed it, uninstall it, or you get every line and chime twice: `claude plugin uninstall navyk-party@navyk`. The mod is on by default after the update. To switch it off, set the plugin option `party` to off, see [see what navyk did](../how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session). See [ADR 0043](../adr/0043-the-party-mod-ships-inside-the-main-plugin.md).
+The coloured line and the chime are now part of the `navyk` plugin, and the separate plugin `navyk-party` is gone from the marketplace. If you installed it, uninstall it, or you get every line and chime twice: `claude plugin uninstall navyk-party@navyk`. The mod is on by default after the update. To switch it off, set the plugin option `party` to off, see [see what navyk did](../how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session). See [why](design-choices.md#the-mod-ships-inside-the-main-plugin).
 
 ## What happens to my skills and the ledger?
 

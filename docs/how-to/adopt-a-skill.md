@@ -38,4 +38,4 @@ It removes `origin`, `provenance` and `adopted` and leaves the text as it is now
 - Text that your skill already holds, such as injection-like phrasing, is not a reason to refuse the adoption, because you wrote it. Later patches are scanned for what they add. Run [`navyk audit`](audit-skills.md) first to see what a skill holds.
 - A skill folder that is a link is refused, and a skill in a folder that you do not own should not be adopted.
 
-See [ADR 0039](../adr/0039-adopting-hand-written-skills.md).
+See [why](../explanation/design-choices.md#adopting-hand-written-skills-is-an-owner-decision).

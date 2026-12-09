@@ -6,7 +6,7 @@ This page explains the release flow, why it uses release-please, and the one-tim
 
 There is a weekly release train. Every Tuesday at 07:00 UTC the `promote` workflow opens the pull request that moves `next` into `main`, when `next` has commits that `main` lacks and no pull request for that pair is open. The title is `chore: release next`, and the body is the promotion template with a generated list of the commits and their Conventional Commit types counted. If a draft pull request from `next` into `main` exists, the workflow opens nothing and says so in the job summary.
 
-It only opens the pull request. It never merges, enables auto-merge, approves or pushes. The criteria stay unchecked, because they need a human: the rehearsal on a real install and a real session cannot run in CI. The rationale is in [ADR 0041](../adr/0041-a-weekly-train-that-only-opens-the-promotion.md).
+It only opens the pull request. It never merges, enables auto-merge, approves or pushes. The criteria stay unchecked, because they need a human: the rehearsal on a real install and a real session cannot run in CI. The rationale is in [design choices](../explanation/design-choices.md#a-weekly-train-that-only-opens-the-promotion).
 
 - **Skip a week.** Close the pull request, or convert it to a draft. The next Tuesday opens a new one if nothing is open.
 - **Hotfix.** Merge the `fix:` pull request into `next`, then run `gh workflow run promote.yml --ref main` (or Run workflow in the Actions tab) and continue as below.
@@ -14,7 +14,7 @@ It only opens the pull request. It never merges, enables auto-merge, approves or
 
 ## What is the flow?
 
-The model is in [ADR 0005](../adr/0005-next-and-main-branches-and-hand-releases.md). Nobody pushes to `main` or `next`.
+The reasoning is in [design choices](../explanation/design-choices.md#two-long-lived-branches-and-releases-by-hand). Nobody pushes to `main` or `next`.
 
 1. Every change is a pull request into `next`, squash-merged. The PR title is a [Conventional Commit](https://www.conventionalcommits.org/) and becomes the commit. The `pr-title` workflow checks it.
 2. Testing and rehearsal happen on `next`. `main` holds the last release.

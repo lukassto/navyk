@@ -46,14 +46,11 @@ Two readers use these docs. If you are an agent that runs in a project with navy
 - [Threat model](docs/explanation/threat-model.md): trust boundaries and limits.
 - [What we do not stop](docs/explanation/what-we-do-not-stop.md): the honest gaps.
 - [Why a deterministic writer](docs/explanation/why-a-deterministic-writer.md)
+- [Design choices](docs/explanation/design-choices.md): the reasons behind the smaller choices, by topic
 - [How navyk compares](docs/explanation/comparison.md) and [prior art](docs/explanation/prior-art.md)
 - [Supply chain](docs/explanation/supply-chain.md) and [upgrading](docs/explanation/upgrading.md)
 - [Licensing](docs/explanation/licensing.md)
 - [About the name](docs/explanation/about-the-name.md)
-
-## Decisions
-
-- [Architecture decision records](docs/README.md#decisions): one page per decision, starting with the standard library only at runtime.
 
 ## Optional
 

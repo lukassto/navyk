@@ -69,7 +69,7 @@ navyk does not depend on the pickup. When the review writes a skill in the middl
 
 ## How is the status decided?
 
-The listing calls the same function as the archive pass, with the same settings, so it cannot disagree with it. A skill is archived only when it is agent-made, not pinned or locked, idle for `curator.archive_after_days` and for `curator.archive_after_sessions` sessions, older than `curator.stale_after_days`, and `curator.auto_archive` is on. See [configure navyk](configure.md) and [ADR 0018](../adr/0018-skills-listing.md).
+The listing calls the same function as the archive pass, with the same settings, so it cannot disagree with it. A skill is archived only when it is agent-made, not pinned or locked, idle for `curator.archive_after_days` and for `curator.archive_after_sessions` sessions, older than `curator.stale_after_days`, and `curator.auto_archive` is on. See [configure navyk](configure.md) and [why](../explanation/design-choices.md#the-skills-listing-shares-the-archive-rules).
 
 ## How do I read it in a script?
 

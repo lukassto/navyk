@@ -10,7 +10,7 @@ Set `NAVYK_HOME` to keep all navyk state, including `config.toml`, in another fo
 
 ## Where do the drafts go, and can I move them?
 
-The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or below `XDG_STATE_HOME` when that is set. With `NAVYK_HOME` set they stay in `$NAVYK_HOME/drafts`. Set `paths.drafts_root` to an absolute path or one that starts with `~/` to choose another folder. Keep it outside any `.claude` folder: Claude Code denies every write there in dontAsk mode, so no draft could be saved. `navyk doctor` prints the folder and fails when it is below a `.claude` folder. See [ADR 0036](../adr/0036-drafts-live-outside-the-claude-folder.md).
+The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or below `XDG_STATE_HOME` when that is set. With `NAVYK_HOME` set they stay in `$NAVYK_HOME/drafts`. Set `paths.drafts_root` to an absolute path or one that starts with `~/` to choose another folder. Keep it outside any `.claude` folder: Claude Code denies every write there in dontAsk mode, so no draft could be saved. `navyk doctor` prints the folder and fails when it is below a `.claude` folder. See [why](../explanation/design-choices.md#drafts-live-outside-the-claude-folder).
 
 ## How do I turn things off?
 
@@ -29,11 +29,11 @@ The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or b
 
 ## How do I stop the review in the middle of a session?
 
-`[review]` `mid_session = false`. It is on by default: a long session is reviewed in parts while it runs, a Stop checkpoint queues it after `review.mid_session_every` new tool calls, and no review starts when nothing new happened. A very long session is read in passes of `review.pass_tool_calls` tool calls each. See [ADR 0030](../adr/0030-reliable-learning-across-sessions.md).
+`[review]` `mid_session = false`. It is on by default: a long session is reviewed in parts while it runs, a Stop checkpoint queues it after `review.mid_session_every` new tool calls, and no review starts when nothing new happened. A very long session is read in passes of `review.pass_tool_calls` tool calls each. See [why](../explanation/design-choices.md#learning-does-not-depend-on-sessionend).
 
 ## How do I write skills to my user folder?
 
-Set `[skills]` `scope = "user"` and `[policy]` `approval = "on"`. Class-level skills then land in `~/.claude/skills`, where Claude Code loads them in every project ([skills documentation](https://code.claude.com/docs/en/skills)). Every proposal waits for `/navyk:approve`, because a skill there reaches projects that were never reviewed. In any other approval mode, a skill write in the user scope is refused with `E_SCOPE_APPROVAL`. See [ADR 0031](../adr/0031-user-scope-for-skills.md).
+Set `[skills]` `scope = "user"` and `[policy]` `approval = "on"`. Class-level skills then land in `~/.claude/skills`, where Claude Code loads them in every project ([skills documentation](https://code.claude.com/docs/en/skills)). Every proposal waits for `/navyk:approve`, because a skill there reaches projects that were never reviewed. In any other approval mode, a skill write in the user scope is refused with `E_SCOPE_APPROVAL`. See [why](../explanation/design-choices.md#skills-can-be-written-to-the-user-scope-only-with-approval).
 
 ## How do I limit what a session start adds?
 
@@ -58,7 +58,7 @@ Injection phrasing is held in every mode. An older config with `approval = "off"
 
 ## How do I change what counts as outside content?
 
-Reading a local file outside the project is mild when it lies inside the local scope: it is recorded but does not taint the session. Set `[taint]` `local_scope` to `parent` (default: the project's parent folder, so sibling projects), `project` (only the project and `local_roots`) or `none` (every read outside the project taints). `local_roots` adds folders, absolute or starting with `~`. `never_local` lists folders that always taint, by default downloads, temp folders, plugin caches and other sessions' transcripts. `navyk doctor` and `navyk setup` print the effective scope folder. See [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
+Reading a local file outside the project is mild when it lies inside the local scope: it is recorded but does not taint the session. Set `[taint]` `local_scope` to `parent` (default: the project's parent folder, so sibling projects), `project` (only the project and `local_roots`) or `none` (every read outside the project taints). `local_roots` adds folders, absolute or starting with `~`. `never_local` lists folders that always taint, by default downloads, temp folders, plugin caches and other sessions' transcripts. `navyk doctor` and `navyk setup` print the effective scope folder. See [why](../explanation/design-choices.md#taint-has-two-tiers).
 
 ## Which keys did the earlier prototype have?
 

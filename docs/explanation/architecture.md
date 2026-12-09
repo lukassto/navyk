@@ -1,10 +1,10 @@
 # Architecture
 
-This page explains how navyk is built: the layers and which may import which, how a session becomes a change to a skill, and where state lives. The reasons for single choices are in the [decision records](../README.md#decisions).
+This page explains how navyk is built: the layers and which may import which, how a session becomes a change to a skill, and where state lives. The reasons for single choices are in [design choices](design-choices.md).
 
 ## What are the layers?
 
-The plugin is a Python package in `plugin/navyk/`, standard library only. Layers depend downward only, and `uv run poe layers` enforces it with import-linter ([ADR 0015](../adr/0015-layers-are-enforced.md)).
+The plugin is a Python package in `plugin/navyk/`, standard library only. Layers depend downward only, and `uv run poe layers` enforces it with import-linter (see [design choices](design-choices.md#ports-results-and-enforced-layers)).
 
 ```text
 entry      hooks, command line, background pass, composition root
@@ -24,17 +24,17 @@ core       pure rules and models: scan, judge, risk, lint, digest, taint, plans
 | `navyk.adapters` | The real ports. The only code that imports `os`, `pathlib`, `subprocess`, `shutil`, `tarfile`, `tempfile` and `time`. | core, ports, adapters |
 | `navyk.entry` | Hook handlers, the background pass, the command line and `compose`, the composition root. | everything |
 
-The scripts in `plugin/bin/` hold no logic. They put `plugin/` on the import path and call `navyk.entry`. Expected failures are returned as a result with a stable [error code](../reference/error-codes.md), and exceptions are for bugs ([ADR 0008](../adr/0008-dependency-injection-and-results.md)). Configuration and every user-visible text live in `defaults.toml` and `en.toml`, see the [plugin layout](../reference/plugin-layout.md).
+The scripts in `plugin/bin/` hold no logic. They put `plugin/` on the import path and call `navyk.entry`. Expected failures are returned as a result with a stable [error code](../reference/error-codes.md), and exceptions are for bugs. Configuration and every user-visible text live in `defaults.toml` and `en.toml`, see the [plugin layout](../reference/plugin-layout.md).
 
 ## How does a session become a change?
 
 1. **Queue.** The `SessionEnd` hook queues the session when it had at least `review.min_tool_calls` tool calls and is not a review run itself. It then starts the background pass, unless the review is off, a pass is running or a limit is reached. Every `SessionStart` drains the queue too and queues earlier sessions of the project that ended without a `SessionEnd`. With `review.mid_session` on, a `Stop` checkpoint queues the running session too, and a pass reads at most `review.pass_tool_calls` new tool calls, the rest follows in the next pass. See the [hooks reference](../reference/hooks.md).
-2. **Digest.** The transcript becomes a digest: the task, the commands and their outcome, the errors and the corrections. Hidden characters are made visible. The digest also records whether the session read outside content, which taints it ([ADR 0010](../adr/0010-taint-tracking.md)). The writer also keeps the plain facts of the session, who said what and which commands ran, to check quotes in step 5.
-3. **Review.** A `claude -p` run with `Read`, `Grep`, `Glob` and a write limited to the drafts folder reads the digest and writes one JSON draft per proposal ([ADR 0014](../adr/0014-drafts-and-the-writer.md)).
+2. **Digest.** The transcript becomes a digest: the task, the commands and their outcome, the errors and the corrections. Hidden characters are made visible. The digest also records whether the session read outside content, which taints it ([why](design-choices.md#taint-has-two-tiers)). The writer also keeps the plain facts of the session, who said what and which commands ran, to check quotes in step 5.
+3. **Review.** A `claude -p` run with `Read`, `Grep`, `Glob` and a write limited to the drafts folder reads the digest and writes one JSON draft per proposal ([why](design-choices.md#the-reviewer-writes-drafts-the-writer-reads-them)).
 4. **Parse.** The writer reads each draft as untrusted input. A draft that is not valid is refused with `E_PROPOSAL_INVALID`.
 5. **Judge.** In a fixed order: the kind and taint policy, evidence against the session facts, memory rules, the scan, the risky-claim check and the eval cases of a new skill. A failure is an error code and the proposal is refused. The pure rules are in `navyk.core.judge`.
 6. **Plan.** The change is prepared as a plan: which files are written or moved, inside the project's `.claude/skills/` or memory folder. Hand-written, pinned and locked skills are refused, a patch must match exactly one span, and the result must pass the lint rules.
-7. **Route.** The plan is applied, or staged with its diff when `policy.approval` is `on`, when it is `tainted` and the session was tainted, or when the scan flagged the text ([ADR 0011](../adr/0011-staged-approval.md), [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)).
+7. **Route.** The plan is applied, or staged with its diff when `policy.approval` is `on`, when it is `tainted` and the session was tainted, or when the scan flagged the text ([staged approval](design-choices.md#staged-approval), [taint tiers](design-choices.md#taint-has-two-tiers)).
 8. **Commit.** A snapshot is taken, the files are written and the change lands in the ledger with its evidence, provenance and snapshot. A failed write restores the snapshot. This is the only code path that changes skills and memory.
 9. **Notice.** The next session start shows what the background passes did, in a short line.
 

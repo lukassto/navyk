@@ -11,4 +11,4 @@ A model can write a good skill and can also be talked into writing a bad one. If
 
 ## What does it cost?
 
-Some good proposals are refused because the session holds no evidence for them. The writer prefers a missed lesson to a poisoned skill. The decision is recorded in [ADR 0006](../adr/0006-deterministic-skill-writer.md).
+Some good proposals are refused because the session holds no evidence for them. The writer prefers a missed lesson to a poisoned skill. A change to an existing skill is also accepted only if the review was shown that skill's current text, see [design choices](design-choices.md#read-before-write). The handover through drafts is described in [design choices](design-choices.md#the-reviewer-writes-drafts-the-writer-reads-them).

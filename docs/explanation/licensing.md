@@ -6,7 +6,7 @@ navyk is open source under the MIT License. It is free for everyone, companies i
 
 - **Licence:** the [MIT License](../../LICENSE). Use, change and share navyk for any purpose, at home or at work. Keep the licence text and the copyright line with copies.
 - **No trademark claim:** navyk is a project, not a brand. The licence grants no trademark rights and none are asserted.
-- **Forks may keep the name.** See [ADR 0007](../adr/0007-mit-licence.md) for the decision.
+- **Forks may keep the name.** Contributions need no CLA and no sign-off, see [design choices](design-choices.md#licence-and-contributions).
 
 ## Why MIT?
 

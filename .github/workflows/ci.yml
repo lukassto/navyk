@@ -39,7 +39,7 @@ jobs:
       - name: Plugin imports in isolated mode
         run: uv run --no-project --python 3.13 python -I -c "import sys; sys.path.insert(0, 'plugin'); import navyk; print(navyk.__version__)"
 
-  # The plugin floor is Python 3.12 (ADR 0016) while development runs on a newer Python, so this job
+  # The plugin floor is Python 3.12 while development runs on a newer Python, so this job
   # proves that the package imports and the unit tests pass on the oldest supported interpreter.
   floor:
     runs-on: ubuntu-latest

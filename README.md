@@ -52,12 +52,12 @@ The review reads a digest of the session and writes drafts only. The writer trea
 
 | Guard | What it stops |
 | --- | --- |
-| [Deterministic writer](docs/adr/0006-deterministic-skill-writer.md) | A model changing skills directly, or a lesson with no evidence in the session. |
-| [Scan of every write](docs/adr/0009-scan-every-write.md) | Hidden characters, hidden comments and instructions aimed at the AI. |
-| [Taint tracking](docs/adr/0010-taint-tracking.md), two tiers ([ADR 0037](docs/adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)) | A lesson, URL or command planted through a page or tool result. Reading a neighbouring project does not count. |
-| [Staged approval](docs/adr/0011-staged-approval.md), optional and off by default (`policy.approval`) | With `tainted` or `on`, an unattended change from a tainted session or any session. Flagged text is always held. |
-| [Rollback](docs/adr/0012-rollback.md) | A bad change that got through. |
-| [Recall output scan](docs/adr/0028-recall-results-are-data.md) | A poisoned past session that would re-inject itself when quoted. |
+| [Deterministic writer](docs/explanation/why-a-deterministic-writer.md) | A model changing skills directly, or a lesson with no evidence in the session. |
+| [Scan of every write](docs/explanation/design-choices.md#the-scan-sees-folded-text) | Hidden characters, hidden comments and instructions aimed at the AI. |
+| [Taint tracking](docs/explanation/design-choices.md#taint-has-two-tiers), two tiers | A lesson, URL or command planted through a page or tool result. Reading a neighbouring project does not count. |
+| [Staged approval](docs/explanation/design-choices.md#staged-approval), optional and off by default (`policy.approval`) | With `tainted` or `on`, an unattended change from a tainted session or any session. Flagged text is always held. |
+| [Rollback](docs/explanation/design-choices.md#rollback) | A bad change that got through. |
+| [Recall output scan](docs/explanation/design-choices.md#recall-results-are-data) | A poisoned past session that would re-inject itself when quoted. |
 
 The [threat model](docs/explanation/threat-model.md) explains each guard. navyk does not judge whether a skill is true or wise, and it cannot stop a person from approving a bad change: see [what we do not stop](docs/explanation/what-we-do-not-stop.md).
 
@@ -95,7 +95,7 @@ Self-learning skills for coding agents are an established idea. navyk's contribu
 
 ## Where to go next
 
-- [Documentation index](docs/README.md): tutorial, how-to guides, reference, explanation and decisions.
+- [Documentation index](docs/README.md): tutorial, how-to guides, reference, explanation and design choices.
 - [Your first learned skill](docs/tutorials/first-learned-skill.md): a worked example with the pnpm correction.
 - [llms.txt](llms.txt) and [llms-agents.txt](llms-agents.txt) if you are an AI agent.
 - [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) if you work on the code.

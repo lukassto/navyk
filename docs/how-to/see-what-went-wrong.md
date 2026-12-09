@@ -81,4 +81,4 @@ A review whose output says a write was denied, with no drafts written, is not ma
 
 ## How big can the logs get?
 
-They cannot grow without bound. [State and disk use](../explanation/state-and-disk-use.md) lists every file with its limit, and [ADR 0032](../adr/0032-bounded-logs-and-a-problem-record.md) explains the decision.
+They cannot grow without bound. [State and disk use](../explanation/state-and-disk-use.md) lists every file with its limit, and [why](../explanation/design-choices.md#bounded-logs-and-a-problem-record) explains the decision.

@@ -28,4 +28,4 @@ Snapshots are `tar.gz` files in the navyk home. A rollback of an archive action 
 
 To bring back a skill from the archive without a snapshot, see [restore an archived skill](restore-a-skill.md).
 
-See [ADR 0012](../adr/0012-rollback.md) for the reasoning.
+See [design choices](../explanation/design-choices.md#rollback) for the reasoning.

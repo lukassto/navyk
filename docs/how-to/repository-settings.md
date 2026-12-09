@@ -1,6 +1,6 @@
 # Maintainer checklist for repository settings
 
-This page lists the GitHub settings that the workflows and docs assume. The release-related ones are explained in [how releases work](release.md). The branch model is in [ADR 0005](../adr/0005-next-and-main-branches-and-hand-releases.md).
+This page lists the GitHub settings that the workflows and docs assume. The release-related ones are explained in [how releases work](release.md). The branch model is in [design choices](../explanation/design-choices.md#two-long-lived-branches-and-releases-by-hand).
 
 | Area | Setting |
 |---|---|
