@@ -4,7 +4,8 @@
 import sys
 from typing import TextIO
 
-from navyk.app import curator, housekeeping, launcher, lock, problems
+from navyk.app import curator, curator_report, housekeeping, launcher, lock, problems
+from navyk.app.curator import ArchiveRun
 from navyk.app.deps import Deps
 from navyk.app.review import run_pass
 from navyk.core.problem import SKIPPED
@@ -37,18 +38,22 @@ def _shown(deps: Deps, done: Result[int]) -> str:
 
 def curate_project(deps: Deps, project: str, out: TextIO) -> int:
     taken = lock.acquire(deps, f"archive {project}")
+    run = ArchiveRun(0, (), (), (), ())
     if isinstance(taken, Ok):
         try:
-            out.writelines(line + "\n" for line in curator.archive_pass(deps, project))
+            run = curator.run_archive(deps, project)
+            out.writelines(line + "\n" for line in run.lines)
         finally:
             lock.release(deps, taken.value)
     else:
         out.write(deps.catalog.describe(taken.failure) + "\n")
+    merge_from = deps.ledger.next_id()
     if deps.settings.flag("curator.auto_consolidate"):
         done = curator.consolidate(deps, project)
         out.write(f"consolidation {_shown(deps, done)}\n")
         if isinstance(done, Err):
             problems.record(deps, "curate", done.failure, outcome=SKIPPED)
+    curator_report.record(deps, project, run, merge_from)
     return 0
 
 

@@ -14,7 +14,7 @@ The command line is `python3 -I <plugin>/bin/navyk_cli.py`. The navyk rule shown
 1. Run `navyk inventory`. It prints each skill with its origin, provenance, use and last use, the rules that misled sessions, and layout warnings such as flat `.md` files in `skills/` that Claude Code does not discover. It also prints the drafts folder.
 2. Read `agents/skill-curator.md` of this plugin for what may be proposed and for the draft format.
 3. Read the skills that look related. Write one JSON draft per merge, rewrite or archive into the drafts folder.
-4. Run `navyk apply-curator`. Each draft is applied, staged or refused by the writer.
+4. Run `navyk apply-curator --dry-run` to see what would happen without changing anything, then `navyk apply-curator`. Each draft is applied, staged or refused by the writer.
 5. Run `navyk curated` to restart the weekly clock for this project.
 6. Report to the owner: what changed, what waits for approval, and what you noticed about hand-written skills (stale, overlapping, misleading), without changing them.
 

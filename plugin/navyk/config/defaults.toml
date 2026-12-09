@@ -116,6 +116,10 @@ archive_after_sessions = 30
 archive_after_days = 30
 # Days of non-use after which a skill is reported as stale.
 stale_after_days = 14
+# Days that count as recent use of a skill in `navyk skills` and in the curator inventory.
+usage_window_days = 30
+# An agent-made skill patched this many times and not used again after its last patch is flagged for review. 0 turns the flag off.
+review_patches = 3
 # Days between curator runs and reminders.
 interval_days = 7
 # remind: the weekly notice also mentions the prompt audit. off: it does not.
@@ -326,6 +330,14 @@ body_max_chars = 24000
 body_max_lines = 500
 # Reference files that make a skill sprawl.
 references_max = 60
+# Matches of one pattern list below at which a skill is flagged as shaped like a session log. 0 turns the three checks off.
+session_log_hits_min = 1
+# Phrases that tie a skill to the day or the session it came from, as regular expressions matched without regard to case. A skill states a class of problem, not what happened today.
+session_reference_patterns = ['\btoday\b', '\byesterday\b', '\bthis\s+session\b', '\bjust\s+now\b', '\blast\s+(night|week)\b', '\b(on|since|as\s+of)\s+20\d\d-\d\d-\d\d\b']
+# Session identifiers in a skill, as regular expressions matched without regard to case.
+session_id_patterns = ['\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', '\bsession[ _-]?(id)?\W{0,3}[0-9a-f]{8,}\b']
+# Negative claims about a tool or a feature ("X does not work"), as regular expressions matched without regard to case. They go stale and mislead later sessions.
+negative_claim_patterns = ['\b(does\s+not|doesn.?t|cannot|can.?t|is\s+not\s+able\s+to)\s+(work|support|exist|handle|start|connect)\b', '\b(is|are)\s+(broken|unusable|unsupported|not\s+supported|not\s+available)\b', '\b(never|no\s+longer)\s+works?\b']
 
 [env]
 # The environment variable that relocates all navyk state, used by the tests.

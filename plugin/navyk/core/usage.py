@@ -3,6 +3,7 @@
 
 import re
 from collections.abc import Iterable
+from datetime import UTC, date, datetime, timedelta
 
 from navyk.core.transcript import blocks, entries
 
@@ -46,3 +47,25 @@ def start_date(lines: Iterable[str]) -> str:
         if match:
             return match.group(1)
     return ""
+
+
+def _moment(value: str) -> datetime | None:
+    try:
+        at = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return at if at.tzinfo else at.replace(tzinfo=UTC)
+
+
+def recent_count(stamps: Iterable[str], today: date, days: int) -> int:
+    """Uses on or after `days` days before today. A use without a date is not recent."""
+    cutoff = (today - timedelta(days=days)).isoformat()
+    return sum(1 for stamp in stamps if stamp[:10] >= cutoff)
+
+
+def reused_after(stamps: Iterable[str], patched_at: str) -> bool:
+    """Whether any use happened after the moment of the last patch. Unreadable times say no."""
+    patched = _moment(patched_at)
+    if patched is None:
+        return False
+    return any((at := _moment(stamp)) is not None and at > patched for stamp in stamps)

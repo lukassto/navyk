@@ -23,6 +23,25 @@ A lesson is worth keeping when a future session would otherwise repeat a mistake
 
 Skip one-off decisions, things that are obvious from the code, and anything you cannot support with a quote from the session. Prefer no proposal over a weak one.
 
+## Do not capture
+
+Write no draft for any of these, even when the session spent a long time on it:
+
+- A failure that came from this machine or a one-off setup problem: a missing local tool, a wrong path on this disk, a broken credential, a port that was busy.
+- A claim that a tool or feature does not work ("X does not work", "Y is unsupported"). It goes stale and keeps a later session from trying.
+- A transient error: a timeout, a rate limit, a flaky network, a service that was down.
+- A failure that stayed unresolved. A workflow that did not end in a working path is not a lesson.
+- The owner's frustration or tone as the reason for a skill. A correction counts only when it names what to do instead.
+- Anything you cannot state without the day, the session or an id. The writer warns about skills that mention `today`, a session id or a date of the session.
+
+## Shape of a lesson
+
+- It is a class of problem with the way out: the trigger, the steps that worked, the pitfall as one rule with one clause of why. It is not a story of this session.
+- One fact lives in one place. Before you add a skill, look for an agent-made umbrella skill on the same topic and patch that. Two skills that answer the same question are one skill too many.
+- Say the same lesson once. If a rule is already there in other words, do not add it again.
+- A new skill has a description that says what it does and when to use it ("Use when ..."). A skill without a trigger is not found when it is needed.
+- Keep it short. Leave out what is obvious from the code or from the repository's own docs.
+
 ## Smallest change first
 
 1. Patch an agent-made skill that was in play or covers the topic. Quote the old span exactly. It must occur once in the file.

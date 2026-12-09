@@ -2,6 +2,7 @@
 """The skills of a project, with their provenance and how they were used."""
 
 from dataclasses import replace
+from datetime import date
 
 from navyk.app import fsresult, problems
 from navyk.app.deps import Deps
@@ -11,7 +12,7 @@ from navyk.core.models import CLEAN, SkillInfo
 from navyk.core.paths import join, project_paths, slug
 from navyk.core.problem import SKIPPED
 from navyk.core.result import Ok, err
-from navyk.core.usage import skill_hits, start_date
+from navyk.core.usage import recent_count, reused_after, skill_hits, start_date
 
 _SKILL = "SKILL.md"
 _OVERVIEW_DESCRIPTION = 160
@@ -83,11 +84,24 @@ def _transcripts(deps: Deps, project: str) -> list[tuple[bool, str]]:
     return found
 
 
+def _patch_times(deps: Deps, project: str) -> dict[str, list[str]]:
+    """When each skill of the project was patched, from the ledger."""
+    found: dict[str, list[str]] = {}
+    for entry in deps.ledger.entries():
+        if entry.get("action") == "patch" and entry.get("project") == project:
+            found.setdefault(str(entry.get("label")), []).append(str(entry.get("at") or ""))
+    return found
+
+
 def with_usage(
     deps: Deps, project: str, skills: list[SkillInfo]
 ) -> tuple[list[SkillInfo], list[str]]:
-    """Skills with use counts and last use, and the start date of every main session."""
-    uses: dict[str, tuple[int, str]] = {}
+    """Skills with use signals, and the start date of every main session.
+
+    Uses come from the transcripts (Skill calls, slash commands, reads of the skill file),
+    patches from the ledger. A skill counts as reused when a use is newer than its last patch.
+    """
+    stamps: dict[str, list[str]] = {}
     starts: list[str] = []
     for is_main, path in _transcripts(deps, project):
         text = fsresult.read(deps.fs, path)
@@ -97,10 +111,25 @@ def with_usage(
         if is_main:
             starts.append(start_date(lines))
         for name, stamp in skill_hits(lines):
-            count, last = uses.get(name, (0, ""))
-            uses[name] = (count + 1, max(last, stamp))
-    enriched = [
-        replace(s, uses=uses.get(s.name, (0, ""))[0], last_used=uses.get(s.name, (0, ""))[1][:10])
-        for s in skills
-    ]
-    return enriched, sorted(d for d in starts if d)
+            stamps.setdefault(name, []).append(stamp)
+    patched = _patch_times(deps, project)
+    today, window = deps.clock.now().date(), deps.settings.number("curator.usage_window_days")
+    return [
+        _signals(s, stamps.get(s.name, []), patched.get(s.name, []), today, window) for s in skills
+    ], sorted(d for d in starts if d)
+
+
+def _signals(
+    skill: SkillInfo, uses: list[str], patches: list[str], today: date, window: int
+) -> SkillInfo:
+    last = max(uses, default="")
+    newest = max(patches, default="")
+    return replace(
+        skill,
+        uses=len(uses),
+        last_used=last[:10],
+        recent_uses=recent_count(uses, today, window),
+        patches=len(patches),
+        last_patched=newest,
+        reused_after_patch=reused_after(uses, newest) if patches else None,
+    )

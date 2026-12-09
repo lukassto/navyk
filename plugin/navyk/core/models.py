@@ -139,3 +139,7 @@ class SkillInfo:
     flat: bool = False
     uses: int = 0
     last_used: str = ""
+    recent_uses: int = 0  # uses inside `curator.usage_window_days`
+    patches: int = 0  # applied patches in the ledger
+    last_patched: str = ""
+    reused_after_patch: bool | None = None  # None when never patched
