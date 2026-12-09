@@ -48,7 +48,7 @@ def apply_session(deps: Deps, row: QueueRow, data: SessionData | None = None) ->
     folder = drafts_service.folder_for(deps, row.session_id)
     applied = apply_drafts(deps, folder, _context(session, seals))
     seen.forget(deps, row.session_id)
-    note = ", ".join(sorted({o.status for o in applied.outcomes})) or "no proposals"
+    note = ", ".join(sorted({o.status for o in applied.outcomes})) or queueing.NO_PROPOSALS
     # The transcript may have grown while it was read: count what was read, not what was queued.
     marked = replace(row, tool_calls=session.facts.tool_calls)
     queueing.mark_done(deps, marked, note, session.covered, session.total)

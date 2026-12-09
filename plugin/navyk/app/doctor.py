@@ -3,9 +3,11 @@
 
 from navyk.app import health, owner, queueing, recall_search, skills_folder, staging
 from navyk.app.deps import Deps
+from navyk.core.codes import ErrorCode
 from navyk.core.messages import Catalog
+from navyk.core.paths import has_component
 from navyk.core.pyversion import show
-from navyk.core.result import Failure
+from navyk.core.result import Failure, err
 
 
 def failure_report(catalog: Catalog, failure: Failure) -> str:
@@ -22,6 +24,16 @@ def _recall_line(deps: Deps) -> str:
         return msg("doctor.recall_broken", detail=found.problem)
     how = msg("recall.fts5" if found.stats.fts5 else "recall.scan")
     return msg("doctor.recall_on", count=found.stats.sessions, how=how)
+
+
+def _drafts_line(deps: Deps) -> str:
+    """The effective drafts folder, or the failure when Claude Code would deny writes there."""
+    folder = deps.settings.string("paths.claude_folder")
+    if has_component(deps.paths.drafts, folder):
+        return deps.catalog.describe(
+            err(ErrorCode.DRAFTS_IN_CLAUDE, path=deps.paths.drafts, folder=folder).failure
+        )
+    return deps.catalog.msg("doctor.drafts", path=deps.paths.drafts)
 
 
 def report(deps: Deps) -> str:
@@ -43,6 +55,7 @@ def report(deps: Deps) -> str:
         msg("doctor.python", found=show(found), floor=show(floor)),
         *old,
         msg("doctor.home", path=deps.paths.home),
+        _drafts_line(deps),
         msg(
             "doctor.config_ok",
             path=deps.paths.config,

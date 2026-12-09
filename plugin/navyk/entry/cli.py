@@ -24,7 +24,7 @@ from navyk.entry.format import outcome_line, skills_json, skills_text
 
 # `approve --show` and `staged` only read, so they stay open to the agent.
 _OWNER_ONLY = frozenset(
-    {"approve", "reject", "rollback", "restore", "retry", "apply", "apply-curator"}
+    {"approve", "reject", "rollback", "restore", "retry", "requeue", "apply", "apply-curator"}
 )
 
 type Command = Callable[[Deps, argparse.Namespace, TextIO], Result[None]]
@@ -245,6 +245,8 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
     table["problems"] = problems_cli.run_problems
     problems_cli.add_retry_arguments(sub.add_parser("retry"))
     table["retry"] = problems_cli.run_retry
+    problems_cli.add_requeue_arguments(sub.add_parser("requeue"))
+    table["requeue"] = problems_cli.run_requeue
     recall_cli.add_arguments(sub.add_parser("recall"))
     table["recall"] = recall_cli.run
     for name in _OWNER_ONLY:

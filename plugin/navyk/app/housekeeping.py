@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Keeps the state folder bounded: logs, leftover digests and closed staged proposals.
+"""Keeps the state folder bounded: logs, leftover digests, old drafts and closed staged proposals.
 
 Only scratch and history copies are removed. Skills, the archive, the ledger and snapshots are
 never touched here: the ledger is append-only and snapshots have their own `snapshots.keep`.
@@ -10,7 +10,7 @@ from datetime import timedelta
 
 from navyk.app import fsresult
 from navyk.app.deps import Deps
-from navyk.core.paths import join
+from navyk.core.paths import join, within
 from navyk.core.result import Ok
 
 
@@ -41,11 +41,26 @@ def _closed_staged(deps: Deps) -> list[tuple[str, str]]:
     return sorted(closed)
 
 
+def _old_drafts(deps: Deps) -> str | None:
+    """The drafts folder below the navyk home that earlier versions used, when it is not in use.
+
+    It sits below a `.claude` folder, where a reviewer cannot write, so anything left there is
+    stale. A drafts folder the owner put below the home on purpose is kept.
+    """
+    old = join(deps.paths.home, deps.settings.string("files.drafts"))
+    in_use = within(old, deps.paths.drafts)
+    return old if not in_use and deps.fs.is_dir(old) else None
+
+
 def run(deps: Deps) -> int:
     """Prunes the logs, drops old leftover digests and the oldest closed proposals."""
     removed = deps.logs.prune()
     for path in _stale_digests(deps):
         deps.fs.remove(path)
+        removed += 1
+    old = _old_drafts(deps)
+    if old:
+        deps.fs.remove_tree(old)
         removed += 1
     keep = deps.settings.number("state.closed_staged_keep")
     closed = _closed_staged(deps)

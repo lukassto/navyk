@@ -14,6 +14,9 @@ from navyk.core.models import QueueRow
 from navyk.core.result import Err, Ok, Result, err
 from navyk.core.transcript import Summary, summarize
 
+# The note of a reviewed session whose review wrote no proposal. `navyk requeue` looks for it.
+NO_PROPOSALS = "no proposals"
+
 
 def project_of(deps: Deps, payload: Mapping[str, Any]) -> str:
     """The project is the folder Claude Code was started in."""

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""`navyk problems` and `navyk retry`: what went wrong in the background, and how to try again."""
+"""`navyk problems`, `retry` and `requeue`: what went wrong in the background, and how to retry."""
 
 import argparse
 import json
 from itertools import groupby
 from typing import TextIO
 
-from navyk.app import problems, retry
+from navyk.app import problems, requeue, retry
 from navyk.app.deps import Deps
 from navyk.core.problem import Problem
 from navyk.core.result import Err, Ok, Result
@@ -20,6 +20,15 @@ def add_problems_arguments(parser: argparse.ArgumentParser) -> None:
 
 def add_retry_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("session")
+
+
+def add_requeue_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--all-since",
+        required=True,
+        metavar="DATE",
+        help="review again every session reviewed without proposals since this date (YYYY-MM-DD)",
+    )
 
 
 def _group_text(deps: Deps, code: str, items: list[Problem]) -> list[str]:
@@ -66,4 +75,12 @@ def run_retry(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]
     if isinstance(done, Err):
         return done
     out.write(deps.catalog.msg("cli.retried", id=args.session) + "\n")
+    return Ok(None)
+
+
+def run_requeue(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
+    done = requeue.requeue_since(deps, args.all_since)
+    if isinstance(done, Err):
+        return done
+    out.write(deps.catalog.msg("cli.requeued", count=len(done.value), date=args.all_since) + "\n")
     return Ok(None)
