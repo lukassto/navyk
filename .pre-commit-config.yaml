@@ -1,0 +1,86 @@
+# Works with pre-commit and prek. Install both hook types:
+#   pre-commit install   (the default_install_hook_types below cover commit-msg)
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^LICENSE$
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/crate-ci/typos
+    rev: 530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+    hooks:
+      - id: typos
+        # Report only, never rewrite files.
+        args: [--force-exclude]
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # v1.33.1
+    hooks:
+      - id: zizmor
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, test, refactor, perf, build, ci, chore, revert]
+  # Tools below come from uv.lock, one version for hooks, CI and scripts.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: vulture
+        name: vulture (dead code)
+        entry: uv run vulture
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: import-linter
+        name: import-linter (layers)
+        entry: uv run poe layers
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: config-and-message-keys
+        name: unused and missing config and message keys
+        entry: uv run python -m scripts.check_keys
+        language: system
+        pass_filenames: false
+        files: ^(plugin/|scripts/check_keys\.py)
+      - id: generated-reference
+        name: generated reference pages are current
+        entry: uv run python -m scripts.gen_reference --check
+        language: system
+        pass_filenames: false
+        files: ^(plugin/navyk/(config|messages)/|plugin/hooks/|docs/reference/|scripts/gen_reference\.py)
+      - id: llms-agents
+        name: llms-agents.txt is current
+        entry: uv run python -m scripts.gen_llms --check
+        language: system
+        pass_filenames: false
+        files: ^(plugin/(skills|hooks|navyk/(config|messages)/)|docs/(agents|reference)/|llms-agents\.txt|scripts/(_llms_sources|gen_llms)\.py)

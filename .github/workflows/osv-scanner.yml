@@ -1,0 +1,22 @@
+name: osv-scanner
+
+# Weekly scan of the lockfile against the OSV database. The plugin has no runtime dependencies,
+# so this covers the development tools in uv.lock.
+on:
+  schedule:
+    - cron: "17 5 * * 3"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scan:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --lockfile=uv.lock
+      upload-sarif: false

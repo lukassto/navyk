@@ -1,0 +1,258 @@
+# Configuration reference
+
+Generated from `plugin/navyk/config/defaults.toml` by `scripts/gen_reference.py`. Do not edit by hand.
+
+Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`. `navyk setup` writes that file with every default commented out. An unknown key or a value of the wrong type makes the whole file invalid, and `navyk doctor` says which.
+
+## Section review
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `review.enabled` | `true` | Run the background review after a long session. Also off while the file named by files.off_switch exists. |
+| `review.min_tool_calls` | `10` | Sessions with fewer tool calls are not reviewed. |
+| `review.tool_call_cap` | `3000` | A hook reads a transcript only up to this many tool calls, so a huge file cannot outlast the hook timeout. The review reads the whole file later. |
+| `review.mid_session` | `true` | Also review in the middle of a session (Stop hook, and at compaction when new tool calls came in). A session that never ends cleanly is still learned from. |
+| `review.mid_session_every` | `10` | New tool calls between two mid-session reviews. |
+| `review.model` | `"sonnet"` | Model of the background passes. |
+| `review.max_turns` | `40` | Turn cap of one background pass. |
+| `review.timeout_seconds` | `3600` | Seconds before a background pass is stopped. |
+| `review.lock_stale_seconds` | `7200` | Seconds after which a lock left by a crashed pass is ignored. It must exceed review.timeout_seconds and evals.timeout_seconds, because a running pass renews the lock only between steps. |
+| `review.max_attempts` | `2` | A session whose review failed this many times is left alone. |
+| `review.pass_tool_calls` | `150` | Most new tool calls one pass reviews. A longer session is reviewed in several passes, each continuing where the last stopped. |
+| `review.max_deferrals` | `6` | Reviews that failed because of a usage limit or a permission denial are tried again later, at most this many times in all. |
+| `review.deferral_minutes` | `60` | Minutes before such a review is tried again. |
+| `review.limit_patterns` | 9 items, see defaults.toml | Patterns in the reviewer output that mean a rate or usage limit was hit, as regular expressions matched without regard to case. |
+| `review.denied_patterns` | 5 items, see defaults.toml | Patterns in the reviewer output that mean a tool was denied, as regular expressions matched without regard to case. |
+| `review.catchup_max` | `3` | Earlier sessions of the project that never fired SessionEnd are queued at a session start, at most this many per start. |
+| `review.catchup_seconds` | `5` | Seconds of work the catch-up may take, so a hook stays inside its time limit. |
+| `review.catchup_scan_max` | `30` | Transcripts the catch-up reads per start, newest first. |
+| `review.catchup_days` | `14` | Only transcripts changed within this many days are considered. |
+| `review.catchup_settle_seconds` | `600` | A transcript changed less than this many seconds ago may still be running and is left alone. |
+| `review.reviewed_max` | `500` | Reviewed sessions kept in the reviewed list. The oldest are dropped, the ledger keeps every decision. |
+| `review.queue_max` | `20` | A full queue takes no new sessions. |
+| `review.claude_command` | `"claude"` | The command that starts the reviewer. A path works too, which is how the tests use a fake. |
+| `review.claude_fallbacks` | `["~/.local/bin/claude"]` | Places to look for the command when it is not on PATH. A leading ~ is the home folder. |
+| `review.detach` | `true` | Start the pass detached from the hook. Off runs it to the end first, for tests. |
+| `review.session_markers` | 3 items, see defaults.toml | Text that marks a session as a review run itself, so it is never queued. The first one goes into the prompt. |
+| `review.allowed_tools` | `["Read", "Grep", "Glob", "Edit(/{drafts}/**)"]` | Tools of a background pass. {drafts} is the folder it may write to. Only the writer changes skills. |
+
+## Section skills
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `skills.scope` | `"project"` | Where navyk writes skills. project: the project's .claude/skills. user: your ~/.claude/skills, for skills that hold for every project. The writer keeps all its guards, and a user-scope write needs policy.approval = "on" because a skill there reaches every project. |
+
+## Section context
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `context.skills_max` | `8` | Most navyk-made skills named at a session start. |
+| `context.skills_chars` | `800` | Most characters of the whole skills list at a session start. |
+| `context.description_chars` | `100` | Most characters of one skill description in that list. |
+
+## Section policy
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `policy.web_learning` | `"risky-grounded"` | Where claims may come from. off: sessions that used outside content teach nothing. risky-grounded: URLs, remote code, sudo, ssh and recursive deletes must have run in the session or come from the owner. grounded: every URL and command must. on: no check, except that tainted sessions never carry risky claims. |
+| `policy.approval` | `"off"` | off: proposals are applied at once. on: every proposal waits in the staging area for `navyk approve`. Tainted proposals always wait. |
+| `policy.evals` | `"lenient"` | Eval policy for new skills. off: no evals. lenient: archive skills proven to add nothing. strict: keep only skills proven to help. |
+
+## Section approval
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `approval.require_owner` | `true` | Deciding on staged items or changing history (approve, reject, rollback, restore, retry, apply, apply-curator) needs a one-time code that is shown to you when a session starts and never given to the model. Pass it as `--code`. Off removes the check, so an agent session that can run navyk can approve its own proposals. |
+| `approval.code_minutes` | `60` | Minutes a code stays valid. |
+| `approval.codes_max` | `10` | Most codes valid at once, one per recent session. The oldest are dropped. |
+
+## Section memory
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `memory.enabled` | `true` | Let the review write facts into the project's auto memory. |
+| `memory.auto_types` | `["user", "project"]` | Memory types written without a quote from the owner. Feedback always needs one. |
+| `memory.similarity` | `0.6` | Word overlap above which a new fact is merged into an existing one. |
+| `memory.max_chars` | `1200` | Longest fact body, in characters. Facts are loaded into the prompt of every session. |
+| `memory.index_max_lines` | `200` | Claude Code loads at most this many lines of the memory index. |
+| `memory.index_max_bytes` | `25000` | Claude Code loads at most this many bytes of the memory index. |
+| `memory.general_words` | 18 items, see defaults.toml | Words that make a quote a standing preference. |
+| `memory.git_command` | `"git"` | The command used to find the git root of a project, which keys its memory folder. |
+
+## Section curator
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `curator.auto_archive` | `true` | Weekly deterministic pass that archives unused agent-made skills. |
+| `curator.auto_consolidate` | `true` | Weekly model pass that merges overlapping agent-made skills. |
+| `curator.archive_after_sessions` | `30` | Sessions a skill must go unused before it is archived. |
+| `curator.archive_after_days` | `30` | Days a skill must go unused before it is archived. |
+| `curator.stale_after_days` | `14` | Days of non-use after which a skill is reported as stale. |
+| `curator.interval_days` | `7` | Days between curator runs and reminders. |
+| `curator.prompt_audit` | `"remind"` | remind: the weekly notice also mentions the prompt audit. off: it does not. |
+
+## Section rules
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `rules.counters` | `true` | Score the rules of loaded skills as helpful or harmful. |
+| `rules.harmful_votes_to_flag` | `3` | Harmful votes after which a rule is flagged to the curator. |
+
+## Section taint
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `taint.tools` | `["WebFetch", "WebSearch"]` | Tools whose results are outside content. A session that used one is tainted. |
+| `taint.tool_prefixes` | `["mcp__"]` | Tool name prefixes with the same meaning, such as every MCP tool. |
+| `taint.agent_types` | `[]` | Subagent types whose every call counts as outside content, whatever they did. "*" means every subagent. Empty by default: the transcript of each subagent is read and its own tool calls are classified like the main chain's. A subagent whose transcript cannot be read taints the session. |
+| `taint.fetch_commands` | 15 items, see defaults.toml | Shell commands that fetch or install from outside, as regular expressions. Quotes and backslashes are removed from a command before matching. |
+| `taint.read_outside_project` | `true` | A file read from outside the project, and outside the trusted roots, taints the session. |
+| `taint.path_tools` | `["Read", "Grep", "Glob", "NotebookRead"]` | Tools whose path inputs are checked against the project and the trusted roots. |
+| `taint.bash_readers` | 18 items, see defaults.toml | Shell commands that read a file. One of them with an absolute path outside the project taints the session. |
+| `taint.bash_safe_paths` | `["/dev/"]` | Shell paths that are never outside content. |
+| `taint.trusted_roots` | `["~/.claude/skills", "~/.claude/CLAUDE.md"]` | Folders and files that are not outside content. A leading ~ is the home folder. Plugin caches and other sessions' transcripts under ~/.claude are outside content. |
+
+## Section scan
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `scan.on_injection` | `"stage"` | What to do with injection phrasing in a proposal. stage: hold it for the owner. reject: refuse it. Hidden characters are always refused. |
+| `scan.injection_patterns` | 9 items, see defaults.toml | Phrases that look like instructions to an AI, as regular expressions, matched without regard to case. |
+| `scan.memory_patterns` | 6 items, see defaults.toml | Extra phrasing refused in a memory fact, never only held. A fact is read by the model without review, so it gets these on top of the list above. |
+
+## Section recall
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `recall.enabled` | `false` | Opt in to `navyk recall`, a local full-text search over your past sessions. Off, because it stores the text of your conversations on this disk (file mode 0600, never sent anywhere). When on, a finished session is indexed at its end. |
+| `recall.default_limit` | `5` | auto: use SQLite FTS5 with bm25 ranking when this Python has it, else a plain scan. off: always the plain scan. An existing index keeps the mode it was made in until `navyk recall forget`. Results shown when --limit is not given. |
+| `recall.max_limit` | `50` | Most results --limit may ask for. |
+| `recall.snippet_words` | `24` | Words in the snippet shown for a result. |
+| `recall.max_query_terms` | `12` | Words of a query that count. The rest are dropped. |
+| `recall.max_passage_chars` | `20000` | Longest single message stored, in characters. |
+| `recall.max_session_chars` | `400000` | Most text stored per session, in characters. |
+| `recall.settle_seconds` | `600` | `navyk recall index` leaves a transcript alone while it changed less than this many seconds ago, because the session may still run. |
+| `recall.index_batch_max` | `500` | Most sessions one `navyk recall index` run reads. The next run continues. |
+| `recall.timeout_seconds` | `5` | Seconds the index waits for another process that holds its file, so the SessionEnd hook stays short. |
+| `recall.redaction_mark` | `"[redacted]"` | What replaces a secret in stored text. |
+| `recall.redact_patterns` | 10 items, see defaults.toml | Secrets, as regular expressions, matched without regard to case. Recall takes them out of text before it is stored, and the writer refuses a proposal that holds one. A net for the obvious ones: others pass. |
+
+## Section logs
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `logs.max_bytes` | `262144` | Bytes one live log file may reach before it rotates (hooks.log, problems.jsonl). |
+| `logs.keep` | `3` | Rotated files kept next to a live log, as file.1, file.2 and so on. |
+| `logs.budget_bytes` | `5242880` | Bytes the whole logs folder may use. The oldest logs are deleted first. Only logs are ever deleted. |
+| `logs.max_age_days` | `30` | Days after which a log is deleted. |
+| `logs.capture_bytes` | `4000` | Bytes kept of the captured output of one reviewer run. The rest is cut with a visible marker. |
+
+## Section state
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `state.closed_staged_keep` | `200` | Closed staged proposals kept (applied or rejected). The oldest copies are removed, the ledger keeps every decision. |
+| `state.digest_max_age_days` | `14` | Days a digest of a session that is no longer queued stays on disk. |
+
+## Section problems
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `problems.recent_days` | `7` | Days that count as recent in `navyk doctor`. |
+| `problems.default_limit` | `20` | Rows `navyk problems` shows when --limit is not given. |
+| `problems.stuck_staged_days` | `14` | Days a proposal may wait for approval before `navyk skills` calls it stuck. |
+
+## Section evidence
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `evidence.min_chars` | `12` | A quote or tool call cited as evidence must be at least this long, so it cannot be trivial. |
+| `evidence.min_overlap_words` | `2` | A new or patched skill needs one quote of the owner's own words that shares at least this many content words (4 letters or more) with the reason or the written text. |
+
+## Section proposal
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `proposal.max_chars` | `60000` | Longest text field of a proposal. |
+| `proposal.max_eval_cases` | `3` | Eval cases kept per new skill. |
+
+## Section evals
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `evals.runs` | `2` | Runs per eval arm. |
+| `evals.max_cost_usd` | `1.5` | Cost cap of one skill eval, in US dollars. |
+| `evals.timeout_seconds` | `3600` | Seconds before an eval is stopped. |
+
+## Section snapshots
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `snapshots.keep` | `200` | Newest snapshots kept. The ledger and the archive are never pruned. |
+
+## Section digest
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `digest.user_chars` | `4000` | Characters kept of one user message. |
+| `digest.assistant_chars` | `1200` | Characters kept of one assistant message. |
+| `digest.tool_input_chars` | `300` | Characters kept of one tool input. |
+| `digest.error_chars` | `500` | Characters kept of one tool error. |
+| `digest.max_chars` | `90000` | Size of the whole digest. The middle of a session goes first. |
+| `digest.skills_max_chars` | `60000` | Room in the digest for the current text of agent-made skills, which a patch or an archive needs the pass to have been shown. A skill that does not fit cannot be changed by that pass. |
+| `digest.subagent_lines` | `60` | Lines of subagent work (their tool calls and answers) kept in the digest, newest first to stay. |
+
+## Section lint
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `lint.name_max` | `64` | Longest skill name. |
+| `lint.description_hard_max` | `1024` | Description length that is an error. |
+| `lint.description_soft_max` | `300` | Description length that is a warning, because every description sits in every session. |
+| `lint.body_max_chars` | `24000` | Body size that is a warning. |
+| `lint.body_max_lines` | `500` | Body line count that is a warning. |
+| `lint.references_max` | `60` | Reference files that make a skill sprawl. |
+
+## Section env
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `env.home` | `"NAVYK_HOME"` | The environment variable that relocates all navyk state, used by the tests. |
+| `env.projects` | `"NAVYK_PROJECTS_DIR"` | The environment variable that relocates the Claude Code projects folder (transcripts and memory). |
+| `env.child` | `"NAVYK_CHILD"` | Set in the environment of background passes, so they never queue or start a review. |
+| `env.project_dir` | `"CLAUDE_PROJECT_DIR"` | The project folder Claude Code was started in. |
+
+## Section paths
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `paths.home_default` | `".claude/navyk"` | navyk home, below the user's home folder. |
+| `paths.projects_default` | `".claude/projects"` | Claude Code projects folder, below the user's home folder. |
+| `paths.projects_name` | `"projects"` | Projects folder name below a relocated navyk home. |
+| `paths.skills_dir` | `".claude/skills"` | Skills of a project, relative to the project. |
+| `paths.archive_dir` | `".claude/skills-archive"` | Archive of a project, relative to the project. |
+| `paths.memory_subdir` | `"memory"` | Memory folder of a project, below its projects folder entry. |
+| `paths.memory_archive_dir` | `"memory-archive"` | Archive for memory facts shelved by a rollback, next to the memory folder. |
+
+## Section files
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `files.config` | `"config.toml"` | Names below the navyk home. |
+| `files.queue` | `"queue.jsonl"` | The queue of finished sessions. |
+| `files.reviewed` | `"reviewed.jsonl"` | Sessions already reviewed. |
+| `files.ledger` | `"ledger.jsonl"` | The append-only ledger. |
+| `files.snapshots` | `"snapshots"` | Snapshots taken before changes. |
+| `files.drafts` | `"drafts"` | Where reviewers write their drafts. |
+| `files.digests` | `"digests"` | Session digests for the reviewer. |
+| `files.staged` | `"staged"` | Proposals waiting for approval. |
+| `files.rule_stats` | `"rule-stats.json"` | Rule votes. |
+| `files.owner_codes` | `"owner-codes.json"` | The hashed owner codes, see approval.require_owner. |
+| `files.logs` | `"logs"` | Logs of background passes. |
+| `files.hook_log` | `"hooks.log"` | The file in the logs folder where a failed hook leaves one line. |
+| `files.problems` | `"problems.jsonl"` | The append-only record of problems in background passes, in the logs folder. |
+| `files.lock` | `"review.lock"` | The lock that allows one pass at a time. |
+| `files.off_switch` | `"auto-off"` | Create this file to stop background passes. |
+| `files.seen` | `"seen"` | When each project last showed its notice. |
+| `files.curated` | `"curated"` | Curator clocks per project. |
+| `files.recall` | `"recall.db"` | The recall index of past sessions. |

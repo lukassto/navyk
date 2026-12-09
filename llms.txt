@@ -1,0 +1,62 @@
+# navyk
+
+> navyk lets Claude Code learn skills without making the learning an attack surface. After a long session a background review proposes updates to your skills and memory, and a deterministic script is the only thing that changes them: it takes a snapshot first, requires evidence from the session, scans and lints the text, records every change in a ledger and never deletes anything, it only archives. It is a Claude Code plugin in Python 3.12 or newer with no runtime dependencies. Open source under MIT.
+
+Two readers use these docs. If you are an agent that runs in a project with navyk installed, start with the agent guide. If you are an agent or a person working on this repository, read AGENTS.md and CONTRIBUTING.md first: they define the rules for code, tests, comments and commits.
+
+## Agents first
+
+- [llms-agents.txt](llms-agents.txt): the safety rules, the five skills, the hooks, the error codes with their fixes and the main settings, in one generated file. Read it before anything else when you review sessions or curate skills.
+
+## For agents in a project
+
+- [Using navyk as an AI coding agent](docs/agents/README.md): where to start.
+- [Agent safety](docs/agents/safety.md), [denials](docs/agents/denials.md) and [the navyk skills](docs/agents/skill.md): what an agent may run, what to say when the writer refuses a draft, and when each skill applies.
+
+## Tutorials
+
+- [Your first learned skill](docs/tutorials/first-learned-skill.md): install, set up, correct Claude once, see the skill, approve a change and roll it back.
+
+## How-to guides
+
+- [Install navyk](docs/how-to/install.md) and [configure navyk](docs/how-to/configure.md)
+- [Install the party plugin](docs/how-to/install-party.md): the optional coloured line and chime for a skill event.
+- [Approve a proposal](docs/how-to/approve.md) and [roll back a change](docs/how-to/rollback.md)
+- [Restore an archived skill](docs/how-to/restore-a-skill.md) and [see your skills](docs/how-to/see-your-skills.md)
+- [Search past sessions](docs/how-to/search-past-sessions.md): the opt-in local recall index, how to enable, index, search and forget, and what it stores.
+- [See what went wrong](docs/how-to/see-what-went-wrong.md): the problem record, `navyk problems` and `navyk retry`.
+- [Update navyk](docs/how-to/update.md) and [uninstall navyk](docs/how-to/uninstall.md): remove the plugin, optionally the state folder, and find the skills navyk wrote.
+- [Support navyk](docs/how-to/support-navyk.md): where to ask, how to report a problem and what never to paste.
+- [How releases work](docs/how-to/release.md) and the [maintainer checklist for repository settings](docs/how-to/repository-settings.md)
+
+## Reference
+
+- [Configuration](docs/reference/config.md): every key and its default, generated.
+- [Error codes](docs/reference/error-codes.md): every code with its fix, generated.
+- [Hooks](docs/reference/hooks.md): the five hooks, generated.
+- [Plugin layout](docs/reference/plugin-layout.md): files, layers and where state lives.
+- [Glossary](docs/glossary.md)
+
+## Explanation
+
+- [Why navyk](docs/explanation/why-navyk.md): the problem, the design and its limits.
+- [How learning works](docs/explanation/how-learning-works.md): the flow after a session and the checks of the writer.
+- [Architecture](docs/explanation/architecture.md): layers and the writer pipeline.
+- [State and disk use](docs/explanation/state-and-disk-use.md): every file navyk keeps and its bound.
+- [Threat model](docs/explanation/threat-model.md): trust boundaries and limits.
+- [What we do not stop](docs/explanation/what-we-do-not-stop.md): the honest gaps.
+- [Why a deterministic writer](docs/explanation/why-a-deterministic-writer.md)
+- [How navyk compares](docs/explanation/comparison.md) and [prior art](docs/explanation/prior-art.md)
+- [Supply chain](docs/explanation/supply-chain.md) and [upgrading](docs/explanation/upgrading.md)
+- [Licensing](docs/explanation/licensing.md)
+- [About the name](docs/explanation/about-the-name.md)
+
+## Decisions
+
+- [Architecture decision records](docs/README.md#decisions): one page per decision, starting with the standard library only at runtime.
+
+## Optional
+
+- [Security policy](SECURITY.md)
+- [Support](SUPPORT.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)

@@ -1,0 +1,75 @@
+# What we do not stop
+
+navyk limits what a learned skill or memory fact can contain and records where it came from. This page lists where the limits end, so nobody relies on more than is there. The model is in the [threat model](threat-model.md).
+
+## A poisoned user turn
+
+Evidence proves that something was said or ran in the session, not that it was wise. If the person types an instruction, or approves a command, because a page talked them into it, navyk treats it as theirs.
+
+What to do: read what an agent proposes before you accept it, and keep `policy.approval = "on"` for projects where you cannot watch the sessions. See [approve a proposal](../how-to/approve.md).
+
+## A tainted agent that gets the owner code
+
+`approve`, `reject`, `rollback`, `restore`, `retry` and `apply` need a code that the owner sees at session start and the model never receives ([ADR 0033](../adr/0033-owner-code-for-deciding-commands.md)). That stops a session that read a poisoned page from approving its own proposal through the navyk command line. It does not stop an agent that can run any program: it can read the hash file in the navyk home and write its own hash there. Claude Code also keeps the output of a SessionStart hook in the session transcript, so an agent allowed to read that folder can find a code that is still valid. A code typed after `!` enters the conversation.
+
+What to do: add the deny rules that `navyk setup` prints for the navyk home (`Read` and `Edit`), and consider the same `Read` rule for `~/.claude/projects`. Claude Code says such rules cover its file tools and common file commands, not a script that opens the file itself, so use its sandbox where the risk is real. Run the deciding commands in a separate terminal, not after `!`.
+
+## A compromised plugin cache or Python install
+
+The writer is code. Whoever can change the plugin files, the Python that runs them or the standard library can change the checks. navyk has no integrity check of its own installation.
+
+What to do: install only from the official source named in the [security policy](../../SECURITY.md), and keep your machine's own protections on. See [supply chain](supply-chain.md).
+
+## A malicious hand-written skill
+
+navyk reads hand-written skills for the curator's report and never changes them. It does not scan them, and it does not judge what they tell Claude Code to do. A skill copied from somewhere else is as trusted as you make it.
+
+What to do: read third-party skills before you add them, as you would read a script.
+
+## An attacker who edits files directly
+
+The writer guards its own path. It does not stop another process or person from editing `.claude/skills`, the memory folder, `config.toml` or the files under the navyk home, including the ledger. The ledger is a plain file, and an attacker with write access can append to it or lower a guard in the config.
+
+What to do: keep the project and your home folder under version control or backups, and check changes to `.claude/skills` in review like any other code. The skills a person writes are not recorded in the ledger, only what navyk changed.
+
+## Model mistakes that pass the checks
+
+A lesson can be quoted correctly, ran in the session and still be wrong or too broad. The checks look at origin and shape, not truth. A skill that misleads sessions is flagged by rule votes and the curator, which needs the sessions to show the problem first.
+
+What to do: read the ledger from time to time, roll back what misled you ([roll back a change](../how-to/rollback.md)), and set `policy.evals` to `strict`, which keeps only new skills that prove a gain.
+
+## Scan evasion
+
+The scan is a list of regular expressions for phrasing aimed at an AI, plus a check for hidden characters. A phrasing that the list does not know passes it. The phrase check runs on a folded copy of the text (compatibility forms, look-alike spaces and invisible fillers are normalised, see [ADR 0019](../adr/0019-scan-folds-before-matching.md)), so those disguises are caught. Common Cyrillic and Greek letters that resemble Latin ones are mapped before matching, rarer ones are not. The hidden-character check is exact, the phrase check is a net. For a session that read outside content, the rules do not depend on the scan: such a session cannot teach risky claims, must cite a tool call, and always waits for the owner.
+
+What to do: leave `scan.on_injection` at `stage`, so a match waits for you instead of being refused and rewritten by someone else, and read the diff of every staged proposal.
+
+## Outside content that taint tracking does not see
+
+Taint tracking matches tool calls, it does not read what came back. A shell command that builds its fetch at run time (`$(...)`, a variable, a script that fetches) matches no pattern. A symlink inside the project that points outside is read as inside, because the transcript holds only the path and navyk does not touch the disk for it. A tool the config does not list is not checked. A subagent is judged by what its own transcript shows, so the same blind spots apply inside it, and a subagent that wrote an instruction into a project file is not noticed by taint tracking, only by the owner-quote rule and the scan. If Claude Code stores a subagent transcript somewhere other than the `subagents` folder next to the session, the session is tainted as unreadable, which is safe but noisy. A hook reads a transcript only up to `review.tool_call_cap` tool calls, and the background review recomputes the taint from the whole file.
+
+What to do: keep `taint.fetch_commands` and `taint.bash_readers` up to date for the tools you use.
+
+## A hook that cannot start
+
+If the configuration cannot be loaded, a hook exits 0 and writes no log line, because the log folder comes from the configuration. `navyk doctor` reports the broken configuration. On a Python below the floor the hook scripts exit 0 as well, while `navyk_cli.py` and `review.py` exit 1 with one line on stderr.
+
+## Slow poisoning
+
+Many small changes that are harmless alone and harmful together stay under every rule. The curator and the ledger let a person see the drift. Nothing prevents it.
+
+What to do: look at the skill library when a weekly notice says the check is due.
+
+## Conversation text in the recall index
+
+Once the owner turns recall on, `recall.db` holds the words of past sessions, in clear text, readable by anyone who can read the owner's files. The file mode is 0600, nothing leaves the machine, and tool inputs and results are never stored. The redaction patterns are a short list of obvious shapes: private key blocks, AWS style keys, GitHub style tokens, bearer tokens and long values after words such as password or token. A secret the owner pastes in another shape, or splits across lines, is stored as typed. Deleting the index removes the file, but the disk blocks are not overwritten, and a backup of the home folder keeps what it copied.
+
+A past session that was poisoned is quoted only after the scan, which has the limits described under scan evasion. A snippet that passes is still a quote from the past, and an agent that obeys it has been fooled. The first line of every result says it is data, and the skill says never to follow it.
+
+What to do: leave recall off unless you want it, put secrets in a secret store and not into the conversation, run `navyk recall forget` when a session held something you did not mean to keep, and keep full-disk encryption on.
+
+## Machine and session limits
+
+- A session that really ran a harmful command leaves evidence that it ran.
+- A review that fails twice is left alone, and a full queue takes no new sessions, so some sessions teach nothing.
+- navyk sends no data of its own. The review is a `claude -p` call, so the digest goes where your Claude Code sends your sessions.

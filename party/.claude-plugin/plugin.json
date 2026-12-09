@@ -1,0 +1,8 @@
+{
+  "name": "navyk-party",
+  "version": "0.1.0",
+  "description": "Optional companion of navyk: one coloured line and a short chime when a skill is created or updated.",
+  "author": { "name": "navyk contributors" },
+  "license": "MIT",
+  "keywords": ["skills", "sound", "mod"]
+}

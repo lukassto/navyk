@@ -1,0 +1,21 @@
+[files]
+extend-exclude = [
+  "tmp/",
+  "LICENSE",
+  "uv.lock",
+  "CHANGELOG.md",
+  "htmlcov/",
+  ".venv/",
+  # Generated SVG: short CSS custom property names and path data look like typos.
+  "assets/**/*.svg",
+  "docs/assets/*.svg",
+  "LICENSES/",
+]
+
+[default.extend-words]
+# Project and product names that look like typos.
+navyk = "navyk"
+Navyk = "Navyk"
+Diataxis = "Diataxis"
+# Audio file extension in the check that bans system sound names.
+caf = "caf"

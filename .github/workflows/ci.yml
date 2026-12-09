@@ -1,0 +1,92 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main, next]
+  push:
+    branches: [main, next]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lockfile is up to date
+        run: uv lock --check
+      - run: uv run poe check
+      # The plugin runs from a plain `python -I` call: no site packages, no user paths. uv picks the
+      # interpreter, so the step does not depend on which python3 the runner image ships.
+      - name: Plugin imports in isolated mode
+        run: uv run --no-project --python 3.13 python -I -c "import sys; sys.path.insert(0, 'plugin'); import navyk; print(navyk.__version__)"
+
+  # The plugin floor is Python 3.12 (ADR 0016) while development runs on a newer Python, so this job
+  # proves that the package imports and the unit tests pass on the oldest supported interpreter.
+  floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Plugin imports on the floor Python in isolated mode
+        run: uv run --no-project --python 3.12 python -I -c "import sys; sys.path.insert(0, 'plugin'); import navyk.entry"
+      - name: Unit tests on the floor Python
+        run: uv run --locked --python 3.12 pytest -q -p no:cacheprovider --no-cov tests/navyk
+
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prose style (Vale)
+        uses: vale-cli/vale-action@518a9136acc6e6668ce7c00d367051e0941e87ff # v3.0.0
+        with:
+          files: '["README.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", "docs"]'
+          reporter: local
+          filter_mode: nofilter
+          fail_on_error: true
+      - name: Spelling
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+
+  gate:
+    if: always()
+    needs: [check, floor, docs]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          CHECK_RESULT: ${{ needs.check.result }}
+          FLOOR_RESULT: ${{ needs.floor.result }}
+          DOCS_RESULT: ${{ needs.docs.result }}
+        run: |
+          test "$CHECK_RESULT" = success
+          test "$FLOOR_RESULT" = success
+          test "$DOCS_RESULT" = success

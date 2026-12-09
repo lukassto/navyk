@@ -1,0 +1,66 @@
+# Install navyk
+
+navyk is a Claude Code plugin. The plugin comes from the public GitHub repository through the Claude Code marketplace, and nothing is published to a package index.
+
+## What do you need?
+
+- Claude Code with plugin support.
+- Python 3.12 or newer as `python3`. The plugin has no other dependency.
+- macOS or Linux. The hooks call `python3`, and Windows is not supported.
+- Network access to GitHub, or a local clone of the repository.
+
+To remove navyk again, see [uninstall navyk](uninstall.md).
+
+## What happens on an older Python?
+
+The hooks call `python3 -I`. macOS ships `/usr/bin/python3` as 3.9, and the plugin does not import on anything below 3.12. Every entry script starts with a small guard that checks the version first. On an older interpreter it writes one line to stderr. The hook scripts exit with status 0, so a hook never breaks a session. `navyk_cli.py` and `review.py` exit with status 1, so a script or an agent that runs them sees the failure:
+
+```text
+navyk needs Python 3.12 or newer (found 3.9). Install it and make python3 point to it, see the install guide.
+```
+
+To fix it, install Python 3.12 or newer, for example with `brew install python` on macOS, `uv python install 3.12` or the packages of your Linux distribution, and make `python3` resolve to it on the `PATH` that Claude Code sees. `navyk doctor` prints the Python version it runs on and warns when it is below the floor. The floor is the one line in `plugin/python-floor.txt`. See [ADR 0016](../adr/0016-python-floor-and-guard.md).
+
+## Install from the marketplace
+
+```sh
+claude plugin marketplace add lukassto/navyk
+claude plugin install navyk@navyk
+```
+
+The first command adds the marketplace `navyk` defined by `.claude-plugin/marketplace.json`, and the second installs its one plugin.
+
+## Install from a local clone
+
+```sh
+git clone git@github.com:lukassto/navyk.git
+claude plugin marketplace add ./navyk
+claude plugin install navyk@navyk
+```
+
+## Add the optional sound and colour
+
+`navyk-party`, a second plugin of the same marketplace, shows a coloured line and plays a chime when a skill is created or updated: `claude plugin install navyk-party@navyk`, see [install the party plugin](install-party.md).
+
+## Check the installation
+
+Run `/navyk:setup` once. It creates a commented config file and prints the state with `navyk doctor`. See [configure navyk](configure.md).
+
+## How do I protect the owner code?
+
+Add a deny rule for the navyk home to your Claude Code settings, so the agent's file tools cannot read or change the hashed owner codes. `navyk setup` prints it for your folder:
+
+```json
+{"permissions": {"deny": ["Read(~/.claude/navyk/**)", "Edit(~/.claude/navyk/**)"]}}
+```
+
+Claude Code applies these rules to its file tools and to common file commands such as `cat`, not to a script that opens the file itself, so this is a barrier and not a wall. See [what we do not stop](../explanation/what-we-do-not-stop.md).
+
+## Work on navyk itself
+
+```sh
+uv sync
+uv run poe check
+```
+
+See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the branch and pull request flow.

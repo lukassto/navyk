@@ -1,0 +1,31 @@
+# Plugin layout
+
+The marketplace file `.claude-plugin/marketplace.json` at the repository root defines the marketplace `navyk` with one plugin whose source is `./plugin`, and the optional `navyk-party` whose source is `./party` (a mod with a hooks module and a generated chime, see [install the party plugin](../how-to/install-party.md)). Claude Code installs the folder of the plugin you choose and nothing else from the repository.
+
+| Path | Holds |
+| --- | --- |
+| `plugin/.claude-plugin/plugin.json` | The manifest: name, description and the version, which is the single source of `navyk.__version__`. release-please updates it together with `pyproject.toml` and `uv.lock`. |
+| `plugin/python-floor.txt` | The Python floor, one line. The entry guard and the package both read it. See [ADR 0016](../adr/0016-python-floor-and-guard.md). |
+| `plugin/hooks/hooks.json` | The hook definitions, see the [hooks reference](hooks.md). |
+| `plugin/skills/` | `skill-review`, `skill-curate`, `setup`, `approve` and `recall`. |
+| `plugin/agents/` | `skill-reviewer` and `skill-curator`. They read and write drafts only. |
+| `plugin/bin/` | Thin entry scripts for the hooks, the background pass and the `navyk` command line. Each runs the version guard `_guard.py` first and then calls into `navyk.entry`. |
+| `plugin/navyk/` | The Python package, standard library only. |
+| `plugin/navyk/config/defaults.toml` | Configuration, read with `tomllib`, see the [configuration reference](config.md). |
+| `plugin/navyk/messages/en.toml` | The message catalog for all user-visible text, including the [error codes](error-codes.md). |
+
+## What are the layers of the package?
+
+| Layer | Holds | May import |
+| --- | --- | --- |
+| `navyk.core` | Models, rules, decisions, scan, lint, digest, taint, plans. Pure functions, no I/O. | core |
+| `navyk.ports` | One `Protocol` per module: file system, clock, process runner, environment, snapshot store, ledger, queue, reviewer runner, skill evaluator, recall index, log store. | core, ports |
+| `navyk.app` | Services that take a `Deps` object of ports: the pipeline, the writer, staging, rollback, review, curator, notice. | core, ports, app |
+| `navyk.adapters` | The real ports. The only code that imports `os`, `pathlib`, `subprocess`, `shutil`, `tarfile`, `tempfile` and `time`. | core, ports, adapters |
+| `navyk.entry` | Hook handlers, the background pass and the command line. The composition root. | everything |
+
+`uv run poe layers` enforces this with import-linter, see [ADR 0015](../adr/0015-layers-are-enforced.md). Entry scripts run with `python3 -I`, so they put `plugin/` on the import path themselves.
+
+## Where does state live?
+
+Under `~/.claude/navyk/`, or `$NAVYK_HOME`: `config.toml`, `queue.jsonl`, `reviewed.jsonl`, `ledger.jsonl`, `snapshots/`, `drafts/`, `digests/`, `staged/`, `rule-stats.json`, `logs/` (including `problems.jsonl`), `seen/`, `curated/`, and `recall.db` once recall is turned on, see [search past sessions](../how-to/search-past-sessions.md). The skills and the archive stay in the project, in `.claude/skills/` and `.claude/skills-archive/`.
