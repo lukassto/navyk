@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PARTY = ROOT / "party"
+PLUGIN = ROOT / "plugin"
+MOD_FILES = ("hooks/register.tsx", "hooks/register.test.tsx", "sounds/chime.wav")
 MARKETPLACE = ROOT / ".claude-plugin/marketplace.json"
 SKIP_SUFFIXES = {".wav"}
 # Names of sounds that belong to an operating system, and anything that reaches the network.
@@ -25,63 +26,60 @@ def _json(path: Path) -> dict[str, object]:
 
 
 def _files() -> list[Path]:
-    return [p for p in sorted(PARTY.rglob("*")) if p.is_file() and p.suffix not in SKIP_SUFFIXES]
+    return [PLUGIN / name for name in MOD_FILES if (PLUGIN / name).suffix not in SKIP_SUFFIXES]
 
 
-def test_the_manifest_names_the_party_plugin() -> None:
-    manifest = _json(PARTY / ".claude-plugin/plugin.json")
-    assert manifest["name"] == "navyk-party"
-    assert manifest["license"] == "MIT"
-    assert isinstance(manifest["version"], str)
+def test_the_marketplace_lists_only_the_main_plugin() -> None:
+    plugins = _json(MARKETPLACE)["plugins"]
+    assert isinstance(plugins, list)
+    assert {p["name"]: p["source"] for p in plugins} == {"navyk": "./plugin"}
+    assert not (ROOT / "party").exists()
 
 
-def test_the_party_version_follows_the_main_plugin() -> None:
-    party = _json(PARTY / ".claude-plugin/plugin.json")
-    main = _json(ROOT / "plugin/.claude-plugin/plugin.json")
-    assert party["version"] == main["version"]
-
-
-def test_release_please_keeps_the_party_manifest_in_step() -> None:
+def test_release_please_only_tracks_the_main_manifest() -> None:
     config = _json(ROOT / "release-please-config.json")
     packages = config["packages"]
     assert isinstance(packages, dict)
     paths = [extra["path"] for extra in packages["."]["extra-files"]]
-    assert "/party/.claude-plugin/plugin.json" in paths
+    assert paths == ["/plugin/.claude-plugin/plugin.json"]
 
 
-def test_the_marketplace_lists_both_plugins() -> None:
-    plugins = _json(MARKETPLACE)["plugins"]
-    assert isinstance(plugins, list)
-    sources = {p["name"]: p["source"] for p in plugins}
-    assert sources == {"navyk": "./plugin", "navyk-party": "./party"}
-
-
-def test_the_hooks_file_lists_a_module_that_exists() -> None:
-    modules = _json(PARTY / "hooks/hooks.json")["modules"]
+def test_the_hooks_file_holds_command_hooks_and_a_module_that_exists() -> None:
+    hooks = _json(PLUGIN / "hooks/hooks.json")
+    assert hooks["hooks"]
+    modules = hooks["modules"]
     assert isinstance(modules, list)
-    assert modules
+    assert modules == ["./register.tsx"]
     for module in modules:
-        assert (PARTY / "hooks" / module).is_file()
+        assert (PLUGIN / "hooks" / module).is_file()
+
+
+def test_the_party_option_is_a_boolean_that_defaults_to_on() -> None:
+    config = _json(PLUGIN / ".claude-plugin/plugin.json")["userConfig"]
+    assert isinstance(config, dict)
+    assert config["party"]["type"] == "boolean"
+    assert config["party"]["default"] is True
+    assert "options.party" in (PLUGIN / "hooks/register.tsx").read_text(encoding="utf-8")
 
 
 def test_the_chime_is_a_wav_file_the_module_plays() -> None:
-    chime = PARTY / "sounds/chime.wav"
+    chime = PLUGIN / "sounds/chime.wav"
     assert chime.read_bytes()[:4] == b"RIFF"
-    assert "sounds/chime.wav" in (PARTY / "hooks/register.tsx").read_text(encoding="utf-8")
-    assert [p.name for p in (PARTY / "sounds").iterdir()] == ["chime.wav"]
+    assert "sounds/chime.wav" in (PLUGIN / "hooks/register.tsx").read_text(encoding="utf-8")
+    assert [p.name for p in (PLUGIN / "sounds").iterdir()] == ["chime.wav"]
 
 
-def test_no_party_file_names_a_trademarked_sound() -> None:
+def test_no_mod_file_names_a_trademarked_sound() -> None:
     hits = [p.name for p in _files() if TRADEMARKED_SOUNDS.search(p.read_text(encoding="utf-8"))]
     assert hits == []
 
 
-def test_no_party_file_reaches_the_network() -> None:
+def test_no_mod_file_reaches_the_network() -> None:
     hits = [p.name for p in _files() if NETWORK.search(p.read_text(encoding="utf-8"))]
     assert hits == []
 
 
-def test_every_party_source_file_has_an_spdx_line() -> None:
+def test_every_mod_source_file_has_an_spdx_line() -> None:
     sources = [p for p in _files() if p.suffix == ".tsx"]
     assert sources
     for path in sources:
@@ -89,5 +87,5 @@ def test_every_party_source_file_has_an_spdx_line() -> None:
 
 
 def test_the_module_keeps_its_colour_in_one_config_block() -> None:
-    text = (PARTY / "hooks/register.tsx").read_text(encoding="utf-8")
+    text = (PLUGIN / "hooks/register.tsx").read_text(encoding="utf-8")
     assert text.count("#FF4D5E") == 1

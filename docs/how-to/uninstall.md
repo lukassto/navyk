@@ -9,7 +9,7 @@ claude plugin uninstall navyk@navyk
 claude plugin marketplace remove navyk
 ```
 
-The first command removes the plugin and its hooks, and the second removes the marketplace entry. If you installed `navyk-party`, remove it the same way with `claude plugin uninstall navyk-party@navyk`.
+The first command removes the plugin and its hooks, and the second removes the marketplace entry. If you still have the retired `navyk-party` plugin from an older version, remove it the same way with `claude plugin uninstall navyk-party@navyk`.
 
 ## Delete navyk's own state (optional)
 

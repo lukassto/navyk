@@ -1,6 +1,6 @@
 # Plugin layout
 
-The marketplace file `.claude-plugin/marketplace.json` at the repository root defines the marketplace `navyk` with one plugin whose source is `./plugin`, and the optional `navyk-party` whose source is `./party` (a mod with a hooks module and a generated chime, see [install the party plugin](../how-to/install-party.md)). Claude Code installs the folder of the plugin you choose and nothing else from the repository.
+The marketplace file `.claude-plugin/marketplace.json` at the repository root defines the marketplace `navyk` with one plugin whose source is `./plugin`. The plugin also holds a mod, a hooks module `hooks/register.tsx` listed under `modules` in `hooks/hooks.json` next to the command hooks, with a generated chime in `sounds/` (see [see what navyk did](../how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session)). Claude Code installs the folder of the plugin you choose and nothing else from the repository.
 
 | Path | Holds |
 | --- | --- |

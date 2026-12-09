@@ -24,6 +24,10 @@ Before 1.0 a minor version can include a breaking change, marked with `!` in the
 
 Reading a local file outside the project but inside the parent folder no longer taints a session. It is recorded as `local:<kind>`. Set `taint.local_scope = "project"` for the old rule. See [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
 
+## What changed for the party mod
+
+The coloured line and the chime are now part of the `navyk` plugin, and the separate plugin `navyk-party` is gone from the marketplace. If you installed it, uninstall it, or you get every line and chime twice: `claude plugin uninstall navyk-party@navyk`. The mod is on by default after the update. To switch it off, set the plugin option `party` to off, see [see what navyk did](../how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session). See [ADR 0043](../adr/0043-the-party-mod-ships-inside-the-main-plugin.md).
+
 ## What happens to my skills and the ledger?
 
 Nothing. Skills navyk wrote stay as they are, the ledger is only appended to, and snapshots stay until `snapshots.keep` prunes the oldest. Snapshots are plain `tar.gz` files.

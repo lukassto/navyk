@@ -20,7 +20,6 @@ Two readers use these docs. If you are an agent that runs in a project with navy
 ## How-to guides
 
 - [Install navyk](docs/how-to/install.md) and [configure navyk](docs/how-to/configure.md)
-- [Install the party plugin](docs/how-to/install-party.md): the optional coloured line and chime for a skill event.
 - [Approve a proposal](docs/how-to/approve.md) and [roll back a change](docs/how-to/rollback.md)
 - [Restore an archived skill](docs/how-to/restore-a-skill.md) and [see your skills](docs/how-to/see-your-skills.md)
 - [Search past sessions](docs/how-to/search-past-sessions.md): the opt-in local recall index, how to enable, index, search and forget, and what it stores.

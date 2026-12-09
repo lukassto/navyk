@@ -23,7 +23,6 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 ## How-to guides
 
 - [Install navyk](how-to/install.md)
-- [Install the party plugin](how-to/install-party.md): the optional coloured line and chime
 - [Configure navyk](how-to/configure.md)
 - [Approve a proposal](how-to/approve.md)
 - [Roll back a change](how-to/rollback.md)
@@ -110,3 +109,4 @@ Each major choice has one record.
 - [0039: Adopting hand-written skills is an owner decision through the writer](adr/0039-adopting-hand-written-skills.md)
 - [0040: Learning from a source on request goes through the same writer](adr/0040-learn-on-request-through-the-same-writer.md)
 - [0041: A weekly train that only opens the promotion pull request](adr/0041-a-weekly-train-that-only-opens-the-promotion.md)
+- [0043: The party mod ships inside the main plugin](adr/0043-the-party-mod-ships-inside-the-main-plugin.md)
