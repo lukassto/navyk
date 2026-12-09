@@ -6,7 +6,7 @@ The example is the one from the README: you ask for `zod`, Claude runs `npm inst
 
 The output on this page comes from navyk's own commands, run on a prepared session in a scratch folder with the review switched off, so no model ran. The review and the evals need a model. The draft file below is written by hand to show its shape, and a real draft will word things differently. Paths are shortened to `<state>` for the navyk home and `<project>` for your project.
 
-In this page `navyk <command>` stands for `python3 -I <plugin>/bin/navyk_cli.py <command>`. The rule that navyk adds to every session names the path, so you can ask Claude for it. The skills `/navyk:setup` and `/navyk:approve` run the commands for you.
+In this page `navyk <command>` stands for `python3 -I <plugin>/bin/navyk_cli.py <command>`. The rule that navyk adds to every session names the path, so you can ask Claude for it. The skills `/navyk:setup` and `/navyk:approve` run the read-only commands for you. Commands that decide something need an owner code, see [decide in your own terminal](#decide-in-your-own-terminal).
 
 ## Install
 
@@ -35,18 +35,30 @@ Run `navyk doctor` to see the state, `navyk staged` for proposals waiting for yo
 The file has every setting commented out, so nothing changes yet. The second command prints the state:
 
 ```text
-navyk 0.1.0
+navyk 0.3.1
+python: 3.13 (needs 3.12 or newer)
 state folder: <state>
+drafts folder: <state>/drafts
 config: valid, <state>/config.toml (present)
 background review: on, approval off, claude found
+learning: automatic, nothing is staged (policy.approval = off). ...
+local scope: <parent of the project> (files there are read without tainting a session, see taint.local_scope)
+recall: off
+owner code: required for approve, reject, rollback, restore, retry, requeue and apply ... (0 valid now). ...
 queue: 0 session(s) waiting
 last review: never
 staged: 0 proposal(s) waiting for approval
 ledger: 0 entries
 next in queue: -
+problems: 0 in the last 7 days, see `navyk problems`
+logs: 0 of 5242880 bytes in 0 file(s)
 ```
 
-`claude found` means the `claude` command was found, which the review needs. If it says `missing`, see `review.claude_command` in the [configuration reference](../reference/config.md).
+The sample is shortened, and the version, the Python and the paths on your machine differ. `claude found` means the `claude` command was found, which the review needs. If it says `missing`, see `review.claude_command` in the [configuration reference](../reference/config.md).
+
+## Decide in your own terminal
+
+Commands that decide something, such as `apply`, `approve` and `rollback`, stop with `E_OWNER_REQUIRED` unless you add `--code <code>`. The code is for you only: Claude never has it, so a session cannot approve its own change. A terminal session shows a code in the message at the start. In VS Code, or any time you want a new one, open a terminal (Terminal, New Terminal) and run `navyk code`. It prints a code only in a real terminal. Run the commands below that carry `--code <code>` in your own terminal too. See [approve a proposal](../how-to/approve.md).
 
 ## Work and correct Claude
 
@@ -90,7 +102,7 @@ It cannot change a skill. It writes one JSON draft into a drafts folder. This is
 }
 ```
 
-Then the writer takes over. It checks that the quote occurs in the session, scans the text, checks risky claims, lints the skill, takes a snapshot, writes the files and appends to the ledger. When you run the same step by hand with `navyk apply <session>`, you get one line for each draft:
+Then the writer takes over. It checks that the quote occurs in the session, scans the text, checks risky claims, lints the skill, takes a snapshot, writes the files and appends to the ledger. When you run the same step by hand with `navyk apply <session> --code <code>`, you get one line for each draft:
 
 ```text
 applied use-pnpm (ledger 1)
@@ -162,7 +174,7 @@ The `origin: navyk` line marks it as agent-made. Skills without it are hand-writ
 Every applied change has a ledger id. If you do not want the skill, undo the creation of `use-pnpm` with the id from the ledger:
 
 ```sh
-navyk rollback 1
+navyk rollback 1 --code <code>
 ```
 
 ```text
@@ -210,7 +222,7 @@ Staged 151d50e8: create use-pnpm (held because: approval; provenance: clean)
 ...
 ```
 
-Claude shows you the diff and asks. Only on your yes does it run `navyk approve 151d50e8`:
+Claude shows you the diff and asks. Only on your yes does it give you the command `navyk approve 151d50e8 --code <code>` to run in your own terminal:
 
 ```text
 Applied 151d50e8 (ledger 4)

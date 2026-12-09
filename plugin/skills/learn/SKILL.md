@@ -19,7 +19,7 @@ The command line is `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py"`. T
    - a `quote` item that copies the owner's request exactly,
    - for a directory or a file, a `tool_call` item that copies the path or command of the call that read it, exactly.
 5. Do not run `learn-apply`. Deciding needs the owner code, which the owner gets from `navyk code` in their own terminal (in VS Code: Terminal, New Terminal) and which you never have. Never run `navyk code` yourself. Tell the owner the exact command: `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py" learn-apply ${CLAUDE_SESSION_ID} --code <code>`, with one `--source <path>` for every directory or file that is not inside this project.
-6. Tell the owner what the draft is for in two lines. A source outside the project makes the draft wait in the staging area for `/navyk:approve`.
+6. Tell the owner what the draft is for in two lines. A source outside the project taints the draft. It waits for `/navyk:approve` when `policy.approval` is `tainted` or `on`.
 
 ## Rules that never bend
 

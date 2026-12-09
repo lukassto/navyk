@@ -1,6 +1,6 @@
 # Using navyk as an AI coding agent
 
-This section is for an agent that runs in a project with navyk installed, and for an agent that works on navyk itself. [llms-agents.txt](../../llms-agents.txt) at the repository root holds the safety rules, the five skills, the hooks, the error codes and the main settings in one file. Read it first when you review sessions or curate skills.
+This section is for an agent that runs in a project with navyk installed, and for an agent that works on navyk itself. [llms-agents.txt](../../llms-agents.txt) at the repository root holds the safety rules, the six skills, the hooks, the error codes and the main settings in one file. Read it first when you review sessions or curate skills.
 
 If you work on this repository, read [AGENTS.md](../../AGENTS.md) first. It is the single source of the rules for code, tests and commits, and the [threat model](../explanation/threat-model.md) explains what they protect.
 
@@ -8,7 +8,7 @@ If you work on this repository, read [AGENTS.md](../../AGENTS.md) first. It is t
 
 - [Safety](safety.md): what an agent may run, what needs the person's yes and what never goes into a skill or a memory fact.
 - [Denials](denials.md): how to read a refusal from the writer, what to tell the person and what not to do.
-- [The navyk skills](skill.md): when each of the five skills applies and what it allows.
+- [The navyk skills](skill.md): when each of the six skills applies and what it allows.
 
 ## Working on navyk as an AI coding agent
 

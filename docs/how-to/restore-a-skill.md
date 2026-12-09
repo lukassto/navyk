@@ -7,8 +7,10 @@ The curator archives agent-made skills that nobody used for a long time, and a r
 Run it in the project that held the skill:
 
 ```sh
-navyk restore use-pnpm
+navyk restore use-pnpm --code <code>
 ```
+
+The code comes from `navyk code` in your own terminal, see [approve a proposal](approve.md#how-do-i-apply-or-drop-one).
 
 ```text
 Restored use-pnpm from the archive of 2026-11-20 (ledger 7)
