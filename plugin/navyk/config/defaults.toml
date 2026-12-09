@@ -32,6 +32,10 @@ deferral_minutes = 60
 limit_patterns = ['usage limit reached', 'limit reached', 'hit your [a-z ]{0,30}limit', 'rate[ _-]?limit', '\b429\b', 'weekly limit', 'credit balance (is )?too low', 'overloaded', '\b529\b']
 # Patterns in the reviewer output that mean a tool was denied, as regular expressions matched without regard to case.
 denied_patterns = ['has been denied', 'was denied', 'permission[^.\n]{0,40}denied', 'denied[^.\n]{0,60}permission', 'requires permission', 'don.?t ask\W{0,3}mode', 'permission_denials=[1-9]', '(write|edit)[^.\n]{0,40}not allowed', 'not allowed to (write|edit|create|save)']
+# Patterns in the output of a failed reviewer run (nonzero exit) that mean claude is not logged in, as regular expressions matched without regard to case. Such a review waits like one stopped by a limit, and the owner has to run `claude` and log in.
+auth_patterns = ['not logged in', 'run /login', '(please|need to|must) log ?in\b', 'authentication[ _](failed|error|required)', 'invalid[ _](api[ _]key|credentials|authentication)', 'oauth token[^.\n]{0,30}expired']
+# Minutes before a session whose review failed for any other reason is tried again, so a transient failure is not retried within a second. The attempt cap review.max_attempts still ends the chain.
+retry_minutes = 5
 # Earlier sessions of the project that never fired SessionEnd are queued at a session start, at most this many per start.
 catchup_max = 3
 # Seconds of work the catch-up may take, so a hook stays inside its time limit.

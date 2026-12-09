@@ -25,6 +25,11 @@ from navyk.core.result import Ok
 
 _WRITES = ("create", "patch", "write_file", "memory")
 _JOIN = " \u00b7 "
+_STUCK = {
+    "denied": "notice.stuck_denied",
+    "auth": "notice.stuck_auth",
+    "limit": "notice.stuck_limit",
+}
 _GROUPS = (
     ("notice.created", ("create",)),
     ("notice.updated", ("patch", "write_file")),
@@ -157,8 +162,7 @@ def build_notice(deps: Deps, project: str) -> str:
             deps.catalog.msg("notice.queue_full" if full else "notice.queue", count=waiting)
         )
     for reason, count in sorted(queueing.stuck(deps).items()):
-        key = "notice.stuck_denied" if reason == "denied" else "notice.stuck_limit"
-        parts.append(deps.catalog.msg(key, count=count))
+        parts.append(deps.catalog.msg(_STUCK.get(reason, "notice.stuck_limit"), count=count))
     held = [i for i in staging.pending(deps) if i["project"] == project]
     if held:
         parts.append(deps.catalog.msg("notice.staged", count=len(held)))

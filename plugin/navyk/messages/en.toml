@@ -213,8 +213,14 @@ message = "The claude command was not found."
 hint = "Install Claude Code, or set review.claude_command."
 
 [errors.E_REVIEW_FAILED]
-message = "The reviewer for {session} exited with status {status}."
-hint = "Read the log in the navyk logs folder. The session stays queued."
+message = "The reviewer for {session} exited with status {status} ({reason})."
+hint = "Read the log in the navyk logs folder. The session stays queued and is tried again after review.retry_minutes, until review.max_attempts is used up."
+
+[review_reason]
+timeout = "it timed out"
+crashed = "it crashed"
+empty = "it printed nothing"
+error = "it reported an error"
 
 [errors.E_REVIEW_LIMIT]
 message = "The reviewer for {session} stopped at a usage or rate limit."
@@ -391,6 +397,7 @@ archived = "navyk archived (unused) {names}"
 remembered = "navyk remembered {names}"
 stuck_limit = "{count} review(s) wait because of a usage or rate limit and are tried again later: navyk doctor"
 stuck_denied = "{count} review(s) wait because a tool was denied and are tried again later: navyk doctor"
+stuck_auth = "{count} review(s) wait because claude is not logged in: run `claude` and log in"
 queue = "{count} session(s) wait in the review queue"
 queue_full = "{count} session(s) wait in the review queue (queue full, new sessions are not queued)"
 staged = "{count} proposal(s) wait for your approval: /navyk:approve"
@@ -490,6 +497,7 @@ ledger = "ledger: {count} entries"
 next = "next in queue: {project}"
 stuck_limit = "review waits: {count} session(s) stopped by a usage or rate limit, tried again later"
 stuck_denied = "review waits: {count} session(s) stopped by a permission denial, tried again later"
+stuck_auth = "review waits: {count} session(s) stopped because claude is not logged in. Run `claude` and log in, then `navyk retry <session-id>`"
 given_up = "review stuck: {count} session(s) given up ({ids}). After fixing the cause, run `navyk retry <session-id>`"
 damaged = "state: {count} damaged row(s) in {file} are skipped"
 problems = "problems: {count} in the last {days} days, see `navyk problems`"
