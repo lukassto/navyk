@@ -49,7 +49,8 @@ check = ["lint", "format", "types", "test", "dead", "dashes", "chars", "spdx", "
 line-length = 100
 target-version = "py312"
 src = ["plugin", "."]
-extend-exclude = [".venv"]
+# .claude holds agent checkouts (.claude/worktrees/), which are not part of this tree.
+extend-exclude = [".venv", ".claude"]
 
 [tool.ruff.lint]
 # Everything is on, so a new ruff rule applies to new code at once. Each ignore below has a reason.
