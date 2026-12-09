@@ -17,7 +17,7 @@ E_REVIEW_LIMIT (2): The reviewer for s1 stopped at a usage or rate limit.
   2026-12-08T11:00:00+00:00  review/reviewer  session s1  attempt 2  retry  -
 ```
 
-- `navyk problems --session <id>` shows one session.
+- `navyk problems --session <id>` shows one session. After the problem rows it lists every pass of the session from its reviewed row: owner turns in the window, how many the digest kept and cut short, how many assistant and tool entries were left out, how many compaction summaries were skipped, the digest size and the outcome (drafts written, refused with their codes, or no proposals). Numbers and codes only, never text. `review.pass_stats_keep` passes are kept. With `--json` only the problem rows are printed.
 - `navyk problems --limit 50` shows the newest 50 rows. The default is `problems.default_limit`.
 - `navyk problems --json` prints the rows for scripts.
 

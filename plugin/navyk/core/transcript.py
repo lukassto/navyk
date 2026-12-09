@@ -67,6 +67,22 @@ def entries(lines: Iterable[str]) -> Iterator[Entry]:
             yield entry
 
 
+def is_summary(entry: Entry, prefix: str) -> bool:
+    """A user entry the model wrote: the summary Claude Code stores after a context compaction.
+
+    The key `isCompactSummary` marks it in real transcripts. The prefix is a second check for
+    transcripts or versions without the key. Either way it is not the owner's words.
+    """
+    if entry.get("isCompactSummary"):
+        return True
+    if not prefix or entry.get("type") != "user":
+        return False
+    return any(
+        b.get("type") == "text" and str(b.get("text") or "").startswith(prefix)
+        for b in blocks(entry)
+    )
+
+
 def blocks(entry: Entry) -> list[dict[str, Any]]:
     content = (entry.get("message") or {}).get("content")
     if isinstance(content, str):
@@ -147,8 +163,9 @@ class _Facts:
     model wrote for it, and its answers are assistant text.
     """
 
-    def __init__(self, rules: TaintRules) -> None:
+    def __init__(self, rules: TaintRules, summary_prefix: str = "") -> None:
         self.rules = rules
+        self.summary_prefix = summary_prefix
         self.owner: list[str] = []
         self.assistant: list[str] = []
         self.calls: dict[str, list[str]] = {}
@@ -158,8 +175,9 @@ class _Facts:
         self.tool_calls = 0
 
     def add(self, entry: Entry, *, sub: bool = False) -> None:
-        # isMeta user turns (skill bodies, command expansions) are not the owner's words.
-        meta = bool(entry.get("isMeta"))
+        # isMeta user turns (skill bodies, command expansions) and compaction summaries are not
+        # the owner's words.
+        meta = bool(entry.get("isMeta")) or is_summary(entry, self.summary_prefix)
         for block in blocks(entry):
             kind = block.get("type")
             if entry["type"] == "user" and kind == "text":
@@ -208,9 +226,13 @@ def build_facts(
     rules: TaintRules,
     subagents: Iterable[Entry] = (),
     lost: tuple[str, ...] = (),
+    summary_prefix: str = "",
 ) -> SessionFacts:
-    """Facts of a session. `lost` names subagents whose transcript could not be read: they taint."""
-    collected = _Facts(rules)
+    """Facts of a session. `lost` names subagents whose transcript could not be read: they taint.
+
+    A compaction summary (see `is_summary`) is model-written and never owner text.
+    """
+    collected = _Facts(rules, summary_prefix)
     for entry in parsed:
         collected.add(entry)
     for entry in subagents:

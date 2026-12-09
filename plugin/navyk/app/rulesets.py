@@ -34,6 +34,9 @@ def digest_limits(s: Settings) -> DigestLimits:
         tool_input=s.number("digest.tool_input_chars"),
         error=s.number("digest.error_chars"),
         max_chars=s.number("digest.max_chars"),
+        owner_share=s.number("digest.owner_share_percent"),
+        user_floor=s.number("digest.user_floor_chars"),
+        summary_prefix=s.string("digest.summary_prefix"),
     )
 
 

@@ -44,6 +44,8 @@ catchup_days = 14
 catchup_settle_seconds = 600
 # Reviewed sessions kept in the reviewed list. The oldest are dropped, the ledger keeps every decision.
 reviewed_max = 500
+# Passes of one session whose digest numbers and outcome stay in its reviewed row, for `navyk problems --session`.
+pass_stats_keep = 20
 # A full queue takes no new sessions.
 queue_max = 20
 # The command that starts the reviewer. A path works too, which is how the tests use a fake.
@@ -284,8 +286,14 @@ assistant_chars = 1200
 tool_input_chars = 300
 # Characters kept of one tool error.
 error_chars = 500
-# Size of the whole digest. The middle of a session goes first.
+# Size of the whole digest. Assistant and tool lines go first, from the middle. Every owner turn of the pass stays.
 max_chars = 90000
+# Share of max_chars (percent) kept free for the owner's turns. They may use more when the other lines need less.
+owner_share_percent = 60
+# When the owner's turns do not fit even then, each is cut evenly, but never below this many characters.
+user_floor_chars = 300
+# A user entry that starts with this text is a summary the model wrote after a context compaction, not the owner's words. The key isCompactSummary marks it too.
+summary_prefix = "This session is being continued from a previous conversation"
 # Room in the digest for the current text of agent-made skills, which a patch or an archive needs the pass to have been shown. A skill that does not fit cannot be changed by that pass.
 skills_max_chars = 60000
 # Lines of subagent work (their tool calls and answers) kept in the digest, newest first to stay.

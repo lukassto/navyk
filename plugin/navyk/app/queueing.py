@@ -169,7 +169,12 @@ def count_attempt(deps: Deps, session_id: str) -> None:
 
 
 def mark_done(
-    deps: Deps, row: QueueRow, note: str, covered: int | None = None, total: int = 0
+    deps: Deps,
+    row: QueueRow,
+    note: str,
+    covered: int | None = None,
+    total: int = 0,
+    stats: Mapping[str, Any] | None = None,
 ) -> None:
     """Moves a session to the reviewed list. A resumed session may come back later.
 
@@ -181,8 +186,16 @@ def mark_done(
     if total > reached:
         rest.append(replace(row, tool_calls=total, reviewed_tool_calls=reached, attempts=0))
     deps.queue.save(rest)
-    kept = [r for r in deps.queue.reviewed() if r.get("session_id") != row.session_id]
+    old = deps.queue.reviewed()
+    kept = [r for r in old if r.get("session_id") != row.session_id]
     done = {**row.to_json(), "tool_calls": reached, "reviewed_at": deps.now_iso(), "note": note}
+    if stats is not None:
+        # One entry per pass, so a session read in several passes keeps all of them.
+        before: object = next(
+            (r.get("passes") for r in old if r.get("session_id") == row.session_id), []
+        )
+        keep = deps.settings.number("review.pass_stats_keep")
+        done["passes"] = [*(before if isinstance(before, list) else []), dict(stats)][-keep:]
     cap = deps.settings.number("review.reviewed_max")
     deps.queue.save_reviewed([*kept, done][-cap:])
 
