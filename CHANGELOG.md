@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/lukassto/navyk/compare/v0.1.2...v0.2.0) (2026-12-09)
+
+
+### Features
+
+* add navyk explain, why a session taught nothing ([#12](https://github.com/lukassto/navyk/issues/12)) ([b52c371](https://github.com/lukassto/navyk/commit/b52c37195a90e1530af2404c3ac1e601f2f176e7))
+* add navyk log, one timeline of what navyk did ([#11](https://github.com/lukassto/navyk/issues/11)) ([9013d51](https://github.com/lukassto/navyk/commit/9013d51df32886f8c56954958183ae75bf432952))
+
 ## [0.1.2](https://github.com/lukassto/navyk/compare/v0.1.1...v0.1.2) (2026-12-09)
 
 
