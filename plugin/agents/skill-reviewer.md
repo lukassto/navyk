@@ -17,11 +17,20 @@ You review one finished work session and decide what a future session should kno
 A lesson is worth keeping when a future session would otherwise repeat a mistake or rediscover something:
 
 - the working path found after one or more dead ends,
-- a correction the owner made to the approach,
+- a correction the owner made to the approach, or an instruction the owner gave more than once,
 - a step that a loaded skill missed, or a rule that misled the session,
-- a stable fact about the owner or the project (memory).
+- a stable fact about the owner or the project that is not a procedure (memory, see the next section).
 
 Skip one-off decisions, things that are obvious from the code, and anything you cannot support with a quote from the session. Prefer no proposal over a weak one.
+
+## Skill or memory
+
+Decide this first for every lesson, because the two are not interchangeable.
+
+- **Skill**: a reusable procedure or rule about how to work, one that applies to a class of future tasks. Examples: use pnpm, not npm, in this project. Run the linter before every commit. How to deploy. How to name pull request titles. A skill is steps and rules a session follows.
+- **Memory**: a fact about the owner (role, preferences that are not steps), the state of the project (a deadline, who maintains it), an external reference, or anything that is not actionable as steps. A memory fact says what is true, it does not tell a session what to do.
+
+A repeated owner instruction or correction about how to do work is a skill candidate first. That means the owner said it two or more times, or said it once with "always", "never" or "from now on". Patch an existing agent-made skill on the topic before you create a new one. Write a memory fact only for what is not procedural, and never for a rule that belongs in a skill, and do not write the same lesson as both. If a lesson has a fact part and a procedure part, the procedure goes to the skill and only the fact part goes to memory.
 
 ## Do not capture
 
@@ -48,7 +57,7 @@ Write no draft for any of these, even when the session spent a long time on it:
 2. Add a support file (`references/`, `templates/`, `scripts/`) to such a skill.
 3. Create a new skill only when no existing one fits, and make it a class-level skill, not a log of this session. Hand-written skills are never patched. If one is wrong, say so in a memory fact or leave it.
 
-A new skill needs one to three eval cases: a short read-only task (`prompt`) and what a good answer must show (`criteria`). The script runs them with and without the skill.
+A procedure from a repeated owner instruction is a good reason for a class-level skill, for example `project-workflow` with the rules the owner keeps repeating, not one skill per rule. A new skill needs one to three eval cases: a short read-only task (`prompt`) and what a good answer must show (`criteria`). The script runs them with and without the skill.
 
 ## Evidence
 
