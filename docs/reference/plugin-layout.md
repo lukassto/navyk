@@ -4,7 +4,7 @@ The marketplace file `.claude-plugin/marketplace.json` at the repository root de
 
 | Path | Holds |
 | --- | --- |
-| `plugin/.claude-plugin/plugin.json` | The manifest: name, description and the version, which is the single source of `navyk.__version__`. release-please updates it together with `pyproject.toml` and `uv.lock`. |
+| `plugin/.claude-plugin/plugin.json` | The manifest: name, description and the version, which is the single source of `navyk.__version__`. release-please updates it together with `pyproject.toml`, and the release workflow updates `uv.lock`. |
 | `plugin/python-floor.txt` | The Python floor, one line. The entry guard and the package both read it. See [ADR 0016](../adr/0016-python-floor-and-guard.md). |
 | `plugin/hooks/hooks.json` | The hook definitions, see the [hooks reference](hooks.md). |
 | `plugin/skills/` | `skill-review`, `skill-curate`, `setup`, `approve` and `recall`. |

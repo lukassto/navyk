@@ -10,9 +10,10 @@ The model is in [ADR 0005](../adr/0005-next-and-main-branches-and-hand-releases.
 2. Testing and rehearsal happen on `next`. `main` holds the last release.
 3. When the release criteria are met, one pull request moves `next` into `main`, see [promote next to main](#promote-next-to-main).
 4. On every push to `main`, `release.yml` runs release-please with the default token. It opens or updates one release pull request that bumps the version and the changelog.
-5. You close and reopen the release pull request, merge it, and the merge creates the tag and a GitHub release.
+5. The `uv-lock` job of the same workflow runs `uv lock` on the release branch and pushes a commit `chore: update uv.lock for <version>` when `uv.lock` changed.
+6. You close and reopen the release pull request, merge it, and the merge creates the tag and a GitHub release.
 
-release-please keeps three files in step: `pyproject.toml`, `plugin/.claude-plugin/plugin.json` (through `extra-files`) and the `navyk` entry in `uv.lock` (also through `extra-files`, so `uv lock --check` stays green in the release pull request). Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
+release-please keeps `pyproject.toml`, `plugin/.claude-plugin/plugin.json` and `party/.claude-plugin/plugin.json` in step (the last two through `extra-files`). It cannot edit `uv.lock`: its TOML updater matches nothing there. So the `uv-lock` job in `release.yml` runs `uv lock` on the release branch, with the pinned `setup-uv`, and pushes the one-line version change as its own commit. It runs only when release-please reports that it created or updated a pull request, and has `contents: write` for that job only. Before 1.0, `feat` bumps the minor version and `fix` the patch (`bump-minor-pre-major`). A `!` or a `BREAKING CHANGE` footer marks a breaking change.
 
 ## Promote next to main
 
@@ -24,7 +25,9 @@ release-please keeps three files in step: `pyproject.toml`, `plugin/.claude-plug
 
 release-please opens the release pull request with the default token, and pull requests created that way start no workflows. The required `gate` check would stay pending, so:
 
-1. Close the release pull request and reopen it as yourself. The checks start.
+The `uv.lock` commit is automatic, and it is pushed with the default token too, so it starts no workflows either. Closing and reopening is still needed.
+
+1. Wait for the `uv-lock` job to finish, so the pull request contains the `uv.lock` commit. Then close the release pull request and reopen it as yourself. The checks start.
 2. When `gate` is green, merge it (rebase merge, the only method `main` allows). release-please creates the tag and the GitHub release.
 
 ## What version is the first release?
@@ -53,5 +56,6 @@ Follow the [maintainer checklist](repository-settings.md). Enable "Allow GitHub 
 ## What if a release fails?
 
 - The release pull request shows no checks: that is expected, because it was opened with the default token. Close and reopen it.
+- The release pull request fails `uv lock --check` or `uv sync --locked`: the `uv-lock` job did not run or failed. Check its log, or run `uv lock` on the release branch and push the change.
 - release-please cannot open the pull request: enable the Actions setting above.
 - A bad release cannot be replaced. Do not delete the tag or the GitHub release, the tag ruleset blocks it. Fix forward: merge a `fix` into `next`, promote and release the next patch version.

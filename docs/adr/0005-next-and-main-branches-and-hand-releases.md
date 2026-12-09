@@ -12,7 +12,7 @@ Every change needs review and CI, partial work must be testable together before 
 - Partial pull requests target `next` and are squash-merged. The PR title is a Conventional Commit and becomes the commit.
 - Testing and rehearsal happen on `next`. `main` holds the last release.
 - When the release criteria are met, one pull request moves `next` into `main` with a rebase merge. `main` gets one commit per feature, which release-please reads.
-- release-please runs on every push to `main` with the default `GITHUB_TOKEN` and opens the release pull request. The maintainer closes and reopens it to start the checks, and merges it.
+- release-please runs on every push to `main` with the default `GITHUB_TOKEN` and opens the release pull request. A second job pushes the matching `uv.lock` commit. The maintainer closes and reopens the pull request to start the checks, and merges it.
 - Rulesets in `.github/rulesets/` hold the branch and tag rules. `scripts/apply_rulesets.py` applies them.
 - The promotion pull request is exempt from the PR title check, because a rebase merge keeps the feature commits and drops the title.
 
