@@ -2,6 +2,16 @@
 
 This page explains the release flow, why it uses release-please, and the one-time repository settings that cannot live in the repository. There is no package index publishing yet: a release is a tag, a GitHub release and the version in the plugin manifest.
 
+## When do releases happen?
+
+There is a weekly release train. Every Tuesday at 07:00 UTC the `promote` workflow opens the pull request that moves `next` into `main`, when `next` has commits that `main` lacks and no pull request for that pair is open. The title is `chore: release next`, and the body is the promotion template with a generated list of the commits and their Conventional Commit types counted. If a draft pull request from `next` into `main` exists, the workflow opens nothing and says so in the job summary.
+
+It only opens the pull request. It never merges, enables auto-merge, approves or pushes. The criteria stay unchecked, because they need a human: the rehearsal on a real install and a real session cannot run in CI. The rationale is in [ADR 0041](../adr/0041-a-weekly-train-that-only-opens-the-promotion.md).
+
+- **Skip a week.** Close the pull request, or convert it to a draft. The next Tuesday opens a new one if nothing is open.
+- **Hotfix.** Merge the `fix:` pull request into `next`, then run `gh workflow run promote.yml --ref main` (or Run workflow in the Actions tab) and continue as below.
+- **No checks on the pull request.** It is opened with the default token, so it starts no workflows and the required `gate` check stays pending. Close and reopen it as yourself, the same step as for the release pull request below. A personal token or app would avoid this, and the project deliberately has none.
+
 ## What is the flow?
 
 The model is in [ADR 0005](../adr/0005-next-and-main-branches-and-hand-releases.md). Nobody pushes to `main` or `next`.
@@ -18,7 +28,7 @@ release-please keeps `pyproject.toml`, `plugin/.claude-plugin/plugin.json` and `
 ## Promote next to main
 
 1. Rehearse on `next`: `uv run poe check` passes, the `gate` check is green, and the plugin works when installed from source, see [install navyk](install.md). Also run `navyk explain` by hand on at least one real long session and read its verdict, see [explain a session](explain-a-session.md). No CI job can do this, because it needs a real transcript.
-2. Open one pull request from `next` into `main` with `?template=promote.md` appended to the compare URL, which loads the promotion template. The title is free, for example `chore: release next`. The `pr-title` check skips this pull request because the title never becomes a commit.
+2. Use the pull request that the `promote` workflow opened on Tuesday, or run it by hand, and close and reopen it so the checks start. To open it yourself, append `?template=promote.md` to the compare URL, which loads the promotion template. The title is free, for example `chore: release next`. The `pr-title` check skips this pull request because the title never becomes a commit.
 3. Merge it with Rebase and merge, never Squash. `main` then holds one commit per feature, and release-please builds the changelog and counts the commit types from them.
 
 ## Cut the release

@@ -109,3 +109,4 @@ Each major choice has one record.
 - [0038: Lessons are linted for shape, and skills carry usage signals](adr/0038-lessons-are-linted-for-shape-and-skills-carry-usage-signals.md)
 - [0039: Adopting hand-written skills is an owner decision through the writer](adr/0039-adopting-hand-written-skills.md)
 - [0040: Learning from a source on request goes through the same writer](adr/0040-learn-on-request-through-the-same-writer.md)
+- [0041: A weekly train that only opens the promotion pull request](adr/0041-a-weekly-train-that-only-opens-the-promotion.md)
