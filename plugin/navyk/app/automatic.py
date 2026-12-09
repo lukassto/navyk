@@ -51,3 +51,18 @@ def scope_line(deps: Deps, project: str | None = None) -> str:
         )
         return deps.catalog.msg(key)
     return deps.catalog.msg("automatic.scope", folders=", ".join(roots))
+
+
+def review_state(deps: Deps) -> str:
+    """`on`, or why the background review is off: the switch in the config or the off-switch file."""
+    msg = deps.catalog.msg
+    if deps.fs.exists(deps.paths.off_switch):
+        return msg("doctor.off_switch", file=deps.settings.string("files.off_switch"))
+    return msg("doctor.on" if deps.settings.flag("review.enabled") else "doctor.off")
+
+
+def review_off_line(deps: Deps) -> str | None:
+    """A line for `navyk setup` when the review is off, so a default of on is not assumed."""
+    if deps.settings.flag("review.enabled") and not deps.fs.exists(deps.paths.off_switch):
+        return None
+    return deps.catalog.msg("setup.review_off", state=review_state(deps))

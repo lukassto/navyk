@@ -437,6 +437,7 @@ explain = """The main switches in this file:
   approval.require_owner  approve, rollback and the like need the code shown at session start (default on)
 Run `navyk doctor` to see the state, `navyk staged` for proposals waiting for you."""
 
+review_off = "background review: {state}"
 permissions = """Recommended in your Claude Code settings, so the agent's file tools cannot read or forge the owner codes (not airtight, see docs/explanation/what-we-do-not-stop.md):
   "permissions": {{"deny": ["Read({path}/**)", "Edit({path}/**)"]}}"""
 [skills_folder]
@@ -466,6 +467,7 @@ absent = "absent, defaults apply"
 review = "background review: {state}, approval {approval}, claude {claude}"
 on = "on"
 off = "off"
+off_switch = "off, the {file} file exists"
 found = "found"
 missing = "missing"
 queue = "queue: {count} session(s) waiting"

@@ -63,7 +63,7 @@ def report(deps: Deps) -> str:
         ),
         msg(
             "doctor.review",
-            state=msg("doctor.on" if s.flag("review.enabled") else "doctor.off"),
+            state=automatic.review_state(deps),
             approval=s.string("policy.approval"),
             claude=msg("doctor.found" if deps.reviewer.available(claude) else "doctor.missing"),
         ),

@@ -62,6 +62,9 @@ def _setup(deps: Deps, out: TextIO) -> Result[None]:
     if done.value.skills_folder:
         out.write(deps.catalog.msg("skills_folder.created", path=done.value.skills_folder) + "\n")
     out.write(automatic.scope_line(deps) + "\n")
+    off = automatic.review_off_line(deps)
+    if off:
+        out.write(off + "\n")
     if done.value.created:
         out.write(deps.catalog.msg("setup.explain") + "\n")
         if deps.settings.flag("approval.require_owner"):
