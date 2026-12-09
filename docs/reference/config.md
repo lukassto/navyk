@@ -29,6 +29,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `review.catchup_days` | `14` | Only transcripts changed within this many days are considered. |
 | `review.catchup_settle_seconds` | `600` | A transcript changed less than this many seconds ago may still be running and is left alone. |
 | `review.reviewed_max` | `500` | Reviewed sessions kept in the reviewed list. The oldest are dropped, the ledger keeps every decision. |
+| `review.pass_stats_keep` | `20` | Passes of one session whose digest numbers and outcome stay in its reviewed row, for `navyk problems --session`. |
 | `review.queue_max` | `20` | A full queue takes no new sessions. |
 | `review.claude_command` | `"claude"` | The command that starts the reviewer. A path works too, which is how the tests use a fake. |
 | `review.claude_fallbacks` | `["~/.local/bin/claude"]` | Places to look for the command when it is not on PATH. A leading ~ is the home folder. |

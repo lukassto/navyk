@@ -10,6 +10,7 @@ from navyk.core.models import QueueRow
 from navyk.core.scan import neutralize
 from navyk.core.transcript import Entry, blocks, is_summary
 
+SUMMARY_MARK = "[summary of earlier work, "
 NEWLINE_MARK = " \u23ce "
 _EDIT_CLIP = 120
 
@@ -65,7 +66,7 @@ def _line(role: object, block: dict[str, Any], limits: DigestLimits) -> str | No
     kind = block.get("type")
     text = str(block.get("text") or "")
     if role == "summary" and kind == "text":
-        return f"[summary of earlier work, {len(text)} chars]"
+        return f"{SUMMARY_MARK}{len(text)} chars]"
     if role == "user" and kind == "text" and not text.startswith("<"):
         return f"USER: {clip(text, limits.user)}"
     if role == "user" and kind == "tool_result" and block.get("is_error"):

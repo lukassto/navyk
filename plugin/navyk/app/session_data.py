@@ -9,7 +9,8 @@ from navyk.app.deps import Deps
 from navyk.app.rulesets import digest_limits, taint_rules
 from navyk.app.seen import shown_skills
 from navyk.core import digest
-from navyk.core.digest_fit import fit
+from navyk.core.digest import SUMMARY_MARK
+from navyk.core.digest_fit import OWNER_MARK, fit
 from navyk.core.models import QueueRow, SessionFacts
 from navyk.core.result import Ok, Result
 from navyk.core.transcript import build_facts, entries
@@ -23,6 +24,7 @@ class SessionData:
     seals: Mapping[str, str] = field(default_factory=dict)  # skill texts the digest shows
     covered: int = 0  # tool calls reviewed once this pass is done
     total: int = 0  # tool calls the session has now
+    stats: Mapping[str, int] = field(default_factory=dict)  # numbers about the digest, no text
 
     @property
     def ground(self) -> str:
@@ -59,4 +61,12 @@ def load(deps: Deps, row: QueueRow, overview: list[str]) -> Result[SessionData]:
         "digest.owner_turns", count=fitted.owner_turns, clipped=fitted.owner_clipped
     )
     text = digest.render(marked, fitted.lines, overview, notice, shown.lines, owners)
-    return Ok(SessionData(row, facts, text, shown.seals or {}, covered, total))
+    stats = {
+        "owner_window": sum(x.startswith(OWNER_MARK) for x in window),
+        "owner_kept": fitted.owner_turns,
+        "owner_clipped": fitted.owner_clipped,
+        "omitted": fitted.omitted,
+        "summaries": sum(x.startswith(SUMMARY_MARK) for x in window),
+        "chars": len(text),
+    }
+    return Ok(SessionData(row, facts, text, shown.seals or {}, covered, total, stats))

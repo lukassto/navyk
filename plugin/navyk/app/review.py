@@ -3,6 +3,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from typing import Any
 
 from navyk.app import drafts as drafts_service
 from navyk.app import evals, lock, problems, queueing, seen
@@ -51,8 +52,18 @@ def apply_session(deps: Deps, row: QueueRow, data: SessionData | None = None) ->
     note = ", ".join(sorted({o.status for o in applied.outcomes})) or queueing.NO_PROPOSALS
     # The transcript may have grown while it was read: count what was read, not what was queued.
     marked = replace(row, tool_calls=session.facts.tool_calls)
-    queueing.mark_done(deps, marked, note, session.covered, session.total)
+    stats = {**session.stats, "at": deps.now_iso(), **_outcome(applied)}
+    queueing.mark_done(deps, marked, note, session.covered, session.total, stats)
     return Ok(applied)
+
+
+def _outcome(applied: Applied) -> dict[str, Any]:
+    """What the reviewer's drafts led to, as a count and codes only."""
+    refused = sorted({str(o.failure.code) for o in applied.outcomes if o.failure})
+    return {
+        "drafts": sum(1 for o in applied.outcomes if o.status != "rejected"),
+        "refused": refused,
+    }
 
 
 def _log(deps: Deps, name: str, stdout: str, stderr: str) -> None:

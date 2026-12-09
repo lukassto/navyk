@@ -17,6 +17,7 @@ class Fitted:
     lines: list[str]
     owner_turns: int
     owner_clipped: int  # owner turns that end in a cut marker, from the line cap or from fitting
+    omitted: int = 0  # assistant and tool entries left out
 
 
 def _size(line: str) -> int:
@@ -86,7 +87,7 @@ def fit(lines: list[str], max_chars: int, owner_share: int = 60, owner_floor: in
     owners = [x for x in lines if _is_owner(x)]
     clipped = sum(1 for x in owners if _CLIPPED.search(x))
     if sum(map(_size, lines)) <= max_chars:
-        return Fitted(lines, len(owners), clipped)
+        return Fitted(lines, len(owners), clipped, 0)
     must = {i for i, x in enumerate(lines) if _is_owner(x) or x.startswith(_NOTICE_MARK)}
     room = max_chars - sum(_size(lines[i]) for i in must) - _MARK_ROOM * (len(must) + 1)
     keep = set(must)
@@ -103,4 +104,4 @@ def fit(lines: list[str], max_chars: int, owner_share: int = 60, owner_floor: in
             break
         keep.add(i)
         room -= _size(lines[i])
-    return Fitted(_with_markers(lines, keep), len(owners), clipped)
+    return Fitted(_with_markers(lines, keep), len(owners), clipped, len(lines) - len(keep))
