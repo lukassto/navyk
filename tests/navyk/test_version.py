@@ -26,6 +26,18 @@ def test_release_please_keeps_the_manifest_in_step() -> None:
     assert "/plugin/.claude-plugin/plugin.json" in paths
 
 
+def test_release_please_does_not_list_the_lockfile() -> None:
+    # Its TOML updater silently matches nothing in uv.lock. The release workflow runs `uv lock`
+    # on the release branch instead, see docs/how-to/release.md.
+    config = json.loads((ROOT / "release-please-config.json").read_text(encoding="utf-8"))
+    paths = [extra["path"] for extra in config["packages"]["."]["extra-files"]]
+    assert "/uv.lock" not in paths
+    workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    assert "uv lock" in workflow
+    docs = (ROOT / "docs/how-to/release.md").read_text(encoding="utf-8")
+    assert "uv-lock" in docs
+
+
 def test_a_manifest_without_a_string_version_is_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

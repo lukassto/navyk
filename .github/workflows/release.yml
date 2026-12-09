@@ -12,8 +12,12 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      prs_created: ${{ steps.release.outputs.prs_created }}
+      pr: ${{ steps.release.outputs.pr }}
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           # The default token opens the release pull request, and pull requests it creates start
           # no workflows. The maintainer closes and reopens the PR to run the checks, see
@@ -22,3 +26,43 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # release-please cannot edit uv.lock (its TOML updater matched nothing), so the release pull
+  # request would fail `uv lock --check`. This job runs `uv lock` on the release branch and pushes
+  # the one-line change. It runs only when release-please created or updated a pull request.
+  uv-lock:
+    needs: release-please
+    if: needs.release-please.outputs.prs_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      PR_JSON: ${{ needs.release-please.outputs.pr }}
+    steps:
+      # The token is not stored in the clone: the push step passes it for one command only.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Lock the release version
+        run: |
+          branch=$(python3 -c 'import json, os; print(json.loads(os.environ["PR_JSON"])["headBranchName"])')
+          case "$branch" in
+            release-please--branches--*) ;;
+            *) echo "unexpected release branch" >&2; exit 1 ;;
+          esac
+          git fetch --depth=1 origin "$branch"
+          git checkout --detach FETCH_HEAD
+          uv lock
+          if git diff --quiet -- uv.lock; then
+            echo "uv.lock is already in step"
+            exit 0
+          fi
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update uv.lock for ${version}" -- uv.lock
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/${branch}"
