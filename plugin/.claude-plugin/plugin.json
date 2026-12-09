@@ -1,6 +1,6 @@
 {
   "name": "navyk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Lets Claude Code learn skills safely: a background review proposes changes, and only a deterministic script writes them, with evidence, a snapshot and a ledger.",
   "author": {
     "name": "navyk contributors",
