@@ -42,6 +42,32 @@ def resolve_projects(env: Environment, defaults: Settings, home: str) -> str:
     return join(env.home(), defaults.string("paths.projects_default"))
 
 
+def resolve_drafts(fs: FileSystem, env: Environment, settings: Settings, home: str) -> str:
+    """The drafts folder as the reviewer must see it: absolute, symbolic links followed.
+
+    Claude Code denies every write below a `.claude` folder in dontAsk mode, so the default is
+    outside the navyk home. A configured root wins, then an explicit NAVYK_HOME (tests, relocated
+    installs) keeps the drafts below it, then XDG_STATE_HOME, then `~/.local/state`.
+    """
+    s = settings
+    user = env.home()
+    explicit = s.string("paths.drafts_root")
+    if explicit:
+        expanded = user + explicit[1:] if explicit.startswith("~") else explicit
+        base = expanded if expanded.startswith("/") else join(user, expanded)
+    elif env.get(s.string("env.home")):
+        base = join(home, s.string("files.drafts"))
+    else:
+        xdg = env.get(s.string("env.xdg_state"))
+        base = (
+            join(xdg, s.string("paths.drafts_xdg"))
+            if xdg and xdg.startswith("/")
+            else join(user, s.string("paths.drafts_default"))
+        )
+    # The allow rule and the prompt carry this string, so it must be what the tool sees.
+    return fs.resolve(base)
+
+
 def load_catalog(fs: FileSystem, plugin_root: str) -> Result[Catalog]:
     text = fsresult.read(fs, join(plugin_root, MESSAGES))
     if not isinstance(text, Ok):
@@ -77,4 +103,5 @@ def load_config(fs: FileSystem, env: Environment, plugin_root: str) -> Result[Lo
     if invalid:
         return invalid
     projects = resolve_projects(env, merged.value, home)
-    return Ok(Loaded(merged.value, state_paths(home, projects, merged.value)))
+    drafts = resolve_drafts(fs, env, merged.value, home)
+    return Ok(Loaded(merged.value, state_paths(home, projects, merged.value, drafts)))

@@ -97,3 +97,4 @@ Each major choice has one record.
 - [0030: Learning does not depend on SessionEnd, and a limit is not a content failure](adr/0030-reliable-learning-across-sessions.md)
 - [0031: Skills can be written to the user scope, only with approval](adr/0031-user-scope-for-skills.md)
 - [0032: Logs are bounded behind a port, and every problem leaves a row](adr/0032-bounded-logs-and-a-problem-record.md)
+- [0036: Drafts live outside the .claude folder](adr/0036-drafts-live-outside-the-claude-folder.md)

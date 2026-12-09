@@ -22,7 +22,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `review.max_deferrals` | `6` | Reviews that failed because of a usage limit or a permission denial are tried again later, at most this many times in all. |
 | `review.deferral_minutes` | `60` | Minutes before such a review is tried again. |
 | `review.limit_patterns` | 9 items, see defaults.toml | Patterns in the reviewer output that mean a rate or usage limit was hit, as regular expressions matched without regard to case. |
-| `review.denied_patterns` | 5 items, see defaults.toml | Patterns in the reviewer output that mean a tool was denied, as regular expressions matched without regard to case. |
+| `review.denied_patterns` | 9 items, see defaults.toml | Patterns in the reviewer output that mean a tool was denied, as regular expressions matched without regard to case. |
 | `review.catchup_max` | `3` | Earlier sessions of the project that never fired SessionEnd are queued at a session start, at most this many per start. |
 | `review.catchup_seconds` | `5` | Seconds of work the catch-up may take, so a hook stays inside its time limit. |
 | `review.catchup_scan_max` | `30` | Transcripts the catch-up reads per start, newest first. |
@@ -221,6 +221,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `env.projects` | `"NAVYK_PROJECTS_DIR"` | The environment variable that relocates the Claude Code projects folder (transcripts and memory). |
 | `env.child` | `"NAVYK_CHILD"` | Set in the environment of background passes, so they never queue or start a review. |
 | `env.project_dir` | `"CLAUDE_PROJECT_DIR"` | The project folder Claude Code was started in. |
+| `env.xdg_state` | `"XDG_STATE_HOME"` | The XDG base folder for state. When set, the drafts live below it. |
 
 ## Section paths
 
@@ -229,6 +230,10 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `paths.home_default` | `".claude/navyk"` | navyk home, below the user's home folder. |
 | `paths.projects_default` | `".claude/projects"` | Claude Code projects folder, below the user's home folder. |
 | `paths.projects_name` | `"projects"` | Projects folder name below a relocated navyk home. |
+| `paths.drafts_default` | `".local/state/navyk/drafts"` | Where reviewers write their drafts when no drafts_root is set and NAVYK_HOME is not: below the user's home folder. Claude Code denies every write below a folder called .claude in dontAsk mode, so this must stay outside it. |
+| `paths.drafts_xdg` | `"navyk/drafts"` | The same, below XDG_STATE_HOME when that is set. |
+| `paths.drafts_root` | `""` | An absolute path, or one starting with ~/, for the drafts folder. Empty means the rules above. Keep it outside any .claude folder, `navyk doctor` warns otherwise. |
+| `paths.claude_folder` | `".claude"` | The folder name that Claude Code protects from writes in dontAsk mode. |
 | `paths.skills_dir` | `".claude/skills"` | Skills of a project, relative to the project. |
 | `paths.archive_dir` | `".claude/skills-archive"` | Archive of a project, relative to the project. |
 | `paths.memory_subdir` | `"memory"` | Memory folder of a project, below its projects folder entry. |
@@ -243,7 +248,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `files.reviewed` | `"reviewed.jsonl"` | Sessions already reviewed. |
 | `files.ledger` | `"ledger.jsonl"` | The append-only ledger. |
 | `files.snapshots` | `"snapshots"` | Snapshots taken before changes. |
-| `files.drafts` | `"drafts"` | Where reviewers write their drafts. |
+| `files.drafts` | `"drafts"` | Name of the drafts folder below a navyk home that NAVYK_HOME relocated. Otherwise see paths.drafts_default. |
 | `files.digests` | `"digests"` | Session digests for the reviewer. |
 | `files.staged` | `"staged"` | Proposals waiting for approval. |
 | `files.rule_stats` | `"rule-stats.json"` | Rule votes. |

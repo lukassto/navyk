@@ -8,6 +8,10 @@ Run `/navyk:setup`, or `python3 -I <plugin>/bin/navyk_cli.py setup`. It writes `
 
 Set `NAVYK_HOME` to keep all navyk state, including `config.toml`, in another folder. Set `NAVYK_PROJECTS_DIR` to point at another Claude Code projects folder (transcripts and memory). With `NAVYK_HOME` set and no `NAVYK_PROJECTS_DIR`, that folder is `$NAVYK_HOME/projects`.
 
+## Where do the drafts go, and can I move them?
+
+The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or below `XDG_STATE_HOME` when that is set. With `NAVYK_HOME` set they stay in `$NAVYK_HOME/drafts`. Set `paths.drafts_root` to an absolute path or one that starts with `~/` to choose another folder. Keep it outside any `.claude` folder: Claude Code denies every write there in dontAsk mode, so no draft could be saved. `navyk doctor` prints the folder and fails when it is below a `.claude` folder. See [ADR 0036](../adr/0036-drafts-live-outside-the-claude-folder.md).
+
 ## How do I turn things off?
 
 - Stop all background passes without editing anything: create the file `auto-off` in the navyk home.
