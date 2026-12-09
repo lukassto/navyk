@@ -8,7 +8,7 @@ navyk never touches a skill without `origin: navyk` in its frontmatter. That pro
 navyk adopt deploy --code <code>
 ```
 
-The owner code is the one shown at session start. The command works on `.claude/skills/deploy` of the project and does this, in order:
+The owner code comes from `navyk code` in your own terminal, see [approve a proposal](approve.md). The command works on `.claude/skills/deploy` of the project and does this, in order:
 
 1. refuses a skill that is pinned, locked, already managed or has an `origin` key of any value,
 2. refuses a folder or a `SKILL.md` that is a symbolic link,

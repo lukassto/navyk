@@ -19,6 +19,10 @@ class Environment(Protocol):
         """Random hex text from the operating system's secure source."""
         ...
 
+    def is_terminal(self) -> bool:
+        """True when both standard input and standard output are a terminal."""
+        ...
+
     def python_version(self) -> tuple[int, int]:
         """The (major, minor) of the interpreter that runs navyk."""
         ...

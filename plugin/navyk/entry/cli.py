@@ -30,6 +30,7 @@ from navyk.core.codes import ErrorCode
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result, err
 from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_cli, skills_cli
+from navyk.entry.code_cli import run as show_code
 from navyk.entry.compose import build_deps, catalog_for
 from navyk.entry.format import outcome_line, queue_lines
 
@@ -255,6 +256,8 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
     table["retry"] = problems_cli.run_retry
     problems_cli.add_requeue_arguments(sub.add_parser("requeue"))
     table["requeue"] = problems_cli.run_requeue
+    sub.add_parser("code")
+    table["code"] = show_code
     explain_cli.add_arguments(sub.add_parser("explain"))
     table["explain"] = explain_cli.run
     log_cli.add_arguments(sub.add_parser("log"))

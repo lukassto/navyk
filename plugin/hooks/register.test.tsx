@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const SKILL = '/Users/me/project/.claude/skills/deploying-apps/SKILL.md'
 const CLI = 'python3 -I "/plugins/navyk/skills/approve/../../bin/navyk_cli.py"'
@@ -23,6 +23,8 @@ const write = (path: string, output: unknown, extra = {}) => row('Write', { file
 const bash = (command: string, stdout: string, extra = {}) => row('Bash', { command }, { stdout, stderr: '' }, extra)
 
 test('a written skill and a navyk result play the chime, everything else stays silent', async ($, on) => {
+  // The chime reads the clock to remember when it last played, see events.ts.
+  mock.clock(on)
   const played: string[] = []
   on('audio.play', (_, e) => {
     played.push('asset' in e.clip ? String(e.clip.asset) : '?')
@@ -92,6 +94,7 @@ for (const surface of ['terminal', 'vscode'] as const) {
 }
 
 test('with the party option off the mod stays silent and draws nothing', { options: { party: false } }, async ($, on) => {
+  mock.clock(on)
   const played: string[] = []
   on('audio.play', (_, e) => {
     played.push('asset' in e.clip ? String(e.clip.asset) : '?')

@@ -18,7 +18,7 @@ The command line is `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py"`. T
 4. Read `agents/skill-reviewer.md` of this plugin for the `create` draft format. Write one JSON draft with `kind` `create`, the whole `SKILL.md` as `text`, one to three `eval_cases`, and `evidence`:
    - a `quote` item that copies the owner's request exactly,
    - for a directory or a file, a `tool_call` item that copies the path or command of the call that read it, exactly.
-5. Do not run `learn-apply`. Deciding needs the owner code, which was shown to the owner at session start and which you never have. Tell the owner the exact command: `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py" learn-apply ${CLAUDE_SESSION_ID} --code <code>`, with one `--source <path>` for every directory or file that is not inside this project.
+5. Do not run `learn-apply`. Deciding needs the owner code, which the owner gets from `navyk code` in their own terminal (in VS Code: Terminal, New Terminal) and which you never have. Never run `navyk code` yourself. Tell the owner the exact command: `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py" learn-apply ${CLAUDE_SESSION_ID} --code <code>`, with one `--source <path>` for every directory or file that is not inside this project.
 6. Tell the owner what the draft is for in two lines. A source outside the project makes the draft wait in the staging area for `/navyk:approve`.
 
 ## Rules that never bend

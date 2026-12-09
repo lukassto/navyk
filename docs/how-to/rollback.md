@@ -8,7 +8,7 @@ Every change is in the ledger, `ledger.jsonl` in the navyk home, one JSON object
 python3 -I <plugin>/bin/navyk_cli.py rollback <ledger id> --code <code>
 ```
 
-`--code` is the owner code from the message at session start, see [approve a proposal](approve.md). `restore`, `retry` and `apply` need it too.
+`--code` is an owner code from `navyk code`, run in your own terminal (in VS Code: Terminal, New Terminal), see [approve a proposal](approve.md). `restore`, `retry` and `apply` need it too.
 
 - A patch or an archived skill is restored from its snapshot.
 - A skill or memory fact that the change created is moved into the archive (`.claude/skills-archive/<date>/`, or `memory-archive/<date>/` next to the memory folder). Nothing is deleted.

@@ -10,9 +10,10 @@ from collections.abc import Mapping
 from datetime import datetime, timedelta
 
 from navyk.app.deps import Deps
+from navyk.app.notify import Notifier
 from navyk.app.rulesets import redactor
 from navyk.core.codes import ErrorCode
-from navyk.core.problem import RETRY, Problem, safe_value, stage_of
+from navyk.core.problem import GIVEN_UP, RETRY, Problem, safe_value, stage_of
 from navyk.core.result import Failure, Ok
 
 _REPLACED = "-"
@@ -75,6 +76,8 @@ def record(  # noqa: PLR0913 - a row is these fields, every call names the ones 
     if once and any(_same(item, old) for old in rows(deps)):
         return
     deps.logs.append(_file(deps), json.dumps(item.to_json(), ensure_ascii=False) + "\n")
+    if outcome == GIVEN_UP:
+        Notifier(deps.logs, deps.clock, deps.settings).problem(item.code, item.stage, item.subject)
 
 
 def _same(a: Problem, b: Problem) -> bool:

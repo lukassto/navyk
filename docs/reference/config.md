@@ -226,6 +226,15 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `state.closed_staged_keep` | `200` | Closed staged proposals kept (applied or rejected). The oldest copies are removed, the ledger keeps every decision. |
 | `state.digest_max_age_days` | `14` | Days a digest of a session that is no longer queued stays on disk. |
 
+## Section notify
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `notify.enabled` | `true` | Append one row to the notifications file for each background event, so the mod of the plugin can show a toast and play the chime. Off writes nothing. The rows hold a time, a kind, a skill name, the source and an error code, never text from a session. |
+| `notify.kinds` | `["created", "updated", "archived", "restored", "staged", "problem"]` | The kinds that are written: created, updated, archived, restored, staged, problem. |
+| `notify.quiet_stages` | `["scan", "judge", "plan"]` | Problems of these stages are routine guard work (a proposal the writer refused) and stay quiet. The problem record keeps them. |
+| `notify.name_max` | `64` | Longest skill name in a row. A longer or unusual name is written as a dash. |
+
 ## Section problems
 
 | Key | Default | Meaning |
@@ -343,6 +352,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `files.logs` | `"logs"` | Logs of background passes. |
 | `files.hook_log` | `"hooks.log"` | The file in the logs folder where a failed hook leaves one line. |
 | `files.problems` | `"problems.jsonl"` | The append-only record of problems in background passes, in the logs folder. |
+| `files.notifications` | `"notifications.jsonl"` | The file in the logs folder that tells the mod of the plugin what happened in the background, see the [notify] section. |
 | `files.lock` | `"review.lock"` | The lock that allows one pass at a time. |
 | `files.off_switch` | `"auto-off"` | Create this file to stop background passes. |
 | `files.seen` | `"seen"` | When each project last showed its notice. |

@@ -29,6 +29,7 @@ class FakeEnvironment:
         self.variables = variables or {}
         self.python = (3, 13)
         self.tokens = 0
+        self.terminal = False
 
     def get(self, key: str) -> str | None:
         return self.variables.get(key) or None
@@ -46,6 +47,9 @@ class FakeEnvironment:
         """Distinct and predictable: a counter, so tests need no randomness."""
         self.tokens += 1
         return f"{self.tokens:0{2 * nbytes}x}"
+
+    def is_terminal(self) -> bool:
+        return self.terminal
 
     def python_version(self) -> tuple[int, int]:
         return self.python

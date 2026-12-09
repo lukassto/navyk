@@ -15,6 +15,12 @@
       "title": "Party mod",
       "description": "Show one coloured line and play a short chime when a skill is created, updated, applied or restored. Turn it off to keep navyk silent.",
       "default": true
+    },
+    "events": {
+      "type": "boolean",
+      "title": "Background events",
+      "description": "Show a toast and play the chime when the background review or the probation sweep creates, updates, archives or restores a skill, stages a change or hits a problem. Needs the party option on. Turn it off to keep only the lines for what happens in your session.",
+      "default": true
     }
   },
   "keywords": [
