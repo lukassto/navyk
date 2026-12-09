@@ -1,0 +1,15 @@
+extends: existence
+message: "Calibrate the claim: say what navyk does, not that it guarantees or fixes everything ('%s')."
+level: error
+ignorecase: true
+scope: text
+tokens:
+  - guarantee
+  - guarantees
+  - guaranteed
+  - bulletproof
+  - foolproof
+  - fully secure
+  - perfectly safe
+  - 100% safe
+  - zero bugs

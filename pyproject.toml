@@ -1,0 +1,178 @@
+[project]
+name = "navyk"
+version = "0.1.0"
+description = "A Claude Code plugin that lets the agent learn skills safely: reviewed, evidenced and written only by a deterministic script."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lukas Stoll" }]
+requires-python = ">=3.12"
+# The plugin runs from a plain `python3 -I` call, so it has no runtime dependencies.
+# tests/navyk/test_stdlib_only.py enforces this. Tools for development live in the group below.
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.170.34",
+  "import-linter>=2.0",
+  "mypy>=1.20",
+  "poethepoet>=0.40",
+  "pytest>=9.0",
+  "pytest-cov>=7.0",
+  "ruff>=0.15",
+  "vulture>=2.15",
+]
+
+[tool.uv]
+# A virtual project: the plugin is shipped as files, never built into a wheel.
+package = false
+default-groups = ["dev"]
+
+[tool.poe.tasks]
+lint = "ruff check ."
+format = "ruff format --check ."
+types = "mypy"
+test = "pytest"
+dead = "vulture"
+dashes = "python -m scripts.check_dashes"
+chars = "python -m scripts.check_chars"
+spdx = "python -m scripts.check_spdx"
+links = "python -m scripts.check_links"
+standards = "python -m scripts.check_standards"
+layers = { cmd = "lint-imports", env = { PYTHONPATH = "plugin" } }
+keys = "python -m scripts.check_keys"
+reference = "python -m scripts.gen_reference --check"
+llms = "python -m scripts.gen_llms --check"
+check = ["lint", "format", "types", "test", "dead", "dashes", "chars", "spdx", "links", "standards", "layers", "keys", "reference", "llms"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["plugin", "."]
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+# Everything is on, so a new ruff rule applies to new code at once. Each ignore below has a reason.
+select = ["ALL"]
+ignore = [
+  "D1",      # Docstrings are not required on every definition. Comments explain why, where it helps.
+  "COM812",  # Conflicts with the formatter.
+  "ISC001",  # Conflicts with the formatter.
+  "CPY",     # Copyright notices are the SPDX header, checked by scripts/check_spdx.py.
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 6
+max-branches = 12
+max-statements = 50
+max-returns = 6
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",    # Tests use assert.
+  "PLR2004", # Tests compare against literal expectations.
+  "INP001",  # Test folders are not packages (importlib import mode).
+  "SLF001",  # Tests may reach into private names of the unit under test.
+  "TID251",  # A test may wait on a real file time stamp.
+]
+"tests/fakes/**" = [
+  "ARG002",  # Fakes implement the full port signatures, whether or not a fake uses every argument.
+]
+"scripts/**" = ["T201"]    # The repository checks report on stdout and stderr.
+"plugin/bin/**" = ["INP001"] # Entry scripts are run as files, not imported.
+"plugin/bin/_guard.py" = [
+  "ANN",     # Valid on Python 3.6: types are comments, which mypy reads.
+  "UP032",   # No f-strings: the guard must parse on an old interpreter.
+  "UP015",   # Same reason: it keeps the calls an old interpreter knows.
+  "PTH",     # os.path, not pathlib, to stay plain.
+  "EM",      # Messages are plain strings.
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.system".msg = "Use the process runner port, which takes an argument list and no shell."
+"time.sleep".msg = "A hook has a time budget and tests must not wait. Poll nothing, sleep nowhere."
+
+[tool.ruff.lint.isort]
+known-first-party = ["navyk", "scripts"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["plugin", "scripts", "tests"]
+mypy_path = ["plugin", "plugin/bin", "."]
+explicit_package_bases = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["plugin", "."]
+addopts = [
+  "--import-mode=importlib",
+  "--strict-markers",
+  "--strict-config",
+  "--cov",
+  "--cov-report=term-missing:skip-covered",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["plugin/navyk", "scripts"]
+
+[tool.coverage.report]
+fail_under = 95
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.vulture]
+# Whitelist entries are only for genuine dynamic uses, each with the reason next to it.
+paths = ["plugin", "scripts", "tests", "vulture_whitelist.py"]
+min_confidence = 60
+
+# Thresholds of scripts/check_standards.py, the checks that ruff cannot make.
+[tool.navyk-standards]
+roots = ["plugin", "scripts", "tests"]
+max-file-lines = 300
+max-test-file-lines = 450
+max-function-lines = 80
+forbidden-comment-words = ["todo", "fixme", "xxx", "hack"]
+# Literals are checked in plugin/ and scripts/. Tests may hold fixtures with URLs and hosts.
+literal-roots = ["plugin", "scripts"]
+# Files that name the patterns they look for.
+literal-allow = ["scripts/check_standards.py"]
+
+# Layers point downward only. `|` marks siblings that must not import each other.
+[tool.importlinter]
+root_packages = ["navyk"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: entry > adapters | app > ports > core"
+type = "layers"
+layers = ["navyk.entry", "navyk.adapters | navyk.app", "navyk.ports", "navyk.core"]
+
+[[tool.importlinter.contracts]]
+name = "Pure layers do no I/O"
+type = "forbidden"
+source_modules = ["navyk.core", "navyk.ports", "navyk.app"]
+forbidden_modules = ["os", "subprocess", "pathlib", "shutil", "tarfile", "tempfile", "time", "sys", "socket", "glob", "io"]
+
+[[tool.importlinter.contracts]]
+name = "Only entry and tests import entry"
+type = "forbidden"
+source_modules = ["navyk.core", "navyk.ports", "navyk.app", "navyk.adapters"]
+forbidden_modules = ["navyk.entry"]
+
+[[tool.importlinter.contracts]]
+name = "No import cycles among services and rules"
+type = "acyclic_siblings"
+ancestors = ["navyk.app", "navyk.core"]

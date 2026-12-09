@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest a change to the review, the writer, the lint or the curator
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you change?
+      description: Sketch the behaviour you would like. Say what you do today instead.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What did you consider instead?
