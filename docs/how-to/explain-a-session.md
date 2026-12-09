@@ -10,7 +10,7 @@ navyk explain <path-to-transcript>
 navyk explain <session-id> --json
 ```
 
-A session id is looked up in the queue first, then in every folder below the Claude Code projects folder. A path must lead to a file inside that folder, or the command stops with `E_EXPLAIN_OUTSIDE`. An id or path without a transcript stops with `E_EXPLAIN_NOT_FOUND`. The session does not need to be queued: this is also how you look at a session that was never reviewed.
+A session id is looked up in the queue, then in the reviewed list (both record the transcript path), then in every folder below the projects folders. There are two: the configured one (below the navyk home when `NAVYK_HOME` is set, or `NAVYK_PROJECTS_DIR`) and the default `~/.claude/projects`, where Claude Code keeps writing transcripts even when the navyk home is relocated. A path must lead to a file inside one of them, or the command stops with `E_EXPLAIN_OUTSIDE`. An id or path without a transcript stops with `E_EXPLAIN_NOT_FOUND`. The session does not need to be queued: this is also how you look at a session that was never reviewed.
 
 ## What does it print?
 

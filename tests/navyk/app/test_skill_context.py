@@ -55,6 +55,15 @@ def test_no_skills_no_line() -> None:
     assert "navyk-made skills" not in _context(w)
 
 
+def test_a_headless_start_without_cwd_in_the_payload_uses_the_process_folder() -> None:
+    # The staging run showed the skill in the real hook output, so a missing line seen by the
+    # owner was never a navyk bug: headless mode shows only the toast. This pins that path.
+    w = make_world()
+    add_skill(w, "deploy")
+    out = notice.session_start(w.deps, {"source": "startup", "session_id": "s-p"})
+    assert "deploy: Deploys the app." in str(out["hookSpecificOutput"]["additionalContext"])
+
+
 def test_the_list_also_comes_back_after_a_compaction() -> None:
     w = make_world()
     add_skill(w, "deploy")
