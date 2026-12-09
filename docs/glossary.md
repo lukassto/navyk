@@ -6,7 +6,7 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Curator.** The weekly review of the whole skill library that proposes consolidations of stale or overlapping skills, through the same writer path as any proposal. See [how learning works](explanation/how-learning-works.md).
 
-**Draft.** One JSON file that the reviewer or the curator writes into a drafts folder, which the writer reads as untrusted input and either applies, stages or refuses. See [ADR 0014](adr/0014-drafts-and-the-writer.md).
+**Draft.** One JSON file that the reviewer or the curator writes into a drafts folder, which the writer reads as untrusted input and either applies, stages or refuses. See [why](explanation/design-choices.md#the-reviewer-writes-drafts-the-writer-reads-them).
 
 **Evidence.** The part of a session, quoted in a proposal, that shows why a change is justified and that a risky claim really ran. See [how learning works](explanation/how-learning-works.md#what-does-the-writer-check).
 
@@ -18,7 +18,7 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Proposal.** A suggested change to a skill, returned by the background review as data and never applied by the review itself. See [how learning works](explanation/how-learning-works.md).
 
-**Provenance.** The record of where a change came from: tainted or clean, and the session. See [ADR 0010](adr/0010-taint-tracking.md).
+**Provenance.** The record of where a change came from: tainted or clean, and the session. See [why](explanation/design-choices.md#taint-has-two-tiers).
 
 **Restore.** Copying the newest archived version of a skill back into the project's skills, through the writer. See [restore an archived skill](how-to/restore-a-skill.md).
 
@@ -30,8 +30,8 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Snapshot.** A copy of a skill taken by the writer before it changes anything, so the change can be undone. See [how learning works](explanation/how-learning-works.md).
 
-**Staged proposal.** A proposal that waits for the owner's approval together with its diff. Only with `policy.approval` set to `tainted` or `on`, or when the scan holds the text. See [ADR 0011](adr/0011-staged-approval.md) and [ADR 0037](adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
+**Staged proposal.** A proposal that waits for the owner's approval together with its diff. Only with `policy.approval` set to `tainted` or `on`, or when the scan holds the text. See [why](explanation/design-choices.md#staged-approval) and [why](explanation/design-choices.md#taint-has-two-tiers).
 
-**Taint.** The mark on a session that read outside content, which restricts what its proposals may contain. Reading a local file near the project is mild: recorded as `local:<kind>`, no taint. See [ADR 0010](adr/0010-taint-tracking.md) and [ADR 0037](adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md).
+**Taint.** The mark on a session that read outside content, which restricts what its proposals may contain. Reading a local file near the project is mild: recorded as `local:<kind>`, no taint. See [why](explanation/design-choices.md#taint-has-two-tiers) and [why](explanation/design-choices.md#taint-has-two-tiers).
 
-**Writer.** The deterministic script that is the only thing allowed to change skills and memory. See [ADR 0006](adr/0006-deterministic-skill-writer.md).
+**Writer.** The deterministic script that is the only thing allowed to change skills and memory. See [why](explanation/design-choices.md#the-reviewer-writes-drafts-the-writer-reads-them).

@@ -2,7 +2,8 @@
 """The owner proof: a code shown to the person at session start and never given to the model.
 
 Only a hash is stored. An agent that can read or write the state folder can still get around it,
-see ADR 0033, so Claude Code permissions for that folder are part of the answer.
+see docs/explanation/what-we-do-not-stop.md, so Claude Code permissions for that folder are part of
+the answer.
 """
 
 import hashlib

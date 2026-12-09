@@ -48,7 +48,7 @@ CI adds spelling (typos), the prose rules (Vale) and the weekly check of externa
 - New behaviour comes with tests. Pure logic stays in the domain layer and gets unit tests without file system or clock.
 - Keep the docs in step with the code. A behaviour change updates the docs in the same pull request.
 - Respect the layers and the ports, see [AGENTS.md](AGENTS.md#layout). The plugin imports only the standard library.
-- No new runtime dependencies. Open an issue first if you think one is needed, it needs an ADR.
+- No new runtime dependencies. Open an issue first if you think one is needed, it needs a documented reason in the pull request and in [design choices](docs/explanation/design-choices.md).
 - Comments are code: keep them true and explain why, not what. The size limits, comment rules and the no-hardcoded-values rule are in [Code standards](AGENTS.md#code-standards).
 - Docs use sentence-case headings, no em dashes and no spaced en dashes.
 - New Python files start with `# SPDX-License-Identifier: MIT`. Do not copy code from projects under copyleft, source-available or unknown licences.

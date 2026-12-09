@@ -32,4 +32,4 @@ A skill you restored is not checked by probation again. With `probation.auto_arc
 
 ## What can go wrong?
 
-The signals are proxies and can be wrong. A correction phrase can be about something else, and tool errors can have other causes. That is why weak signals need several sessions and why the score ([see your skills](see-your-skills.md)) is only an ordering, never a reason to archive a proven skill. See what probation does not catch in [what we do not stop](../explanation/what-we-do-not-stop.md), and the design in [ADR 0045](../adr/0045-skills-are-scored-and-new-ones-are-on-probation.md).
+The signals are proxies and can be wrong. A correction phrase can be about something else, and tool errors can have other causes. That is why weak signals need several sessions and why the score ([see your skills](see-your-skills.md)) is only an ordering, never a reason to archive a proven skill. See what probation does not catch in [what we do not stop](../explanation/what-we-do-not-stop.md), and the design in [why](../explanation/design-choices.md#skills-are-scored-and-new-ones-are-on-probation).

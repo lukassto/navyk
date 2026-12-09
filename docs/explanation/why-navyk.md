@@ -19,7 +19,7 @@ Keeping skills by hand avoids this, and it also means a lesson is lost unless so
 - **Every change can be undone.** A snapshot before the write, a ledger entry after it, an archive instead of a delete, and a rollback command.
 - **The owner can put a gate in front of all of it.** Learning is automatic by default. With `policy.approval = "tainted"` proposals from sessions that used outside content wait with their diff, and with `"on"` every proposal does.
 
-The steps in order are on the [architecture](architecture.md) page, and the reasoning for each is in the [decision records](../README.md#decisions).
+The steps in order are on the [architecture](architecture.md) page, and the reasoning for each is in [design choices](design-choices.md).
 
 ## What does navyk not do?
 

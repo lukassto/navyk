@@ -66,7 +66,7 @@ The code and the colour of the lines for your own session are in `plugin/hooks/r
 - The plugin option `events` off (`/plugin`, then navyk) keeps the mod from reading the file. The coloured tool lines and the chime for what happens in your session stay.
 - The plugin option `party` off switches the whole mod off.
 - `[notify] enabled = false` in `config.toml` stops navyk from writing rows. `kinds` limits them, for example `kinds = ["created", "problem"]`, and `quiet_stages` lists the problem stages that stay silent. `name_max` caps a name. The keys are in the [configuration reference](../reference/config.md).
-- Setting `gain` and the gap in the `EVENTS` block of `plugin/hooks/events.ts` changes the volume (`quietGain` 0 keeps archived and problem events silent) and the spacing. The mod's tests run with `claude plugin test plugin`, see [ADR 0044](../adr/0044-background-events-reach-the-mod-through-a-file.md).
+- Setting `gain` and the gap in the `EVENTS` block of `plugin/hooks/events.ts` changes the volume (`quietGain` 0 keeps archived and problem events silent) and the spacing. The mod's tests run with `claude plugin test plugin`, see [why](../explanation/design-choices.md#background-events-reach-the-mod-through-a-file).
 
 What the mod could not be tested in is a real VS Code window: the tests run on the plugin test kit, which stands in for the engine.
 

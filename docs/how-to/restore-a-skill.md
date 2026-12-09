@@ -18,7 +18,7 @@ The skill folder is copied from `.claude/skills-archive/<date>/use-pnpm` to `.cl
 
 ## What does restore check?
 
-It goes through the same writer path as every other change, see [ADR 0017](../adr/0017-restore.md):
+It goes through the same writer path as every other change, see [why](../explanation/design-choices.md#restore-goes-through-the-writer):
 
 - The name must be a valid skill name.
 - No skill of that name may exist. Restore never overwrites, so it fails with `E_RESTORE_EXISTS` and leaves your skill alone.

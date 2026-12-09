@@ -16,7 +16,7 @@ Everything navyk keeps has a bound, or is small by construction, or is history o
 | Per-pass logs | `logs/<session>.log`, `<session>.review.log` | Reviewer output is cut to `logs.capture_bytes` with a `[truncated N bytes]` marker, and a log over `logs.max_bytes` is clipped to its tail. |
 | The whole logs folder | `logs/` | `logs.budget_bytes`, and no file older than `logs.max_age_days`. The oldest are deleted first, never a live log. |
 | Digests | `digests/` | Removed after a successful review. One that is left behind is removed after `state.digest_max_age_days` once its session is no longer queued. |
-| Drafts | `drafts/<session>/` in `~/.local/state/navyk`, outside any `.claude` folder, see [ADR 0036](../adr/0036-drafts-live-outside-the-claude-folder.md) | Cleared after every pass. The old `drafts/` folder in the navyk home is removed by the cleanup. |
+| Drafts | `drafts/<session>/` in `~/.local/state/navyk`, outside any `.claude` folder, because Claude Code denies reviewer writes below `.claude`, see [design choices](design-choices.md#drafts-live-outside-the-claude-folder) | Cleared after every pass. The old `drafts/` folder in the navyk home is removed by the cleanup. |
 | Staged proposals | `staged/` | A pending proposal stays until you decide. The newest `state.closed_staged_keep` closed ones are kept. |
 | Attempt, deferral and catch-up counters | In the queue row and in `curated/catchup-<project>` | One row per queued session, one small file per project. |
 | Per-project markers | `seen/`, `curated/` | One small file per project and kind. |
