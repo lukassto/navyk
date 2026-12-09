@@ -1,4 +1,4 @@
-# 0037: Lessons are linted for shape and skills carry usage signals
+# 0038: Lessons are linted for shape and skills carry usage signals
 
 Status: Accepted
 
