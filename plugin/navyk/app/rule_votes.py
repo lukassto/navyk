@@ -2,6 +2,7 @@
 """Helpful and harmful votes on skill rules: kept per skill, flagged after repeated harm."""
 
 import json
+from dataclasses import dataclass
 from typing import Any
 
 from navyk.app import fsresult
@@ -49,7 +50,11 @@ def _verified(deps: Deps, project: str, vote: dict[str, Any], facts: SessionFact
 
 
 def record_votes(
-    deps: Deps, project: str, votes: list[dict[str, Any]], facts: SessionFacts | None = None
+    deps: Deps,
+    project: str,
+    votes: list[dict[str, Any]],
+    facts: SessionFacts | None = None,
+    session: str = "",
 ) -> int:
     """Counts the votes that check out and whose text is clean, as the curator sees the evidence."""
     if not deps.settings.flag("rules.counters"):
@@ -67,7 +72,7 @@ def record_votes(
         ).clean
     ]
     stats = _load(deps)
-    counted = rules.record(stats, keyed, deps.now_iso())
+    counted = rules.record(stats, keyed, deps.now_iso(), session)
     fsresult.write(deps.fs, deps.paths.rule_stats, json.dumps(stats, indent=1))
     return counted
 
@@ -79,3 +84,28 @@ def flagged(deps: Deps, project: str) -> list[dict[str, Any]]:
     prefix = project_paths(project, deps.settings, deps.env.home()).skills
     found = rules.harmful_rules(_load(deps), deps.settings.number("rules.harmful_votes_to_flag"))
     return [row for row in found if str(row["skill"]).startswith(prefix)]
+
+
+@dataclass(frozen=True)
+class SkillVotes:
+    helpful: int = 0
+    harmful: int = 0
+    harm_sessions: frozenset[str] = frozenset()  # sessions with a harmful vote and evidence
+
+
+def skill_votes(deps: Deps, project: str) -> dict[str, SkillVotes]:
+    """The votes of this project's skills added up per skill name."""
+    if not deps.settings.flag("rules.counters"):
+        return {}
+    prefix = project_paths(project, deps.settings, deps.env.home()).skills.rstrip("/") + "/"
+    found: dict[str, SkillVotes] = {}
+    for path, rules_of in _load(deps).items():
+        if not path.startswith(prefix):
+            continue
+        entries = list(rules_of.values())
+        found[path.removeprefix(prefix)] = SkillVotes(
+            sum(int(e.get("helpful", 0)) for e in entries),
+            sum(int(e.get("harmful", 0)) for e in entries),
+            frozenset(str(s) for e in entries for s in e.get("harm_sessions", [])),
+        )
+    return found

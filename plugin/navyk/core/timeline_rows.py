@@ -31,6 +31,11 @@ _CHANGES: Mapping[str, str] = {
     "memory": "timeline.change_memory",
     "archive": "timeline.change_archive",
 }
+_PROBATION: Mapping[str, str] = {
+    "archive": "timeline.probation_archived",
+    "probation_flag": "timeline.probation_flagged",
+    "proven": "timeline.probation_proven",
+}
 _STAGED: Mapping[str, str] = {
     "pending": "timeline.staged_pending",
     "applied": "timeline.staged_applied",
@@ -106,6 +111,10 @@ def from_ledger(row: Mapping[str, Any]) -> Event | None:
         _text(row, "session"),
     )
     code = plain(row["code"]) if row.get("code") else ""
+    if row.get("source") == "probation" and action in _PROBATION:
+        reasons = ", ".join(plain(r) for r in row.get("reasons") or [] if isinstance(r, str))
+        params = {"label": label, "reasons": reasons or "-"}
+        return Event(at, CHANGE, _PROBATION[action], params, session, code)
     if action in _CHANGES:
         tainted = row.get("provenance") == TAINTED
         note = ("timeline.tainted", {"id": count(row.get("id"))}) if tainted else ("", {})

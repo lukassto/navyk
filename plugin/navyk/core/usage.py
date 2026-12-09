@@ -5,7 +5,7 @@ import re
 from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 
-from navyk.core.transcript import blocks, entries
+from navyk.core.transcript import Entry, blocks, entries
 
 _COMMAND = re.compile(r"<command-name>/?([\w:.-]+)</command-name>")
 
@@ -20,25 +20,27 @@ def _name_from_path(path: str) -> str | None:
     return None
 
 
+def entry_hits(entry: Entry) -> list[str]:
+    """The skill names one transcript entry uses: Skill calls, slash commands, reads of a file."""
+    names: list[str] = []
+    for block in blocks(entry):
+        given = block.get("input") or {}
+        if block.get("type") == "tool_use" and block.get("name") == "Skill":
+            names.append(str(given.get("skill") or "").split(":")[-1])
+        elif block.get("type") == "tool_use" and block.get("name") == "Read":
+            names.append(_name_from_path(str(given.get("file_path") or "")) or "")
+        elif entry["type"] == "user" and block.get("type") == "text":
+            names += [m.split(":")[-1] for m in _COMMAND.findall(str(block.get("text") or ""))]
+    return [name for name in names if name]
+
+
 def skill_hits(lines: Iterable[str]) -> list[tuple[str, str]]:
     """(skill name, timestamp) for each Skill call, slash command and read of a skill file."""
-    hits: list[tuple[str, str]] = []
-    for entry in entries(lines):
-        stamp = str(entry.get("timestamp") or "")
-        for block in blocks(entry):
-            given = block.get("input") or {}
-            if block.get("type") == "tool_use" and block.get("name") == "Skill":
-                hits.append((str(given.get("skill") or "").split(":")[-1], stamp))
-            elif block.get("type") == "tool_use" and block.get("name") == "Read":
-                name = _name_from_path(str(given.get("file_path") or ""))
-                if name:
-                    hits.append((name, stamp))
-            elif entry["type"] == "user" and block.get("type") == "text":
-                hits += [
-                    (m.split(":")[-1], stamp)
-                    for m in _COMMAND.findall(str(block.get("text") or ""))
-                ]
-    return [(name, stamp) for name, stamp in hits if name]
+    return [
+        (name, str(entry.get("timestamp") or ""))
+        for entry in entries(lines)
+        for name in entry_hits(entry)
+    ]
 
 
 def start_date(lines: Iterable[str]) -> str:

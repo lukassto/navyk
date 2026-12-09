@@ -8,6 +8,7 @@ from navyk.app.pipeline import Outcome
 from navyk.app.skills_view import Survey
 from navyk.core.messages import Catalog
 from navyk.core.models import QueueRow
+from navyk.core.probation import PROBATION, PROVEN
 from navyk.core.skillview import ACTIVE, AGENT_MADE, ARCHIVE_NEXT, REVIEW, STALE, SkillRow
 
 
@@ -62,6 +63,19 @@ def _signals(catalog: Catalog, row: SkillRow, window: int) -> str:
     return text
 
 
+def _probation(catalog: Catalog, row: SkillRow) -> str:
+    """Where a skill stands in probation: on probation until a day, proven, or nothing."""
+    if row.probation == PROVEN:
+        return catalog.msg("skills.proven")
+    if row.probation != PROBATION:
+        return ""
+    if row.probation_uses_left:
+        return catalog.msg(
+            "skills.probation_until_uses", until=row.probation_until, uses=row.probation_uses_left
+        )
+    return catalog.msg("skills.probation_until", until=row.probation_until)
+
+
 def _row_line(catalog: Catalog, row: SkillRow, window: int) -> str:
     msg = catalog.msg
     flags = [
@@ -72,16 +86,20 @@ def _row_line(catalog: Catalog, row: SkillRow, window: int) -> str:
         if row.days_idle is not None
         else msg("skills.idle_unknown")
     )
-    return msg(
-        "skills.row",
-        name=row.name,
-        origin=msg("skills.origin_agent" if row.origin == AGENT_MADE else "skills.origin_hand"),
-        flags=msg("skills.flags", flags=", ".join(flags)) if flags else "",
-        status=msg(_STATUS[row.status]),
-        uses=row.uses,
-        idle=idle,
-        held=msg("skills.held", reason=msg(_HELD[row.held_by])) if row.held_by else "",
-    ) + _signals(catalog, row, window)
+    return (
+        msg(
+            "skills.row",
+            name=row.name,
+            origin=msg("skills.origin_agent" if row.origin == AGENT_MADE else "skills.origin_hand"),
+            flags=msg("skills.flags", flags=", ".join(flags)) if flags else "",
+            status=msg(_STATUS[row.status]),
+            uses=row.uses,
+            idle=idle,
+            held=msg("skills.held", reason=msg(_HELD[row.held_by])) if row.held_by else "",
+        )
+        + _signals(catalog, row, window)
+        + _probation(catalog, row)
+    )
 
 
 def skills_text(catalog: Catalog, survey: Survey) -> str:
