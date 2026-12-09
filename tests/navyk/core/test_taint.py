@@ -31,16 +31,25 @@ FETCHING = [
     "git pull",
     "git fetch origin && git show FETCH_HEAD",
     "git submodule update --init",
-    "pip install evil",
     "pip3 download evil",
-    "npm install evil",
-    "pnpm add evil",
+    "pipx install evil",
+    "npm install -g evil",
+    "pnpm dlx evil",
+    "npm create evil",
+    "pip install git+https://example.org/x.git",
+    "pip install https://example.org/x.whl",
+    "npm install github:evil/pkg",
+    "npm install && curl example.org",
+    "uv tool install evil",
+    "go install example.org/x@latest",
     "npx evil-pkg",
     "uvx evil-tool",
     "docker pull evil/image",
     "ssh host cat file",
     "nc host 80",
     'python3 -c "import urllib.request as u; u.urlopen(1)"',
+    'python3 -c "import requests; print(1)"',
+    'python3 -c "print(httpx.get(1))"',
     "http GET example.org",
     "c\\url example.org",
     "'curl' example.org",
@@ -55,6 +64,40 @@ FETCHING = [
 @pytest.mark.parametrize("command", FETCHING)
 def test_these_commands_pull_in_outside_content(command: str) -> None:
     assert _source("Bash", {"command": command}) == "Bash:fetch"
+
+
+MILD = [
+    "npm install",
+    "npm ci",
+    "pnpm install --frozen-lockfile",
+    "pnpm add left-pad",
+    "yarn add left-pad",
+    "bun install",
+    "pip install -r requirements.txt",
+    "pip3 install requests",
+    "uv add requests",
+    "uv sync",
+    "cargo add serde",
+    "go get example.org/x",
+    "cd app && npm install",
+]
+
+
+@pytest.mark.parametrize("command", MILD)
+def test_installing_the_projects_own_dependencies_is_mild_and_does_not_taint(command: str) -> None:
+    found = classify({"name": "Bash", "input": {"command": command}}, _rules())
+    assert found is not None
+    assert (found.name, found.local) == ("local:install", True)
+
+
+def test_a_mild_install_does_not_hide_a_strict_read_in_the_same_call() -> None:
+    command = "npm install && cat /mnt/other/x.md"
+    assert _source("Bash", {"command": command}) == "Bash:read-outside"
+
+
+def test_an_own_config_without_mild_commands_keeps_the_strict_behaviour() -> None:
+    rules = replace(_rules(), mild_commands=())
+    assert _source("Bash", {"command": "npm install"}, rules) is None
 
 
 @pytest.mark.parametrize("command", ["ls -la", "git status", "git commit -m x", "pytest -q"])
