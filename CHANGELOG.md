@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/lukassto/navyk/compare/v0.1.1...v0.1.2) (2026-12-09)
+
+
+### Bug fixes
+
+* keep the owner's turns when the digest is cut ([#8](https://github.com/lukassto/navyk/issues/8)) ([dbaa309](https://github.com/lukassto/navyk/commit/dbaa3097427cd50a8dd92ca82148ea3a74295ea1))
+
 ## [0.1.1](https://github.com/lukassto/navyk/compare/v0.1.0...v0.1.1) (2026-12-09)
 
 
