@@ -8,7 +8,7 @@ is never printed unless it is a short plain value, and a draft's text is never r
 from collections.abc import Mapping
 from typing import Any
 
-from navyk.core.models import QueueRow
+from navyk.core.models import TAINTED, QueueRow
 from navyk.core.timeline import (
     CHANGE,
     EVAL,
@@ -80,7 +80,9 @@ def from_ledger(row: Mapping[str, Any]) -> Event | None:
     )
     code = plain(row["code"]) if row.get("code") else ""
     if action in _CHANGES:
-        return Event(at, CHANGE, _CHANGES[action], {"label": label}, session, code)
+        tainted = row.get("provenance") == TAINTED
+        note = ("timeline.tainted", {"id": count(row.get("id"))}) if tainted else ("", {})
+        return Event(at, CHANGE, _CHANGES[action], {"label": label}, session, code, *note)
     kind, key, params = _special(action, row, label)
     session = session or (label if kind == REQUEUE else "")
     return Event(at, kind, key, params, session, code)
@@ -93,7 +95,9 @@ def from_reviewed(row: Mapping[str, Any]) -> Event | None:
     if at is None or not isinstance(session, str):
         return None
     sources = row.get("untrusted_sources")
+    local = row.get("local_sources")
     params = {
+        "local": str(len(local)) if isinstance(local, list) else "0",
         "calls": count(row.get("tool_calls")),
         "note": plain(row.get("note", "")),
         "untrusted": str(len(sources)) if isinstance(sources, list) else "0",

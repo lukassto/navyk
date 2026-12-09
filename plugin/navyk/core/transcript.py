@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from navyk.core.models import SessionFacts
-from navyk.core.taint import TaintRules, untrusted_source
+from navyk.core.taint import LOCAL_PREFIX, TaintRules, classify
 
 type Entry = dict[str, Any]
 # Inputs of these keys count as "ran": the text names something that was executed or fetched.
@@ -22,6 +22,7 @@ class Summary:
     first_ts: str
     title: str
     untrusted: tuple[str, ...]
+    local: tuple[str, ...] = ()
 
 
 def _any_entry(line: str) -> Entry | None:
@@ -104,6 +105,7 @@ def summarize(
     first_ts = title = ""
     is_review = False
     untrusted: set[str] = set()
+    local: set[str] = set()
     for line in lines:
         is_review = is_review or any(marker in line for marker in markers)
         if not title and '"ai-title"' in line:
@@ -117,12 +119,14 @@ def summarize(
         for block in blocks(entry):
             if block.get("type") == "tool_use":
                 tool_calls += 1
-                source = untrusted_source(block, rules)
+                source = classify(block, rules)
                 if source:
-                    untrusted.add(source)
+                    (local if source.local else untrusted).add(source.name)
         if cap and tool_calls >= cap:
             break
-    return Summary(tool_calls, is_review, first_ts, title, tuple(sorted(untrusted)))
+    return Summary(
+        tool_calls, is_review, first_ts, title, tuple(sorted(untrusted)), tuple(sorted(local))
+    )
 
 
 def _title_of(line: str) -> str:
@@ -156,6 +160,11 @@ def _result_text(block: dict[str, Any]) -> str:
     return str(content or "")
 
 
+def _subagent_local(name: str) -> str:
+    """`local:Read` seen in a subagent becomes `local:subagent:Read`."""
+    return f"{LOCAL_PREFIX}subagent:{name.removeprefix(LOCAL_PREFIX)}"
+
+
 class _Facts:
     """Collects what the main chain and the subagents said and ran.
 
@@ -172,6 +181,7 @@ class _Facts:
         self.failed: set[str] = set()
         self.loaded: list[str] = []
         self.untrusted: set[str] = set()
+        self.local: set[str] = set()
         self.tool_calls = 0
 
     def add(self, entry: Entry, *, sub: bool = False) -> None:
@@ -198,9 +208,11 @@ class _Facts:
     def _call(self, block: dict[str, Any], *, sub: bool) -> None:
         self.tool_calls += 0 if sub else 1
         self.calls[self._key(str(block.get("id")), sub=sub)] = _input_texts(block)
-        source = untrusted_source(block, self.rules)
-        if source:
-            self.untrusted.add(f"subagent:{source}" if sub else source)
+        source = classify(block, self.rules)
+        if source and source.local:
+            self.local.add(_subagent_local(source.name) if sub else source.name)
+        elif source:
+            self.untrusted.add(f"subagent:{source.name}" if sub else source.name)
         if block.get("name") == "Skill" and not sub:
             self.loaded.append(str((block.get("input") or {}).get("skill") or ""))
 
@@ -216,6 +228,7 @@ class _Facts:
             ran=ran,
             attempted=attempted,
             untrusted=tuple(sorted(untrusted)),
+            local=tuple(sorted(self.local)),
             loaded_skills=tuple(dict.fromkeys(s for s in self.loaded if s)),
             tool_calls=self.tool_calls,
         )

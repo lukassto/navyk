@@ -76,7 +76,7 @@ def test_consolidation_lets_the_writer_decide_on_merge_drafts() -> None:
 
 
 def test_a_merge_that_touches_a_tainted_skill_is_staged() -> None:
-    w = make_world()
+    w = make_world("[policy]\napproval = 'tainted'\n")
     add_skill(w, "a", extra="provenance: tainted\n")
     add_skill(w, "b")
     patch = {"kind": "patch", "skill": "a", "old": "1. Run the build.", "new": "1. Build."}

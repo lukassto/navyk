@@ -209,7 +209,12 @@ def test_a_tainted_session_must_cite_a_tool_call() -> None:
     )
     result = judge(patch(evidence=(CALL,)), TAINTED_PROV, FACTS, GROUND, RULES)
     assert isinstance(result, Ok)
-    assert (result.value.route, result.value.reasons) == (STAGE, ("tainted",))
+    assert (result.value.route, result.value.reasons) == (APPLY, ())
+    held = judge(
+        patch(evidence=(CALL,)), TAINTED_PROV, FACTS, GROUND, replace(RULES, approval="tainted")
+    )
+    assert isinstance(held, Ok)
+    assert (held.value.route, held.value.reasons) == (STAGE, ("tainted",))
 
 
 def test_a_tainted_session_may_only_create_patch_and_write_project_memory() -> None:

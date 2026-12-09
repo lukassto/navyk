@@ -7,10 +7,11 @@ disable-model-invocation: true
 # Set up navyk
 
 1. Run `python3 -I "${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py" setup`. It creates `~/.claude/navyk/config.toml` (or `$NAVYK_HOME/config.toml`) with every setting commented out. An existing file is never overwritten.
-2. Run the same command with `doctor` and show the owner its output. It lists the version, the Python version, the state folder, whether the config is valid, the queue, the last review and pending approvals.
+2. Run the same command with `doctor` and show the owner its output. It lists the version, the Python version, the state folder, whether the config is valid, the queue, the last review and pending approvals, how learning is routed (automatic by default) and the local scope folder.
 3. Explain the main switches in a few lines, from the output of step 1:
    - `review.enabled`: the background review after long sessions.
-   - `policy.approval`: `on` holds every proposal until the owner applies it with `/navyk:approve`. Proposals from sessions that used outside content always wait.
+   - `policy.approval`: `off` (default) applies every proposal that passes the writer's checks, also from sessions that used outside content, and marks those changes tainted so `navyk rollback` can undo them. `tainted` holds proposals from such sessions for `/navyk:approve`, and `on` holds every proposal. Tell the owner the default is automatic and how to switch.
+   - `taint.local_scope`: files in the project's parent folder (neighbouring projects) are read without tainting a session. `project` narrows it to the project and `none` removes it.
    - `policy.web_learning`: how strictly URLs and commands must have run in the session.
    - `policy.evals`: whether new skills are tested with and without the skill.
    - `memory.enabled`: whether facts about the owner and project are written to auto memory.

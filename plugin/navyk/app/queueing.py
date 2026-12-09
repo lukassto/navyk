@@ -83,6 +83,7 @@ def enqueue(deps: Deps, payload: Mapping[str, Any]) -> Result[QueueRow]:
         title=summary.title[:120],
         reviewed_tool_calls=_reviewed_calls(deps, session),
         untrusted_sources=summary.untrusted,
+        local_sources=summary.local,
     )
     deps.queue.save([*rows, row])
     return Ok(row)

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """`navyk doctor`: the state of the installation as plain text."""
 
-from navyk.app import health, owner, queueing, recall_search, skills_folder, staging
+from navyk.app import automatic, health, owner, queueing, recall_search, skills_folder, staging
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
 from navyk.core.messages import Catalog
@@ -67,6 +67,8 @@ def report(deps: Deps) -> str:
             approval=s.string("policy.approval"),
             claude=msg("doctor.found" if deps.reviewer.available(claude) else "doctor.missing"),
         ),
+        *automatic.approval_lines(deps),
+        automatic.scope_line(deps),
         _recall_line(deps),
         owner_line,
         msg("doctor.queue", count=len(deps.queue.rows())),

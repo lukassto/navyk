@@ -34,7 +34,7 @@ The scripts in `plugin/bin/` hold no logic. They put `plugin/` on the import pat
 4. **Parse.** The writer reads each draft as untrusted input. A draft that is not valid is refused with `E_PROPOSAL_INVALID`.
 5. **Judge.** In a fixed order: the kind and taint policy, evidence against the session facts, memory rules, the scan, the risky-claim check and the eval cases of a new skill. A failure is an error code and the proposal is refused. The pure rules are in `navyk.core.judge`.
 6. **Plan.** The change is prepared as a plan: which files are written or moved, inside the project's `.claude/skills/` or memory folder. Hand-written, pinned and locked skills are refused, a patch must match exactly one span, and the result must pass the lint rules.
-7. **Route.** The plan is applied, or staged with its diff when the owner turned approval on, the session was tainted or the scan flagged the text ([ADR 0011](../adr/0011-staged-approval.md)).
+7. **Route.** The plan is applied, or staged with its diff when `policy.approval` is `on`, when it is `tainted` and the session was tainted, or when the scan flagged the text ([ADR 0011](../adr/0011-staged-approval.md), [ADR 0037](../adr/0037-learning-is-automatic-by-default-and-taint-has-two-tiers.md)).
 8. **Commit.** A snapshot is taken, the files are written and the change lands in the ledger with its evidence, provenance and snapshot. A failed write restores the snapshot. This is the only code path that changes skills and memory.
 9. **Notice.** The next session start shows what the background passes did, in a short line.
 

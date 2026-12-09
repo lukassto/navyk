@@ -121,6 +121,8 @@ def explain_session(deps: Deps, target: str) -> Result[Report]:
             subagents_lost=data.subagents[1],
             digest=numbers,
             taint=data.facts.untrusted,
+            local=data.facts.local,
+            approval=s.string("policy.approval"),
             queue=queue,
             min_tool_calls=s.number("review.min_tool_calls"),
             review_enabled=enabled,

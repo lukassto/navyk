@@ -12,7 +12,8 @@ from navyk.core.result import Ok, Result, err
 # Keys whose value must come from a fixed set. The meaning of each value is in defaults.toml.
 CHOICES: Mapping[str, tuple[str, ...]] = {
     "policy.web_learning": ("off", "risky-grounded", "grounded", "on"),
-    "policy.approval": ("off", "on"),
+    "policy.approval": ("off", "tainted", "on"),
+    "taint.local_scope": ("parent", "project", "none"),
     "policy.evals": ("off", "lenient", "strict"),
     "scan.on_injection": ("stage", "reject"),
     "curator.prompt_audit": ("remind", "off"),
@@ -75,6 +76,15 @@ def _same_kind(default: object, value: object) -> bool:
     return type(default) is type(value)
 
 
+# Keys that list folders: each entry is absolute or starts with `~`.
+_FOLDER_KEYS = ("taint.local_roots", "taint.never_local")
+
+
+def _folder_problem(key: str, value: object) -> str | None:
+    bad = [v for v in value if not str(v).startswith(("/", "~"))] if isinstance(value, list) else []
+    return f"{key}: {bad[0]!r} must be absolute or start with ~" if bad else None
+
+
 def _problem(defaults: Mapping[str, Any], key: str, value: object) -> str | None:
     if key not in defaults:
         return f"{key}: unknown key"
@@ -82,7 +92,7 @@ def _problem(defaults: Mapping[str, Any], key: str, value: object) -> str | None
         return f"{key}: expected {type(defaults[key]).__name__}"
     if key in CHOICES and value not in CHOICES[key]:
         return f"{key}: must be one of {', '.join(CHOICES[key])}"
-    return None
+    return _folder_problem(key, value) if key in _FOLDER_KEYS else None
 
 
 def _lock_problem(settings: Settings) -> str | None:

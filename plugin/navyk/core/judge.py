@@ -19,6 +19,8 @@ STAGE = "stage"
 # A tainted session may create and patch skills. It may not add files, archive or write facts
 # of any type but `project`.
 _TAINT_KINDS = ("create", "patch", "memory")
+# The approval modes that hold a proposal from a tainted session for the owner.
+_STAGE_TAINTED = ("tainted", "on")
 CURATOR = "curator"
 # The curator has no session to quote, so what it creates or remembers waits for the owner.
 _CURATOR_STAGED = ("create", "memory")
@@ -281,7 +283,7 @@ def judge(
     reasons = [
         reason
         for reason, held in (
-            ("tainted", prov.tainted),
+            ("tainted", prov.tainted and rules.approval in _STAGE_TAINTED),
             ("curator", prov.source == CURATOR and p.kind in _CURATOR_STAGED),
             ("approval", rules.approval == "on"),
             ("injection", bool(report.injections)),

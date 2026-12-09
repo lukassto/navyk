@@ -17,7 +17,7 @@ A session id is looked up in the queue first, then in every folder below the Cla
 - **Transcript.** Tool calls, owner turns (main chain, plain text, not model-written), how many of them are long enough to quote (`evidence.min_chars`), the compaction summaries and injected entries that are skipped, and lines that look like a turn but are damaged.
 - **Subagents.** How many subagent transcripts were read and how many could not be.
 - **Digest.** Its size against `digest.max_chars`, the share of skill text, the tool calls this pass reads (a long session is read in several passes of `review.pass_tool_calls`), and the owner turns in the window: how many the digest kept, cut short and dropped. A dropped owner turn is a defect. The assistant and tool entries that were left out to fit are counted too.
-- **Taint.** The outside sources found, such as `Bash:fetch`, `WebSearch`, `Read:outside-project` or `subagent:Agent:general-purpose`. A tainted session may only create or patch, every proposal needs a tool call as evidence, and every proposal is staged for you. See [how learning works](../explanation/how-learning-works.md).
+- **Taint.** The outside sources found, such as `Bash:fetch`, `WebSearch`, `Read:outside-project` or `subagent:Agent:general-purpose`. A tainted session may only create or patch and every proposal needs a tool call as evidence. It is staged for you only when `policy.approval` is `tainted` or `on`. The next line, `local reads`, counts local files near the project (`local:Read`, `local:Bash`), which do not taint the session. See [how learning works](../explanation/how-learning-works.md).
 - **Evidence.** The number of owner turns that can serve as a quote. A clean create or patch needs at least one. With none, the line says `no owner turn available`.
 - **Review state.** `review.enabled` (and the off-switch file), `review.min_tool_calls`, `review.mid_session`, and where the session stands: queued with its attempts and deferrals, waiting because of a limit, or reviewed with its note.
 - **Verdict and next step.** One line each.
@@ -27,7 +27,7 @@ A session id is looked up in the queue first, then in every folder below the Cla
 | Verdict | Meaning |
 | --- | --- |
 | enough material | The session has owner turns in the digest and one of them can serve as a quote. |
-| tainted: proposals will be staged | As above, but outside content was used, so proposals wait for your approval. |
+| tainted: proposals are limited | As above, but outside content was used, so a proposal needs a tool call as evidence and carries no risky claim. It waits for your approval only when `policy.approval` is `tainted` or `on`. |
 | session too short | Fewer tool calls than `review.min_tool_calls`. |
 | no owner turns in the transcript | Only injected entries and summaries, so nothing can be quoted. |
 | no owner turns survive the digest | The transcript has owner turns, but none reached the digest. This is a defect in navyk, please report it. |
