@@ -77,3 +77,12 @@ def run_pending(deps: Deps, renew: Callable[[], None] = lambda: None) -> list[st
                     deps, plan.value, CommitMeta(str(entry["project"]), Provenance(source="eval"))
                 )
     return lines
+
+
+def verdicts(deps: Deps, project: str) -> dict[str, str]:
+    """The newest eval verdict of each skill of the project that has a result."""
+    return {
+        str(e.get("label")): str(e.get("verdict"))
+        for e in deps.ledger.entries()
+        if e.get("action") == "eval" and e.get("project") == project
+    }

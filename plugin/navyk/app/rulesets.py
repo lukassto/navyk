@@ -6,16 +6,19 @@ from collections.abc import Callable, Sequence
 
 from navyk.core.curate import CuratorRules
 from navyk.core.digest import DigestLimits
+from navyk.core.friction import FrictionRules, phrase_pattern
 from navyk.core.judge import JudgeRules
 from navyk.core.lint import LintLimits
 from navyk.core.lint_shape import NEGATIVE_CLAIM, SESSION_ID, SESSION_REFERENCE, ShapeRules
 from navyk.core.logpolicy import LogLimits
 from navyk.core.messages import Catalog
+from navyk.core.probation import ProbationRules
 from navyk.core.redact import Redactor, compile_redactor
 from navyk.core.result import Err, Ok, Result
 from navyk.core.scan import compile_patterns
 from navyk.core.scope import scope_roots
 from navyk.core.settings import Settings
+from navyk.core.skill_score import ScoreRules
 from navyk.core.taint import TaintRules
 
 
@@ -69,6 +72,59 @@ def curator_rules(s: Settings) -> CuratorRules:
         archive_after_sessions=s.number("curator.archive_after_sessions"),
         archive_after_days=s.number("curator.archive_after_days"),
         stale_after_days=s.number("curator.stale_after_days"),
+    )
+
+
+def score_rules(s: Settings, catalog: Catalog) -> ScoreRules:
+    triggers = compile_patterns(s.words("score.trigger_patterns"))
+    weights = {
+        "form": s.number("score.weight_form"),
+        "generality": s.number("score.weight_generality"),
+        "concreteness": s.number("score.weight_concreteness"),
+        "findability": s.number("score.weight_findability"),
+        "usage": s.number("score.weight_usage"),
+        "stability": s.number("score.weight_stability"),
+        "redundancy": s.number("score.weight_redundancy"),
+        "effect": s.number("score.weight_effect"),
+    }
+    return ScoreRules(
+        weights=weights,
+        shape=_shape(s, catalog),
+        triggers=triggers.value if isinstance(triggers, Ok) else (),
+        redundancy_threshold=s.ratio("score.redundancy_threshold"),
+        usage_full_uses=s.number("score.usage_full_uses"),
+        description_min=s.number("score.description_min_chars"),
+        description_soft=s.number("lint.description_soft_max"),
+    )
+
+
+def probation_rules(s: Settings) -> ProbationRules:
+    return ProbationRules(
+        enabled=s.flag("probation.enabled"),
+        auto_archive=s.flag("probation.auto_archive"),
+        days=s.number("probation.days"),
+        uses=s.number("probation.uses"),
+        tainted_days=s.number("probation.tainted_days"),
+        tainted_uses=s.number("probation.tainted_uses"),
+        votes_sessions=s.number("probation.votes_sessions"),
+        correction_sessions=s.number("probation.correction_sessions"),
+        error_sessions=s.number("probation.error_sessions"),
+        harm_points=s.number("probation.harm_points"),
+        tainted_harm_points=s.number("probation.tainted_harm_points"),
+        tainted_discount=s.number("probation.tainted_discount"),
+        settled_votes_sessions=s.number("probation.settled_votes_sessions"),
+        settled_correction_sessions=s.number("probation.settled_correction_sessions"),
+        settled_error_sessions=s.number("probation.settled_error_sessions"),
+        settled_harm_points=s.number("probation.settled_harm_points"),
+    )
+
+
+def friction_rules(s: Settings) -> FrictionRules:
+    return FrictionRules(
+        phrase_pattern(s.words("probation.correction_phrases")),
+        s.number("probation.correction_chars"),
+        s.number("probation.error_window"),
+        s.number("probation.error_hits"),
     )
 
 
@@ -183,6 +239,7 @@ _PATTERN_KEYS = (
     "lint.session_reference_patterns",
     "lint.session_id_patterns",
     "lint.negative_claim_patterns",
+    "score.trigger_patterns",
 )
 
 

@@ -42,6 +42,6 @@ def apply_drafts(deps: Deps, folder: str, ctx: Context) -> Applied:
                 deps, "review", item.failure, session=ctx.prov.session, outcome=GIVEN_UP
             )
             outcomes.append(Outcome("rejected", "", ledger_id, failure=item.failure))
-    votes = record_votes(deps, ctx.project, found.votes, ctx.facts)
+    votes = record_votes(deps, ctx.project, found.votes, ctx.facts, ctx.prov.session)
     drafts_service.clear(deps, folder)
     return Applied(tuple(outcomes), votes)

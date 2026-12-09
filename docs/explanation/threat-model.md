@@ -55,6 +55,7 @@ This page lists what navyk protects, from whom, and where the limits are. It sup
 
 - A session that really ran a harmful command. Evidence proves that it ran, not that it was wise.
 - A person who approves a bad change. The ledger makes the change visible, it does not make the judgement.
+- A skill that misleads without any phrasing the scan knows. Probation counts weak signals after the fact and catches only repeated, visible harm.
 - A skill that says something false. The writer limits what a skill can do and where it came from, not whether it is true.
 - Injection phrasing that the pattern list does not know. The scan is a net, and the tainted-session rules do not depend on it.
 - Slow poisoning below the lint rules, which the curator and a human read of the ledger can catch but not prevent.

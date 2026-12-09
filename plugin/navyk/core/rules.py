@@ -9,6 +9,7 @@ from typing import Any
 VERDICTS = ("helpful", "harmful")
 _RULE_MAX = 300
 _EVIDENCE_MAX = 300
+_SESSIONS_MAX = 20
 
 type Stats = dict[str, dict[str, dict[str, Any]]]
 
@@ -18,8 +19,11 @@ def rule_key(rule: str) -> str:
     return hashlib.sha256(normalised.encode("utf-8")).hexdigest()[:16]
 
 
-def record(stats: Stats, votes: Iterable[Mapping[str, Any]], now: str) -> int:
-    """Adds the valid votes to the stats and returns how many counted."""
+def record(stats: Stats, votes: Iterable[Mapping[str, Any]], now: str, session: str = "") -> int:
+    """Adds the valid votes to the stats and returns how many counted.
+
+    A harmful vote with evidence also notes its session, so probation counts distinct sessions.
+    """
     counted = 0
     for vote in votes:
         verdict, skill, rule = (
@@ -36,6 +40,10 @@ def record(stats: Stats, votes: Iterable[Mapping[str, Any]], now: str) -> int:
         entry["last"] = now
         if verdict == "harmful" and vote.get("evidence"):
             entry["last_harm"] = str(vote["evidence"])[:_EVIDENCE_MAX]
+            sessions = entry.setdefault("harm_sessions", [])
+            if session and session not in sessions:
+                sessions.append(session)
+                del sessions[:-_SESSIONS_MAX]
         counted += 1
     return counted
 

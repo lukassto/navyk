@@ -74,6 +74,12 @@ Many small changes that are harmless alone and harmful together stay under every
 
 What to do: look at the skill library when a weekly notice says the check is due.
 
+## A harmful skill that probation does not catch
+
+Probation is deterministic and model-free, so it sees only what the scanner, the lint, the votes, the eval verdicts and two weak transcript signals can see. It does not catch a skill that is wrong in a way no one corrects or measures, harm that shows in fewer sessions than the thresholds need, a correction in words the phrase list does not know, or a skill that is only bad after it is proven (then only an error-level re-scan archives it). A skill the owner restored is not checked again. The score is a proxy and can be wrong in both directions.
+
+What to do: read `navyk skills --score` when the weekly notice says the check is due, and look at the weak skills first.
+
 ## Conversation text in the recall index
 
 Once the owner turns recall on, `recall.db` holds the words of past sessions, in clear text, readable by anyone who can read the owner's files. The file mode is 0600, nothing leaves the machine, and tool inputs and results are never stored. The redaction patterns are a short list of obvious shapes: private key blocks, AWS style keys, GitHub style tokens, bearer tokens and long values after words such as password or token. A secret the owner pastes in another shape, or splits across lines, is stored as typed. Deleting the index removes the file, but the disk blocks are not overwritten, and a backup of the home folder keeps what it copied.
