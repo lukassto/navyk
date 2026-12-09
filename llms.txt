@@ -24,6 +24,7 @@ Two readers use these docs. If you are an agent that runs in a project with navy
 - [Approve a proposal](docs/how-to/approve.md) and [roll back a change](docs/how-to/rollback.md)
 - [Restore an archived skill](docs/how-to/restore-a-skill.md) and [see your skills](docs/how-to/see-your-skills.md)
 - [Search past sessions](docs/how-to/search-past-sessions.md): the opt-in local recall index, how to enable, index, search and forget, and what it stores.
+- [Explain a session](docs/how-to/explain-a-session.md): `navyk explain`, why a session taught nothing.
 - [See what went wrong](docs/how-to/see-what-went-wrong.md): the problem record, `navyk problems` and `navyk retry`.
 - [Update navyk](docs/how-to/update.md) and [uninstall navyk](docs/how-to/uninstall.md): remove the plugin, optionally the state folder, and find the skills navyk wrote.
 - [Support navyk](docs/how-to/support-navyk.md): where to ask, how to report a problem and what never to paste.
