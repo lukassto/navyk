@@ -45,6 +45,18 @@ This gives the session its attempts back and starts its review. It respects the 
 
 A review that stopped at a usage or rate limit, or at a permission denial, is tried again by itself after `review.deferral_minutes`, at most `review.max_deferrals` times. After that it waits for `navyk retry`.
 
+## How do I review sessions again that found nothing by mistake?
+
+Before navyk kept its drafts outside the `.claude` folder, a denied write left a session marked reviewed with `no proposals`, and nothing was reported. Such sessions look the same as honest empty reviews, so you pick the date:
+
+```sh
+navyk requeue --all-since 2026-12-01
+```
+
+This queues again every session reviewed with `no proposals` since that date, whose transcript still exists, up to `review.queue_max`. The whole session is read again. It needs the owner code, respects the pass lock and the off-switch, and writes one `requeue` entry per session to the ledger. `navyk doctor` shows the drafts folder in use and fails when it is below a `.claude` folder.
+
+A review whose output says a write was denied, with no drafts written, is not marked reviewed. It is recorded as `E_REVIEW_DENIED` and tried again later.
+
 ## How do I find a damaged skill or a stuck proposal?
 
 `navyk skills` adds a line for each skill whose `SKILL.md` cannot be read, has no frontmatter or fails the lint rules, and one line for proposals that wait for approval longer than `problems.stuck_staged_days`. See [see your skills](see-your-skills.md) and [approve a proposal](approve.md).

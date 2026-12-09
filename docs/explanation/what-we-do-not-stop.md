@@ -10,9 +10,13 @@ What to do: read what an agent proposes before you accept it, and keep `policy.a
 
 ## A tainted agent that gets the owner code
 
-`approve`, `reject`, `rollback`, `restore`, `retry` and `apply` need a code that the owner sees at session start and the model never receives ([ADR 0033](../adr/0033-owner-code-for-deciding-commands.md)). That stops a session that read a poisoned page from approving its own proposal through the navyk command line. It does not stop an agent that can run any program: it can read the hash file in the navyk home and write its own hash there. Claude Code also keeps the output of a SessionStart hook in the session transcript, so an agent allowed to read that folder can find a code that is still valid. A code typed after `!` enters the conversation.
+`approve`, `reject`, `rollback`, `restore`, `retry`, `requeue` and `apply` need a code that the owner sees at session start and the model never receives ([ADR 0033](../adr/0033-owner-code-for-deciding-commands.md)). That stops a session that read a poisoned page from approving its own proposal through the navyk command line. It does not stop an agent that can run any program: it can read the hash file in the navyk home and write its own hash there. Claude Code also keeps the output of a SessionStart hook in the session transcript, so an agent allowed to read that folder can find a code that is still valid. A code typed after `!` enters the conversation.
 
 What to do: add the deny rules that `navyk setup` prints for the navyk home (`Read` and `Edit`), and consider the same `Read` rule for `~/.claude/projects`. Claude Code says such rules cover its file tools and common file commands, not a script that opens the file itself, so use its sandbox where the risk is real. Run the deciding commands in a separate terminal, not after `!`.
+
+## Drafts outside the navyk home
+
+The reviewer cannot write below a `.claude` folder in dontAsk mode, so its drafts live in `~/.local/state/navyk/drafts` (or below `XDG_STATE_HOME`, or `paths.drafts_root`), see [ADR 0036](../adr/0036-drafts-live-outside-the-claude-folder.md). The deny rules that `navyk setup` prints cover the navyk home, not this folder. Any program of yours can write a draft there. That adds no trust: the writer reads every draft as untrusted input and still needs evidence from the session.
 
 ## A compromised plugin cache or Python install
 

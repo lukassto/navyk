@@ -31,7 +31,7 @@ deferral_minutes = 60
 # Patterns in the reviewer output that mean a rate or usage limit was hit, as regular expressions matched without regard to case.
 limit_patterns = ['usage limit reached', 'limit reached', 'hit your [a-z ]{0,30}limit', 'rate[ _-]?limit', '\b429\b', 'weekly limit', 'credit balance (is )?too low', 'overloaded', '\b529\b']
 # Patterns in the reviewer output that mean a tool was denied, as regular expressions matched without regard to case.
-denied_patterns = ['has been denied', 'permission[^.\n]{0,40}denied', 'requires permission', "don't ask mode", 'permission_denials=[1-9]']
+denied_patterns = ['has been denied', 'was denied', 'permission[^.\n]{0,40}denied', 'denied[^.\n]{0,60}permission', 'requires permission', 'don.?t ask\W{0,3}mode', 'permission_denials=[1-9]', '(write|edit)[^.\n]{0,40}not allowed', 'not allowed to (write|edit|create|save)']
 # Earlier sessions of the project that never fired SessionEnd are queued at a session start, at most this many per start.
 catchup_max = 3
 # Seconds of work the catch-up may take, so a hook stays inside its time limit.
@@ -314,6 +314,8 @@ projects = "NAVYK_PROJECTS_DIR"
 child = "NAVYK_CHILD"
 # The project folder Claude Code was started in.
 project_dir = "CLAUDE_PROJECT_DIR"
+# The XDG base folder for state. When set, the drafts live below it.
+xdg_state = "XDG_STATE_HOME"
 
 [paths]
 # navyk home, below the user's home folder.
@@ -322,6 +324,14 @@ home_default = ".claude/navyk"
 projects_default = ".claude/projects"
 # Projects folder name below a relocated navyk home.
 projects_name = "projects"
+# Where reviewers write their drafts when no drafts_root is set and NAVYK_HOME is not: below the user's home folder. Claude Code denies every write below a folder called .claude in dontAsk mode, so this must stay outside it.
+drafts_default = ".local/state/navyk/drafts"
+# The same, below XDG_STATE_HOME when that is set.
+drafts_xdg = "navyk/drafts"
+# An absolute path, or one starting with ~/, for the drafts folder. Empty means the rules above. Keep it outside any .claude folder, `navyk doctor` warns otherwise.
+drafts_root = ""
+# The folder name that Claude Code protects from writes in dontAsk mode.
+claude_folder = ".claude"
 # Skills of a project, relative to the project.
 skills_dir = ".claude/skills"
 # Archive of a project, relative to the project.
@@ -342,7 +352,7 @@ reviewed = "reviewed.jsonl"
 ledger = "ledger.jsonl"
 # Snapshots taken before changes.
 snapshots = "snapshots"
-# Where reviewers write their drafts.
+# Name of the drafts folder below a navyk home that NAVYK_HOME relocated. Otherwise see paths.drafts_default.
 drafts = "drafts"
 # Session digests for the reviewer.
 digests = "digests"

@@ -22,6 +22,11 @@ def within(root: str, path: str) -> bool:
     return path_n == root_n or path_n.startswith(root_n.rstrip("/") + "/")
 
 
+def has_component(path: str, name: str) -> bool:
+    """True when one folder of `path` is called `name`, like `.claude` in `/h/.claude/x`."""
+    return name in posixpath.normpath(path).split("/")
+
+
 def slug(path: str) -> str:
     """The directory name Claude Code gives a project under its projects folder."""
     return re.sub(r"[^A-Za-z0-9]", "-", path)
@@ -62,7 +67,11 @@ class StatePaths:
     projects: str
 
 
-def state_paths(home: str, projects: str, settings: Settings) -> StatePaths:
+def state_paths(
+    home: str, projects: str, settings: Settings, drafts: str | None = None
+) -> StatePaths:
+    """`drafts` is the resolved drafts folder. Without it, the drafts live below the home."""
+
     def at(key: str) -> str:
         return join(home, settings.string(key))
 
@@ -73,7 +82,7 @@ def state_paths(home: str, projects: str, settings: Settings) -> StatePaths:
         reviewed=at("files.reviewed"),
         ledger=at("files.ledger"),
         snapshots=at("files.snapshots"),
-        drafts=at("files.drafts"),
+        drafts=drafts if drafts is not None else at("files.drafts"),
         digests=at("files.digests"),
         staged=at("files.staged"),
         rule_stats=at("files.rule_stats"),

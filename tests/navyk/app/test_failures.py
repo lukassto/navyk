@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """A reviewer failure from a limit or a denial is not a content failure."""
 
-from navyk.app import queueing
+from navyk.app import problems, queueing
 from navyk.app.review import run_review
 from navyk.core.codes import ErrorCode
 from navyk.core.failure import DENIED, LIMIT, classify
@@ -87,3 +87,46 @@ def test_a_successful_run_after_a_deferral_clears_the_row() -> None:
     _fail_with(w, "", code=0)
     assert isinstance(run_review(w.deps, "s1"), Ok)
     assert queueing.find(w.deps, "s1") is None
+
+
+REAL_LOGS = (
+    (
+        'I wrote no drafts. The Write tool was denied ("don\'t ask" mode) when I tried to save the '
+        "draft file to the navyk drafts folder for this session."
+    ),
+    (
+        "Nothing saved. The write was denied because Claude Code is running in "
+        '"don\'t ask" mode and the path is not allowed.'
+    ),
+    "I could not save it: dont ask mode blocked the Write tool.",
+)
+
+
+def test_the_default_patterns_know_the_denials_seen_in_real_logs() -> None:
+    s = make_world().deps.settings
+    for text in REAL_LOGS:
+        found = classify(text, s.words("review.limit_patterns"), s.words("review.denied_patterns"))
+        assert found == DENIED, text
+
+
+def test_a_prose_denial_with_a_clean_exit_defers_and_is_not_marked_reviewed() -> None:
+    for text in REAL_LOGS:
+        w = make_world()
+        queue_session(w)
+        _fail_with(w, text, code=0)
+        done = run_review(w.deps, "s1")
+        assert isinstance(done, Err)
+        assert done.failure.code is ErrorCode.REVIEW_DENIED
+        assert w.queue.reviewed() == []
+        row = queueing.find(w.deps, "s1")
+        assert row is not None
+        assert (row.attempts, row.deferred, row.defer_reason) == (0, 1, "denied")
+        assert [p.code for p in problems.rows(w.deps)] == ["E_REVIEW_DENIED"]
+
+
+def test_an_honest_review_without_proposals_is_still_marked_reviewed() -> None:
+    w = make_world()
+    queue_session(w)
+    _fail_with(w, "Nothing in this session is worth a skill. No proposals.", code=0)
+    assert isinstance(run_review(w.deps, "s1"), Ok)
+    assert w.queue.reviewed()[0]["note"] == "no proposals"

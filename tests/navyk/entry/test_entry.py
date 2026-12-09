@@ -119,6 +119,18 @@ def test_cli_problems_and_retry(inst: Install, monkeypatch: pytest.MonkeyPatch) 
     assert "logs:" in _cli("doctor")[1]
 
 
+def test_cli_requeue(inst: Install, monkeypatch: pytest.MonkeyPatch) -> None:
+    owner = _owner_code(monkeypatch, inst)
+    code, text = _cli("requeue", "--all-since", "2026-12-01", code=owner)
+    assert (code, text.strip()) == (
+        0,
+        "Queued 0 session(s) reviewed without proposals since 2026-12-01 for a new review.",
+    )
+    code, text = _cli("requeue", "--all-since", "soon", code=owner)
+    assert code == 1
+    assert "E_REQUEUE_DATE" in text
+
+
 def test_a_hook_never_breaks_the_session(inst: Install, monkeypatch: pytest.MonkeyPatch) -> None:
     for text in ("not json", "[1, 2]", ""):
         out = _stdin(monkeypatch, text)
@@ -301,6 +313,7 @@ def test_cli_restore_and_skills(inst: Install, monkeypatch: pytest.MonkeyPatch) 
         ("rollback", "1"),
         ("restore", "deploy"),
         ("retry", "s1"),
+        ("requeue", "--all-since", "2026-12-01"),
         ("apply", "s1"),
         ("apply-curator",),
     ],

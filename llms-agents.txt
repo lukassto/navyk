@@ -241,7 +241,9 @@ Do not search for every task. One or two searches with the words that are most s
 - E_REVIEW_NO_CLAUDE: The claude command was not found. Fix: Install Claude Code, or set review.claude_command.
 - E_REVIEW_FAILED: The reviewer for {session} exited with status {status}. Fix: Read the log in the navyk logs folder. The session stays queued.
 - E_REVIEW_LIMIT: The reviewer for {session} stopped at a usage or rate limit. Fix: The session is tried again later (review.deferral_minutes) without using up an attempt. Run `navyk retry {session}` after the limit resets.
-- E_REVIEW_DENIED: The reviewer for {session} was denied a tool. Fix: Check the log of the pass in the navyk logs folder and your Claude Code permission rules. The session is tried again later without using up an attempt.
+- E_REVIEW_DENIED: The reviewer for {session} was denied a tool. Fix: Check the log of the pass in the navyk logs folder and your Claude Code permission rules, and run `navyk doctor`: Claude Code denies every write below a .claude folder in dontAsk mode, so the drafts folder must be outside one. The session is tried again later without using up an attempt.
+- E_DRAFTS_IN_CLAUDE: The drafts folder {path} is below a {folder} folder. Fix: Claude Code denies every write below a {folder} folder in dontAsk mode, so no background review can save a draft there. Set paths.drafts_root in config.toml to a folder outside it, or remove the setting to use the default.
+- E_REQUEUE_DATE: {date} is not a date. Fix: Write the date as YYYY-MM-DD, for example `navyk requeue --all-since 2026-12-01`.
 - E_REVIEW_GIVEN_UP: The review of {session} was given up after {attempts} attempts. Fix: Read `navyk problems --session {session}`. When the cause is fixed, run `navyk retry {session}`.
 - E_REVIEW_LOCK_STALE: A review lock older than the stale limit was taken over. Fix: A pass crashed or was killed. Nothing to do unless it repeats, then check the logs folder.
 - E_SCOPE_APPROVAL: Skills.scope is user, and a write to the user scope needs approval. Fix: Set policy.approval to on so that `navyk approve` applies the change, or set skills.scope to project.
