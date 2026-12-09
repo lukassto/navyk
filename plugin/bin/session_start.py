@@ -4,6 +4,8 @@
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # before any navyk import: keep the installed folder unchanged
+
 BIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(BIN))
 import _guard  # noqa: E402 - the import path is set on the line above

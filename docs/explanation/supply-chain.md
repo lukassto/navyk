@@ -10,7 +10,7 @@ Claude Code installs the folder `plugin/` of the repository and nothing else, as
 
 An install copies files. The plugin declares no install script and no build step, and it has no dependencies to fetch.
 
-Code runs later, on four Claude Code events, as `python3 -I` on a script under `plugin/bin/`:
+Code runs later, on four Claude Code events, as `python3 -B -I` on a script under `plugin/bin/`:
 
 | Event | Script |
 | --- | --- |
