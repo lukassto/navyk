@@ -38,9 +38,9 @@ claude plugin marketplace add ./navyk
 claude plugin install navyk@navyk
 ```
 
-## Add the optional sound and colour
+## What about the coloured line and the chime?
 
-`navyk-party`, a second plugin of the same marketplace, shows a coloured line and plays a chime when a skill is created or updated: `claude plugin install navyk-party@navyk`, see [install the party plugin](install-party.md).
+They come with the plugin. When you installed the separate `navyk-party` plugin before, uninstall it, because it is no longer in the marketplace: `claude plugin uninstall navyk-party@navyk`. What the line and the chime show, and how to switch them off, is in [see what navyk did](see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session).
 
 ## Check the installation
 

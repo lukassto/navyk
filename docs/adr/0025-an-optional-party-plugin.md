@@ -1,6 +1,6 @@
 # 0025: An optional second plugin shows and plays a skill event
 
-Status: Accepted
+Status: Accepted, amended by [ADR 0043](0043-the-party-mod-ships-inside-the-main-plugin.md)
 
 ## Context
 
@@ -18,5 +18,5 @@ A learned skill is easy to miss. The session notice `Skills: navyk created <name
 ## Consequences
 
 - A person who installs only `navyk` gets no change. A person who wants the line and the sound installs one more plugin and removes it by uninstalling.
-- The line and the sound do not appear for skills that the background review writes. The docs say so ([install the party plugin](../how-to/install-party.md)).
+- The line and the sound do not appear for skills that the background review writes. The docs say so ([see what navyk did](../how-to/see-what-navyk-did.md)).
 - The mod could not be run in a real Claude Code window while it was written. The test mounts the render hook and the manifest passes `claude plugin validate`.

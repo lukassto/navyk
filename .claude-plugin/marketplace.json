@@ -19,18 +19,6 @@
         "learning",
         "safety"
       ]
-    },
-    {
-      "name": "navyk-party",
-      "source": "./party",
-      "homepage": "https://github.com/lukassto/navyk",
-      "repository": "https://github.com/lukassto/navyk",
-      "description": "Optional companion: one coloured line and a short chime when a skill is created or updated.",
-      "category": "productivity",
-      "tags": [
-        "skills",
-        "sound"
-      ]
     }
   ]
 }
