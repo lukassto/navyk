@@ -177,3 +177,20 @@ def test_the_command_groups_by_cause_with_a_hint_and_filters_by_session() -> Non
     rows = json.loads(_run(w, json=True, limit=2))
     assert len(rows) == 2
     assert rows[-1]["code"] == "E_EVAL_FAILED"
+
+
+def test_every_pass_keeps_numbers_and_the_session_command_shows_them() -> None:
+    w = make_world()
+    queue_session(w)
+    run_review(w.deps, "s1")
+    [row] = w.queue.done
+    [stats] = row["passes"]
+    assert set(stats) >= {"owner_window", "owner_kept", "owner_clipped", "omitted", "summaries"}
+    assert stats["drafts"] == 0
+    assert stats["refused"] == []
+    out = io.StringIO()
+    args = argparse.Namespace(session="s1", limit=None, json=False)
+    problems_cli.run_problems(w.deps, args, out)
+    assert "pass 1 at" in out.getvalue()
+    assert "no proposals" in out.getvalue()
+    assert "compaction summaries skipped" in out.getvalue()

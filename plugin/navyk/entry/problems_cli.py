@@ -54,19 +54,48 @@ def _group_text(deps: Deps, code: str, items: list[Problem]) -> list[str]:
     return lines
 
 
+def _pass_lines(deps: Deps, session: str) -> list[str]:
+    """One line per pass of a session: digest numbers and the outcome, never text."""
+    msg = deps.catalog.msg
+    done = next((r for r in deps.queue.reviewed() if r.get("session_id") == session), {})
+    lines: list[str] = []
+    for n, p in enumerate(done.get("passes") or [], 1):
+        refused = p.get("refused") or []
+        parts = [msg("passes.drafts", count=p.get("drafts", 0))] if p.get("drafts") else []
+        parts += [msg("passes.refused", codes=", ".join(refused))] if refused else []
+        lines.append(
+            msg(
+                "passes.line",
+                n=n,
+                at=p.get("at", "-"),
+                window=p.get("owner_window", 0),
+                kept=p.get("owner_kept", 0),
+                clipped=p.get("owner_clipped", 0),
+                omitted=p.get("omitted", 0),
+                summaries=p.get("summaries", 0),
+                chars=p.get("chars", 0),
+                outcome=", ".join(parts) or msg("passes.none"),
+            )
+        )
+    return lines
+
+
 def run_problems(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
     limit = args.limit or deps.settings.number("problems.default_limit")
     found = [p for p in problems.rows(deps) if not args.session or p.session == args.session]
     shown = found[-limit:]
+    passes = _pass_lines(deps, args.session) if args.session and not args.json else []
     if args.json:
         out.write(json.dumps([p.to_json() for p in shown], indent=2) + "\n")
         return Ok(None)
     if not shown:
         out.write(deps.catalog.msg("problems.none") + "\n")
+        out.writelines(line + "\n" for line in passes)
         return Ok(None)
     ordered = sorted(shown, key=lambda p: p.code)
     for code, items in groupby(ordered, key=lambda p: p.code):
         out.writelines(line + "\n" for line in _group_text(deps, code, list(items)))
+    out.writelines(line + "\n" for line in passes)
     return Ok(None)
 
 
