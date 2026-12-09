@@ -18,7 +18,7 @@ from navyk.app.setup import run_setup
 from navyk.app.skills_view import survey
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result
-from navyk.entry import problems_cli, recall_cli
+from navyk.entry import log_cli, problems_cli, recall_cli
 from navyk.entry.compose import build_deps, catalog_for
 from navyk.entry.format import outcome_line, skills_json, skills_text
 
@@ -247,6 +247,8 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
     table["retry"] = problems_cli.run_retry
     problems_cli.add_requeue_arguments(sub.add_parser("requeue"))
     table["requeue"] = problems_cli.run_requeue
+    log_cli.add_arguments(sub.add_parser("log"))
+    table["log"] = log_cli.run
     recall_cli.add_arguments(sub.add_parser("recall"))
     table["recall"] = recall_cli.run
     for name in _OWNER_ONLY:

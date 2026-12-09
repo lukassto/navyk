@@ -163,6 +163,14 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `problems.default_limit` | `20` | Rows `navyk problems` shows when --limit is not given. |
 | `problems.stuck_staged_days` | `14` | Days a proposal may wait for approval before `navyk skills` calls it stuck. |
 
+## Section timeline
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `timeline.default_limit` | `50` | Entries `navyk log` shows when --limit is not given. |
+| `timeline.read_bytes` | `1048576` | Bytes `navyk log` reads from the end of each record file, so a huge file cannot make it slow. Older rows are not shown. |
+| `timeline.staged_max` | `200` | Staged items `navyk log` reads, in folder order. |
+
 ## Section evidence
 
 | Key | Default | Meaning |

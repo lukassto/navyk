@@ -38,6 +38,10 @@ class MemoryFileSystem:
     def read_lines(self, path: str) -> Iterator[str]:
         return iter(self.read_text(path).splitlines())
 
+    def read_tail(self, path: str, max_bytes: int) -> str:
+        data = self.read_text(path).encode("utf-8")
+        return data[max(0, len(data) - max_bytes) :].decode("utf-8", errors="replace")
+
     def write_text(self, path: str, text: str) -> None:
         if self._fails(path):
             raise PortError(path)

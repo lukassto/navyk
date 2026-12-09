@@ -35,6 +35,15 @@ class LocalFileSystem:
         except OSError as error:
             raise PortError(str(error)) from error
 
+    def read_tail(self, path: str, max_bytes: int) -> str:
+        try:
+            with Path(path).open("rb") as handle:
+                handle.seek(0, 2)
+                handle.seek(max(0, handle.tell() - max_bytes))
+                return handle.read().decode("utf-8", errors="replace")
+        except OSError as error:
+            raise PortError(str(error)) from error
+
     def write_text(self, path: str, text: str) -> None:
         """Writes through a unique temporary file so a crash never leaves half a skill."""
         try:

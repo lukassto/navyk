@@ -30,6 +30,7 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 - [Search past sessions](how-to/search-past-sessions.md): the opt-in local recall index
 - [Restore an archived skill](how-to/restore-a-skill.md)
 - [See your skills](how-to/see-your-skills.md)
+- [See what navyk did](how-to/see-what-navyk-did.md): `navyk log`, one timeline of every record
 - [See what went wrong](how-to/see-what-went-wrong.md): the problem record, `navyk problems` and `navyk retry`
 - [Update navyk](how-to/update.md)
 - [Uninstall navyk](how-to/uninstall.md)

@@ -24,6 +24,13 @@ class FileSystem(Protocol):
         """
         ...
 
+    def read_tail(self, path: str, max_bytes: int) -> str:
+        """The last `max_bytes` bytes of a file as text, so a huge file is never read whole.
+
+        The text may start inside a character or a line. Raises PortError when it cannot read.
+        """
+        ...
+
     def write_text(self, path: str, text: str) -> None:
         """Writes atomically and creates missing parent folders. Raises PortError."""
         ...

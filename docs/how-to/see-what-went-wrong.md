@@ -23,6 +23,10 @@ E_REVIEW_LIMIT (2): The reviewer for s1 stopped at a usage or rate limit.
 
 A row holds codes, ids, counts and names. It never holds transcript text, skill content or a secret. The stages are `queue`, `lock`, `reviewer`, `read`, `judge`, `plan`, `scan`, `write`, `state`, `eval` and `index`. The outcome is `retry` when navyk tries again, `given_up` when it does not, and `skipped` for a problem that needs no retry, such as a damaged row.
 
+## How do I see the problems in order with everything else?
+
+`navyk log` merges the problem rows with reviews, changes, proposals and requeues into one timeline, newest last. See [see what navyk did](see-what-navyk-did.md).
+
 ## What does doctor show?
 
 `navyk doctor` adds these lines:
@@ -31,6 +35,7 @@ A row holds codes, ids, counts and names. It never holds transcript text, skill 
 - sessions that wait because of a usage limit or a permission denial,
 - sessions that are given up, with the command to try them again,
 - damaged rows in the queue, the reviewed list, the ledger or a staged proposal, which are skipped,
+- when there are problems, the next step: `navyk log --since 7d`,
 - the size of the logs folder against `logs.budget_bytes`.
 
 The same stuck reviews are named in the notice at the start of a session.
