@@ -188,6 +188,25 @@ def test_an_unknown_id_and_a_path_outside_the_projects_folder_are_refused() -> N
     assert gone.failure.code is ErrorCode.EXPLAIN_NOT_FOUND
 
 
+def test_a_relocated_navyk_home_still_finds_transcripts_in_the_default_projects_folder() -> None:
+    w = make_world()
+    default = "/home/owner/.claude/projects/-work-project"
+    assert not default.startswith("/state/projects")
+    w.fs.write_text(f"{default}/s9.jsonl", long_session().text())
+    # By id: never queued, so only the default folder knows it.
+    assert report(w, "s9").session == "s9"
+    # By path: no longer refused as outside.
+    assert report(w, f"{default}/s9.jsonl").session == "s9"
+
+
+def test_a_reviewed_session_is_found_by_its_recorded_transcript_path() -> None:
+    w = make_world()
+    path = "/elsewhere/projects/p/s8.jsonl"
+    w.fs.write_text(path, long_session().text())
+    w.queue.save_reviewed([{"session_id": "s8", "transcript_path": path}])
+    assert report(w, "s8").session == "s8"
+
+
 def test_a_path_resolves_like_an_id() -> None:
     w = make_world()
     path = put(w, long_session())

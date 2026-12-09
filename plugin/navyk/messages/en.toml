@@ -478,7 +478,7 @@ scope_project = "local scope: the project only (taint.local_scope = project)"
 scope_none = "local scope: none, every read outside the project taints a session (taint.local_scope = none)"
 
 [doctor]
-owner_on = "owner code: required for approve, reject, rollback, restore, retry, requeue and apply ({count} valid now). In your own terminal (in VS Code: Terminal, New Terminal) run `navyk code` for a new one."
+owner_on = "owner code: required for approve, reject, rollback, restore, retry, requeue and apply. {count} issued by session starts (`claude -p` too) are valid, so the number does not mean you asked for them. Run `navyk code` in your own terminal (in VS Code: Terminal, New Terminal) to get your own."
 owner_off = "owner code: off, an agent session that can run navyk can approve its own proposals"
 version = "navyk {version}"
 python = "python: {found} (needs {floor} or newer)"
