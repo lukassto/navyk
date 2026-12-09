@@ -23,7 +23,7 @@ def _guard(deps: Deps) -> Err | None:
 
 
 def _start(deps: Deps, args: list[str], project: str, log_name: str) -> Result[None]:
-    command = [deps.runner.python(), "-I", join(deps.plugin_root, "bin", "review.py"), *args]
+    command = [deps.runner.python(), "-B", "-I", join(deps.plugin_root, "bin", "review.py"), *args]
     env = {**deps.env.all(), deps.settings.string("env.project_dir"): project}
     deps.runner.start_detached(
         command,

@@ -160,7 +160,10 @@ def render_hooks(text: str) -> str:
         ),
         "",
         (
-            "Every hook runs `python3 -I` on a thin entry script in `plugin/bin/`. A hook never "
+            "Every hook runs `python3 -B -I` on a thin entry script in `plugin/bin/`. Every entry "
+            "script also sets `sys.dont_write_bytecode` before its first navyk import, so no "
+            "`__pycache__` appears in the installed plugin folder, however the script is started. "
+            "A hook never "
             "fails the session: any error ends in exit code 0, and leaves one line in "
             "`logs/hooks.log` with the hook name and the exception type."
         ),
