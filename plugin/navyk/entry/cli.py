@@ -12,6 +12,7 @@ from navyk.app import (
     curator_dry,
     curator_report,
     doctor,
+    drafts_where,
     fsresult,
     owner,
     queueing,
@@ -63,6 +64,7 @@ def _setup(deps: Deps, out: TextIO) -> Result[None]:
     out.write(deps.catalog.msg(key, path=done.value.path) + "\n")
     if done.value.skills_folder:
         out.write(deps.catalog.msg("skills_folder.created", path=done.value.skills_folder) + "\n")
+    out.write("\n".join(drafts_where.lines(deps)) + "\n")
     out.write(automatic.scope_line(deps) + "\n")
     off = automatic.review_off_line(deps)
     if off:

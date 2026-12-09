@@ -74,6 +74,7 @@ class QueueRow:
     deferred: int = 0  # reviews stopped by a limit or a denial, which cost no attempt
     retry_after: str = ""
     defer_reason: str = ""
+    defer_drafts: str = ""  # the drafts folder in use when the review was deferred
     untrusted_sources: tuple[str, ...] = ()
     local_sources: tuple[str, ...] = ()  # mild: local files outside the project, no taint
 
@@ -101,6 +102,7 @@ class QueueRow:
                 deferred=int(data.get("deferred", 0)),
                 retry_after=str(data.get("retry_after", "")),
                 defer_reason=str(data.get("defer_reason", "")),
+                defer_drafts=str(data.get("defer_drafts", "")),
                 untrusted_sources=tuple(str(s) for s in data.get("untrusted_sources", ())),
                 local_sources=tuple(str(s) for s in data.get("local_sources", ())),
             )
