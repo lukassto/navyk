@@ -14,10 +14,18 @@ The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or b
 
 ## How do I turn things off?
 
-- Stop all background passes without editing anything: create the file `auto-off` in the navyk home.
+- Stop all background passes without editing anything: create the file `auto-off` in the navyk home. `navyk doctor` and `navyk setup` then say `background review: off, the auto-off file exists`.
 - Switch the review off in the config: `[review]` `enabled = false`.
 - No memory writes: `[memory]` `enabled = false`.
 - No evals of new skills: `[policy]` `evals = "off"`.
+
+## How do I change what counts as outside content?
+
+`taint.fetch_commands` lists shell commands that fetch or run something from outside (`curl`, `wget`, `git clone`, `gh`, `ssh`, `npx`, `uvx`, `pnpx`) and taint the session. `taint.mild_commands` lists installs of the project's own dependencies (`npm install`, `pnpm add`, `yarn add`, `pip install`, `uv add`, `uv sync`, `cargo add`, `go get`). They are recorded as `local:install` and do not taint. An install that names a URL or a git address, a global install and a command that also matches `taint.fetch_commands` stay strict. Empty `taint.mild_commands` to make every install taint again. The trade-off is in [what we do not stop](../explanation/what-we-do-not-stop.md).
+
+## How do I tell the retries of a failed review apart?
+
+`review.retry_minutes` is the wait before a session whose review failed is tried again, `review.max_attempts` the number of attempts, `review.deferral_minutes` and `review.max_deferrals` the wait and the cap for limits, denials and a missing login. `review.auth_patterns` lists the output that means `claude` is not logged in.
 
 ## How do I stop the review in the middle of a session?
 
