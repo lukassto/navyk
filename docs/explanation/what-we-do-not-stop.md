@@ -26,7 +26,7 @@ What to do: add the deny rules that `navyk setup` prints for the navyk home (`Re
 
 ## Drafts outside the navyk home
 
-The reviewer cannot write below a `.claude` folder in dontAsk mode, so its drafts live in `~/.local/state/navyk/drafts` (or below `XDG_STATE_HOME`, or `paths.drafts_root`), measured with a real `claude -p` and the same flags: a write below `.claude` was denied and the same write below `state/drafts` succeeded, see [design choices](design-choices.md#drafts-live-outside-the-claude-folder). The deny rules that `navyk setup` prints cover the navyk home, not this folder. Any program of yours can write a draft there. That adds no trust: the writer reads every draft as untrusted input and still needs evidence from the session.
+The reviewer cannot write below a `.claude` folder in dontAsk mode, so its drafts live in `~/.local/state/navyk/drafts` (or below `XDG_STATE_HOME`, or `paths.drafts_root`). No drafts folder ever has a `.claude` component: a `NAVYK_HOME` below it moves the drafts to the state folder default, and a `paths.drafts_root` below it is refused at load. This is measured with a real `claude -p` and the same flags: a write below `.claude` was denied and the same write below `state/drafts` succeeded, see [design choices](design-choices.md#drafts-live-outside-the-claude-folder). The deny rules that `navyk setup` prints cover the navyk home, not this folder. Any program of yours can write a draft there. That adds no trust: the writer reads every draft as untrusted input and still needs evidence from the session.
 
 ## A compromised plugin cache or Python install
 

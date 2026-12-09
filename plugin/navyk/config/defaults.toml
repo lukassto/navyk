@@ -466,7 +466,7 @@ projects_name = "projects"
 drafts_default = ".local/state/navyk/drafts"
 # The same, below XDG_STATE_HOME when that is set.
 drafts_xdg = "navyk/drafts"
-# An absolute path, or one starting with ~/, for the drafts folder. Empty means the rules above. Keep it outside any .claude folder, `navyk doctor` warns otherwise.
+# An absolute path, or one starting with ~/, for the drafts folder. Empty means the rules above. A root below a .claude folder is refused when the config loads.
 drafts_root = ""
 # The folder name that Claude Code protects from writes in dontAsk mode.
 claude_folder = ".claude"
@@ -490,7 +490,7 @@ reviewed = "reviewed.jsonl"
 ledger = "ledger.jsonl"
 # Snapshots taken before changes.
 snapshots = "snapshots"
-# Name of the drafts folder below a navyk home that NAVYK_HOME relocated. Otherwise see paths.drafts_default.
+# Name of the drafts folder below a navyk home that NAVYK_HOME relocated, unless that home is below a .claude folder. Otherwise see paths.drafts_default.
 drafts = "drafts"
 # Session digests for the reviewer.
 digests = "digests"

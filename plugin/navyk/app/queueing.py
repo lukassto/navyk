@@ -10,7 +10,9 @@ from navyk.app import fsresult
 from navyk.app.deps import Deps
 from navyk.app.rulesets import taint_rules
 from navyk.core.codes import ErrorCode
+from navyk.core.failure import DENIED
 from navyk.core.models import QueueRow
+from navyk.core.paths import has_component
 from navyk.core.result import Err, Ok, Result, err
 from navyk.core.transcript import Summary, summarize
 
@@ -94,7 +96,33 @@ def enqueue(deps: Deps, payload: Mapping[str, Any]) -> Result[QueueRow]:
     return Ok(row)
 
 
+def release_moved_denials(deps: Deps) -> None:
+    """Ends the wait of a denied review when its drafts folder changed and is now usable.
+
+    A denial caused by the drafts location must not hold a session back once the location is
+    valid. A limit deferral, and a denial at the folder still in use, keep their wait.
+    """
+    if has_component(deps.paths.drafts, deps.settings.string("paths.claude_folder")):
+        return
+    rows = deps.queue.rows()
+    if not any(_moved(deps, r) for r in rows):
+        return
+    deps.queue.save(
+        [
+            replace(r, retry_after="", defer_reason="", defer_drafts="", deferred=0)
+            if _moved(deps, r)
+            else r
+            for r in rows
+        ]
+    )
+
+
+def _moved(deps: Deps, row: QueueRow) -> bool:
+    return row.defer_reason == DENIED and row.defer_drafts != deps.paths.drafts
+
+
 def next_pending(deps: Deps) -> QueueRow | None:
+    release_moved_denials(deps)
     rows = sorted(deps.queue.rows(), key=lambda r: r.ended_at)
     return next((r for r in rows if _eligible(deps, r)), None)
 
@@ -137,6 +165,7 @@ def defer(deps: Deps, session_id: str, reason: str) -> QueueRow | None:
                 attempts=max(0, old.attempts - 1),
                 deferred=old.deferred + 1,
                 defer_reason=reason,
+                defer_drafts=deps.paths.drafts,
                 retry_after=(deps.clock.now() + wait).replace(microsecond=0).isoformat(),
             )
             found = r
