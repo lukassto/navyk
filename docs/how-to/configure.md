@@ -10,7 +10,7 @@ Set `NAVYK_HOME` to keep all navyk state, including `config.toml`, in another fo
 
 ## Where do the drafts go, and can I move them?
 
-The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or below `XDG_STATE_HOME` when that is set. With `NAVYK_HOME` set they stay in `$NAVYK_HOME/drafts`. Set `paths.drafts_root` to an absolute path or one that starts with `~/` to choose another folder. Keep it outside any `.claude` folder: Claude Code denies every write there in dontAsk mode, so no draft could be saved. `navyk doctor` prints the folder and fails when it is below a `.claude` folder. See [why](../explanation/design-choices.md#drafts-live-outside-the-claude-folder).
+The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or below `XDG_STATE_HOME` when that is set. With `NAVYK_HOME` set they stay in `$NAVYK_HOME/drafts`, unless that path has a `.claude` folder in it: then they go to the state folder default above. Set `paths.drafts_root` to an absolute path or one that starts with `~/` to choose another folder. A root below a `.claude` folder is refused with `E_CONFIG_INVALID`: Claude Code denies every write there in dontAsk mode, so no draft could be saved. `navyk setup` and `navyk doctor` print the drafts folder in use, and warn when the state folder is below `.claude` (the state files are fine there, only the drafts move). See [why](../explanation/design-choices.md#drafts-live-outside-the-claude-folder).
 
 ## How do I turn things off?
 

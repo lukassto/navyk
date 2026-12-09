@@ -73,7 +73,7 @@ navyk requeue --all-since 2026-12-01
 
 This queues again every session reviewed with `no proposals` since that date, whose transcript still exists, up to `review.queue_max`. The whole session is read again. It needs the owner code, respects the pass lock and the off-switch, and writes one `requeue` entry per session to the ledger. `navyk doctor` shows the drafts folder in use and fails when it is below a `.claude` folder.
 
-A review whose output says a write was denied, with no drafts written, is not marked reviewed. It is recorded as `E_REVIEW_DENIED` and tried again later.
+A review whose output says a write was denied, with no drafts written, is not marked reviewed. It is recorded as `E_REVIEW_DENIED` and tried again later. The queue row remembers the drafts folder of the denial. When the folder in use differs later and is outside `.claude`, the wait and the deferral count are cleared and the next pass picks the session up. A limit deferral keeps its wait.
 
 ## How do I find a damaged skill or a stuck proposal?
 

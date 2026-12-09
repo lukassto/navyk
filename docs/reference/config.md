@@ -328,7 +328,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `paths.projects_name` | `"projects"` | Projects folder name below a relocated navyk home. |
 | `paths.drafts_default` | `".local/state/navyk/drafts"` | Where reviewers write their drafts when no drafts_root is set and NAVYK_HOME is not: below the user's home folder. Claude Code denies every write below a folder called .claude in dontAsk mode, so this must stay outside it. |
 | `paths.drafts_xdg` | `"navyk/drafts"` | The same, below XDG_STATE_HOME when that is set. |
-| `paths.drafts_root` | `""` | An absolute path, or one starting with ~/, for the drafts folder. Empty means the rules above. Keep it outside any .claude folder, `navyk doctor` warns otherwise. |
+| `paths.drafts_root` | `""` | An absolute path, or one starting with ~/, for the drafts folder. Empty means the rules above. A root below a .claude folder is refused when the config loads. |
 | `paths.claude_folder` | `".claude"` | The folder name that Claude Code protects from writes in dontAsk mode. |
 | `paths.skills_dir` | `".claude/skills"` | Skills of a project, relative to the project. |
 | `paths.archive_dir` | `".claude/skills-archive"` | Archive of a project, relative to the project. |
@@ -344,7 +344,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `files.reviewed` | `"reviewed.jsonl"` | Sessions already reviewed. |
 | `files.ledger` | `"ledger.jsonl"` | The append-only ledger. |
 | `files.snapshots` | `"snapshots"` | Snapshots taken before changes. |
-| `files.drafts` | `"drafts"` | Name of the drafts folder below a navyk home that NAVYK_HOME relocated. Otherwise see paths.drafts_default. |
+| `files.drafts` | `"drafts"` | Name of the drafts folder below a navyk home that NAVYK_HOME relocated, unless that home is below a .claude folder. Otherwise see paths.drafts_default. |
 | `files.digests` | `"digests"` | Session digests for the reviewer. |
 | `files.staged` | `"staged"` | Proposals waiting for approval. |
 | `files.rule_stats` | `"rule-stats.json"` | Rule votes. |

@@ -8,7 +8,7 @@ from navyk.app import fsresult
 from navyk.app.rulesets import pattern_failure
 from navyk.core.codes import ErrorCode
 from navyk.core.messages import Catalog
-from navyk.core.paths import StatePaths, join, state_paths
+from navyk.core.paths import StatePaths, has_component, join, state_paths
 from navyk.core.pyversion import Version, parse_floor
 from navyk.core.result import Ok, Result, err
 from navyk.core.settings import Settings, merge_settings
@@ -42,30 +42,41 @@ def resolve_projects(env: Environment, defaults: Settings, home: str) -> str:
     return join(env.home(), defaults.string("paths.projects_default"))
 
 
-def resolve_drafts(fs: FileSystem, env: Environment, settings: Settings, home: str) -> str:
+def _state_drafts(env: Environment, s: Settings) -> str:
+    """`$XDG_STATE_HOME/navyk/drafts`, else `~/.local/state/navyk/drafts`."""
+    xdg = env.get(s.string("env.xdg_state"))
+    if xdg and xdg.startswith("/"):
+        return join(xdg, s.string("paths.drafts_xdg"))
+    return join(env.home(), s.string("paths.drafts_default"))
+
+
+def resolve_drafts(fs: FileSystem, env: Environment, settings: Settings, home: str) -> Result[str]:
     """The drafts folder as the reviewer must see it: absolute, symbolic links followed.
 
-    Claude Code denies every write below a `.claude` folder in dontAsk mode, so the default is
-    outside the navyk home. A configured root wins, then an explicit NAVYK_HOME (tests, relocated
-    installs) keeps the drafts below it, then XDG_STATE_HOME, then `~/.local/state`.
+    Claude Code denies every write below a `.claude` folder in dontAsk mode, so no drafts folder
+    may have one. A configured root wins, and one below `.claude` is refused. Then an explicit
+    NAVYK_HOME (tests, relocated installs) keeps the drafts below it unless that is below
+    `.claude`. Otherwise XDG_STATE_HOME, then `~/.local/state`.
     """
     s = settings
     user = env.home()
+    claude = s.string("paths.claude_folder")
     explicit = s.string("paths.drafts_root")
     if explicit:
         expanded = user + explicit[1:] if explicit.startswith("~") else explicit
-        base = expanded if expanded.startswith("/") else join(user, expanded)
-    elif env.get(s.string("env.home")):
-        base = join(home, s.string("files.drafts"))
-    else:
-        xdg = env.get(s.string("env.xdg_state"))
-        base = (
-            join(xdg, s.string("paths.drafts_xdg"))
-            if xdg and xdg.startswith("/")
-            else join(user, s.string("paths.drafts_default"))
-        )
-    # The allow rule and the prompt carry this string, so it must be what the tool sees.
-    return fs.resolve(base)
+        base = fs.resolve(expanded if expanded.startswith("/") else join(user, expanded))
+        if has_component(base, claude):
+            return err(
+                ErrorCode.CONFIG_INVALID,
+                detail=f"paths.drafts_root is below a {claude} folder, writes there are denied",
+            )
+        return Ok(base)
+    if env.get(s.string("env.home")):
+        # The allow rule and the prompt carry this string, so it must be what the tool sees.
+        below = fs.resolve(join(home, s.string("files.drafts")))
+        if not has_component(below, claude):
+            return Ok(below)
+    return Ok(fs.resolve(_state_drafts(env, s)))
 
 
 def load_catalog(fs: FileSystem, plugin_root: str) -> Result[Catalog]:
@@ -81,6 +92,14 @@ def load_catalog(fs: FileSystem, plugin_root: str) -> Result[Catalog]:
 def load_floor(fs: FileSystem, plugin_root: str) -> Result[Version]:
     text = fsresult.read(fs, join(plugin_root, PYTHON_FLOOR))
     return text if not isinstance(text, Ok) else parse_floor(text.value)
+
+
+def _paths(fs: FileSystem, env: Environment, settings: Settings, home: str) -> Result[Loaded]:
+    drafts = resolve_drafts(fs, env, settings, home)
+    if not isinstance(drafts, Ok):
+        return drafts
+    projects = resolve_projects(env, settings, home)
+    return Ok(Loaded(settings, state_paths(home, projects, settings, drafts.value)))
 
 
 def load_config(fs: FileSystem, env: Environment, plugin_root: str) -> Result[Loaded]:
@@ -102,6 +121,4 @@ def load_config(fs: FileSystem, env: Environment, plugin_root: str) -> Result[Lo
     invalid = pattern_failure(merged.value)
     if invalid:
         return invalid
-    projects = resolve_projects(env, merged.value, home)
-    drafts = resolve_drafts(fs, env, merged.value, home)
-    return Ok(Loaded(merged.value, state_paths(home, projects, merged.value, drafts)))
+    return _paths(fs, env, merged.value, home)
