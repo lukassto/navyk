@@ -72,7 +72,7 @@ def test_the_weekly_check_starts_its_clock_then_reminds_and_runs_the_curator() -
     w.clock.advance(days=8)
     message = str(_run(w)["systemMessage"])
     assert "weekly check is due: /navyk:skill-curate and /doctor prompt-audit" in message
-    assert any(command[3] == "curate" for command, _, _ in w.runner.detached)
+    assert any(command[4] == "curate" for command, _, _ in w.runner.detached)
 
 
 def test_the_audit_reminder_can_be_dropped_and_projects_without_skills_are_left_alone() -> None:

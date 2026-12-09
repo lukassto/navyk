@@ -16,7 +16,7 @@ def test_a_review_is_started_detached_with_the_project_in_its_environment() -> N
     row = queue_session(w)
     assert launcher.spawn_review(w.deps, row) == Ok(None)
     [(command, log, detach)] = w.runner.detached
-    assert command == ["python3", "-I", "/plugin/bin/review.py", "run", "s1"]
+    assert command == ["python3", "-B", "-I", "/plugin/bin/review.py", "run", "s1"]
     assert log == "/state/navyk/logs/s1.log"
     assert detach is True
 
@@ -24,7 +24,7 @@ def test_a_review_is_started_detached_with_the_project_in_its_environment() -> N
 def test_the_curator_is_started_the_same_way() -> None:
     w = make_world()
     assert launcher.spawn_curate(w.deps, PROJECT) == Ok(None)
-    assert w.runner.detached[0][0][3:] == ["curate", PROJECT]
+    assert w.runner.detached[0][0][4:] == ["curate", PROJECT]
 
 
 def test_guards_stop_a_start() -> None:
