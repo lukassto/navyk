@@ -27,7 +27,7 @@ release-please keeps `pyproject.toml` and `plugin/.claude-plugin/plugin.json` in
 
 ## Promote next to main
 
-1. Rehearse on `next`: `uv run poe check` passes, the `gate` check is green, and the plugin works when installed from source, see [install navyk](install.md). Also run `navyk explain` by hand on at least one real long session and read its verdict, see [explain a session](explain-a-session.md). No CI job can do this, because it needs a real transcript.
+1. Rehearse on `next`: `uv run poe check` passes, the `gate` check is green, and the plugin works when run from the checkout for one session, see [try the next version](try-next.md). Also run `navyk explain` by hand on at least one real long session and read its verdict, see [explain a session](explain-a-session.md). No CI job can do this, because it needs a real transcript.
 2. Use the pull request that the `promote` workflow opened on Tuesday, or run it by hand, and close and reopen it so the checks start. To open it yourself, append `?template=promote.md` to the compare URL, which loads the promotion template. The title is free, for example `chore: release next`. The `pr-title` check skips this pull request because the title never becomes a commit.
 3. Merge it with Rebase and merge, never Squash. `main` then holds one commit per feature, and release-please builds the changelog and counts the commit types from them.
 
