@@ -10,7 +10,16 @@ from navyk.core.result import Ok, Result, err
 from navyk.ports.errors import PortError
 from navyk.ports.ledger import Entry
 
-_ROLLBACKABLE = ("create", "patch", "write_file", "memory", "archive", "restore")
+_ROLLBACKABLE = (
+    "create",
+    "patch",
+    "write_file",
+    "memory",
+    "archive",
+    "restore",
+    "adopt",
+    "unadopt",
+)
 
 
 def _find(deps: Deps, ledger_id: int) -> Entry | None:

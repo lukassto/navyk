@@ -221,6 +221,12 @@ settle_seconds = 600
 index_batch_max = 500
 # Seconds the index waits for another process that holds its file, so the SessionEnd hook stays short.
 timeout_seconds = 5
+# Passages shown on each side of a hit by `navyk recall show --around`, or after the first one without it, when --window is not given.
+show_window = 2
+# Most passages --window may ask for on each side.
+show_window_max = 8
+# Longest passage `navyk recall show` prints, in characters. The rest is cut.
+show_passage_chars = 1200
 # What replaces a secret in stored text.
 redaction_mark = "[redacted]"
 # Secrets, as regular expressions, matched without regard to case. Recall takes them out of text before it is stored, and the writer refuses a proposal that holds one. A net for the obvious ones: others pass.
@@ -236,6 +242,20 @@ redact_patterns = [
   '\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}',
   '\b\w*(?:password|passwd|passphrase|secret|token|key)\b(?:\s+is)?\W{1,5}(?:[0-9a-f]{24,}|[A-Za-z0-9+/_=-]{24,})',
 ]
+
+[audit]
+# The user-level skills folder that `navyk audit` reads when no path is given, next to the project's own. `~` is the home folder.
+user_folder = "~/.claude/skills"
+# Most files of one skill that the audit reads. A skill with more is reported as not fully scanned.
+max_files = 200
+# Largest file the audit reads, in bytes. A larger one is reported as not scanned.
+max_file_bytes = 200000
+# Longest skill name the audit prints, in characters.
+name_chars = 80
+
+[learn]
+# Slash command names that count as the owner asking to learn. The arguments of such a command are the owner's request.
+command_names = ["navyk:learn"]
 
 [logs]
 # Bytes one live log file may reach before it rotates (hooks.log, problems.jsonl).

@@ -85,6 +85,14 @@ Expected failures are returned as a result with one of these stable codes. They 
 | `E_RECALL_INDEX` | The recall index could not be used: {detail}. | Check that recall.db in the navyk home is readable and that no other process holds it. `navyk recall forget` removes it and the next index run builds it again. |
 | `E_RECALL_NO_TEXT` | The session has no text of the owner or of Claude to index. | Nothing to do. Sessions of only tool calls are left out on purpose. |
 | `E_RECALL_REVIEW_SESSION` | The session is a background pass of navyk. | Nothing to do. Review and curation runs are never indexed. |
+| `E_RECALL_SESSION` | No stored session {session} in the recall index. | Use the session id exactly as `navyk recall <words>` prints it. To search for words that start with show, put another word before it. |
+| `E_RECALL_AROUND` | {around} is not a passage of session {session}, which has {total} passage(s). | Use the passage number of a search result, or the hit id written as session#number. |
+| `E_SKILL_MANAGED` | The skill {name} has an origin key already. | Only a hand-written skill without an origin key can be adopted. A skill with origin navyk is managed already. |
+| `E_SKILL_NOT_ADOPTED` | The skill {name} was not adopted by `navyk adopt`. | Only an adopted skill can be released. A skill that navyk made is archived by the curator instead. |
+| `E_SKILL_SYMLINK` | The skill folder {name} is a symbolic link, or leads out of the skills folder. | navyk never changes a skill through a link. Replace the link with a real folder first. |
+| `E_AUDIT_PATH` | {path} is not a folder. | Pass a skills folder, or one skill folder that holds a SKILL.md. |
+| `E_AUDIT_FINDINGS` | {count} skill(s) have error-level findings. | The codes above name the kind of finding, never the text. The audit is advisory and changed nothing. |
+| `E_LEARN_SESSION` | No transcript of session {session} was found for this project. | Pass the id of the current session. The learn skill passes it for you. |
 | `E_EXPLAIN_NOT_FOUND` | No transcript found for {session}. | Pass a session id from the Claude Code projects folder, or the path of a transcript in it. |
 | `E_EXPLAIN_OUTSIDE` | {path} is not inside the Claude Code projects folder. | Only transcripts that Claude Code keeps in its projects folder are explained. |
 | `E_LOG_SINCE` | {since} is not a date or a span. | Write `today`, a span like `7d`, or a date like `2026-12-01`, for example `navyk log --since 7d`. |

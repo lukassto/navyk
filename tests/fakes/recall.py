@@ -4,8 +4,10 @@
 from navyk.core.recall import (
     RecallDoc,
     RecallHit,
+    RecallPassage,
     RecallQuery,
     RecallStats,
+    RecallWindow,
     make_snippet,
     occurrences,
     project_matches,
@@ -41,19 +43,33 @@ class MemoryRecall:
             best = self._best(doc, query)
             if best:
                 snippet = make_snippet(best[1], query.terms, WORDS)
-                hit = RecallHit(doc.session_id, doc.project, doc.day, snippet, doc.tainted)
+                hit = RecallHit(doc.session_id, doc.project, doc.day, snippet, doc.tainted, best[2])
                 scored.append((best[0], hit))
         scored.sort(key=lambda row: -row[0])
         return [hit for _, hit in scored][: query.limit]
 
     @staticmethod
-    def _best(doc: RecallDoc, query: RecallQuery) -> tuple[int, str] | None:
+    def _best(doc: RecallDoc, query: RecallQuery) -> tuple[int, str, int] | None:
         found = [
-            (occurrences(p.text, query.terms), p.text)
-            for p in doc.passages
+            (occurrences(p.text, query.terms), p.text, number)
+            for number, p in enumerate(doc.passages, start=1)
             if all(t in p.text.casefold() for t in query.terms)
         ]
         return max(found, default=None, key=lambda row: row[0])
+
+    def window(self, session_id: str, first: int, last: int) -> RecallWindow | None:
+        self._check()
+        doc = self.docs.get(session_id)
+        if doc is None:
+            return None
+        shown = tuple(
+            RecallPassage(number, p.role, p.text)
+            for number, p in enumerate(doc.passages, start=1)
+            if first <= number <= last
+        )
+        return RecallWindow(
+            doc.session_id, doc.project, doc.day, doc.tainted, len(doc.passages), shown
+        )
 
     def forget(self, project: str) -> int:
         self._check()

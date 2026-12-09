@@ -58,6 +58,26 @@ class RecallHit:
     day: str
     snippet: str  # with MARK_OPEN and MARK_CLOSE around the matched words
     tainted: bool
+    passage: int = 0  # 1-based position of the matching passage in its session, 0 when unknown
+
+
+@dataclass(frozen=True)
+class RecallPassage:
+    number: int  # 1-based position in the session
+    role: str
+    text: str
+
+
+@dataclass(frozen=True)
+class RecallWindow:
+    """A run of the stored passages of one session, for browsing around a hit."""
+
+    session_id: str
+    project: str
+    day: str
+    tainted: bool
+    total: int
+    passages: tuple[RecallPassage, ...]
 
 
 @dataclass(frozen=True)
@@ -152,3 +172,18 @@ def make_snippet(text: str, terms: tuple[str, ...], words: int) -> str:
     head = ELLIPSIS + " " if start > 0 else ""
     tail = " " + ELLIPSIS if start + words < len(parts) else ""
     return head + body + tail
+
+
+def window_bounds(total: int, around: int | None, size: int) -> tuple[int, int]:
+    """First and last passage number to show: `size` on each side of `around`, else the start."""
+    if around is None:
+        return 1, min(total, 2 * size + 1)
+    return max(around - size, 1), min(around + size, total)
+
+
+def parse_around(text: str, session: str) -> int | None:
+    """A passage number, or a hit id written as `session#number`. None when it is neither."""
+    head, sep, tail = text.rpartition("#")
+    if sep and head != session:
+        return None
+    return int(tail) if tail.isascii() and tail.isdigit() and int(tail) > 0 else None

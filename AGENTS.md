@@ -10,7 +10,7 @@ navyk is a Claude Code plugin that lets the agent learn skills safely. After a n
 
 - `plugin/`: the installable plugin, which is the folder the marketplace entry points to.
   - `.claude-plugin/plugin.json`: the manifest and the single source of the version.
-  - `hooks/hooks.json`, `skills/` (`skill-review`, `skill-curate`, `setup`, `approve`, `recall`), `agents/` (`skill-reviewer`, `skill-curator`): what Claude Code loads.
+  - `hooks/hooks.json`, `skills/` (`skill-review`, `skill-curate`, `setup`, `approve`, `recall`, `learn`), `agents/` (`skill-reviewer`, `skill-curator`): what Claude Code loads.
   - `bin/`: thin entry scripts. They parse nothing and hold no logic: they put `plugin/` on the import path and call into `navyk.entry`.
   - `navyk/`: the Python package, standard library only, in layers: `core` (pure rules and models), `ports` (one `Protocol` per module), `app` (services that take a `Deps` object of ports), `adapters` (the real ports), `entry` (hooks and command line, the composition root). `navyk/config/defaults.toml` holds configuration, `navyk/messages/en.toml` the user-visible text and the error codes.
 - `tests/`: mirrors `plugin/navyk/`. `tests/fakes/` has a fake for every port, `tests/scripts/` tests the repository checks.

@@ -21,6 +21,7 @@ class Shown:
     tainted: bool
     snippet: str
     withheld: bool
+    passage: int = 0
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,7 @@ def search(
                 hit.tainted,
                 body,
                 checked.withheld,
+                hit.passage,
             )
         )
     return Ok(Found(tuple(shown), fts5))
