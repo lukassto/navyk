@@ -38,6 +38,21 @@ def test_release_please_does_not_list_the_lockfile() -> None:
     assert "uv-lock" in docs
 
 
+def test_promote_workflow_only_opens_the_weekly_pull_request() -> None:
+    text = (ROOT / ".github/workflows/promote.yml").read_text(encoding="utf-8")
+    assert 'cron: "0 7 * * 2"' in text
+    assert "workflow_dispatch:" in text
+    assert "\npermissions: {}\n" in text
+    assert "contents: read" in text
+    assert "pull-requests: write" in text
+    assert "contents: write" not in text
+    for forbidden in ("pr merge", "--auto", "pr review", "pr ready", "git push", "--approve"):
+        assert forbidden not in text
+    docs = (ROOT / "docs/how-to/release.md").read_text(encoding="utf-8")
+    assert "promote" in docs
+    assert "gh workflow run promote.yml --ref main" in docs
+
+
 def test_a_manifest_without_a_string_version_is_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

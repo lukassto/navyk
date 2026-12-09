@@ -1,0 +1,70 @@
+name: promote
+
+# The weekly release train. Every Tuesday this opens the pull request that moves `next` into
+# `main`, when `next` has commits that `main` lacks and no pull request for that pair is open.
+# It only opens the pull request: it never merges, never enables auto-merge, never approves and
+# never pushes. The maintainer runs the checks, merges with Rebase and merge and cuts the release,
+# see docs/how-to/release.md. A hotfix does not wait for Tuesday: run this workflow by hand after
+# the fix is on `next`.
+
+on:
+  schedule:
+    - cron: "0 7 * * 2"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Open the promotion pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git fetch --quiet origin main next
+          ahead=$(git rev-list --count origin/main..origin/next)
+          if [ "$ahead" = "0" ]; then
+            echo "next has nothing that main lacks, no promotion needed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          existing=$(gh pr list --base main --head next --state open --json number,isDraft \
+            --jq '.[0] | if . == null then "" else "\(.number) \(.isDraft)" end')
+          if [ -n "$existing" ]; then
+            number=${existing% *}
+            if [ "${existing#* }" = "true" ]; then
+              echo "A draft promotion pull request (#$number) exists. Nothing was opened. Mark it ready or close it." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Promotion pull request #$number is already open." | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          # The template comes from next, so the body matches the branch that is being promoted.
+          # Commit subjects are data: they go into a file, never into a command.
+          counts=$(git log --no-merges --format=%s origin/main..origin/next \
+            | sed -E -e 's/^([a-z]+)(\([^)]*\))?!?:.*/\1/' -e t -e 's/.*/other/' \
+            | sort | uniq -c | sort -rn | awk '{printf "%s%s %s", (NR > 1 ? ", " : ""), $1, $2}')
+          {
+            echo "## Release candidate"
+            echo
+            echo "Weekly promotion: $ahead commits on next that main lacks ($counts)."
+            echo
+            git log --no-merges --format='- %s' origin/main..origin/next
+            echo
+            git show origin/next:.github/PULL_REQUEST_TEMPLATE/promote.md | sed -n '/^## Release criteria/,$p'
+          } > "$RUNNER_TEMP/body.md"
+          url=$(gh pr create --base main --head next --title "chore: release next" --body-file "$RUNNER_TEMP/body.md")
+          echo "Opened $url ($ahead commits)." | tee -a "$GITHUB_STEP_SUMMARY"
