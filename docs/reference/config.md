@@ -198,7 +198,10 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `digest.assistant_chars` | `1200` | Characters kept of one assistant message. |
 | `digest.tool_input_chars` | `300` | Characters kept of one tool input. |
 | `digest.error_chars` | `500` | Characters kept of one tool error. |
-| `digest.max_chars` | `90000` | Size of the whole digest. The middle of a session goes first. |
+| `digest.max_chars` | `90000` | Size of the whole digest. Assistant and tool lines go first, from the middle. Every owner turn of the pass stays. |
+| `digest.owner_share_percent` | `60` | Share of max_chars (percent) kept free for the owner's turns. They may use more when the other lines need less. |
+| `digest.user_floor_chars` | `300` | When the owner's turns do not fit even then, each is cut evenly, but never below this many characters. |
+| `digest.summary_prefix` | `"This session is being continued from a previous conversation"` | A user entry that starts with this text is a summary the model wrote after a context compaction, not the owner's words. The key isCompactSummary marks it too. |
 | `digest.skills_max_chars` | `60000` | Room in the digest for the current text of agent-made skills, which a patch or an archive needs the pass to have been shown. A skill that does not fit cannot be changed by that pass. |
 | `digest.subagent_lines` | `60` | Lines of subagent work (their tool calls and answers) kept in the digest, newest first to stay. |
 

@@ -8,9 +8,8 @@ from typing import Any
 
 from navyk.core.models import QueueRow
 from navyk.core.scan import neutralize
-from navyk.core.transcript import Entry, blocks
+from navyk.core.transcript import Entry, blocks, is_summary
 
-_KEEP_HEAD = 4
 NEWLINE_MARK = " \u23ce "
 _EDIT_CLIP = 120
 
@@ -22,6 +21,9 @@ class DigestLimits:
     tool_input: int
     error: int
     max_chars: int
+    owner_share: int = 60
+    user_floor: int = 300
+    summary_prefix: str = ""
 
 
 def flat(text: str) -> str:
@@ -62,6 +64,8 @@ def _result_text(block: dict[str, Any]) -> str:
 def _line(role: object, block: dict[str, Any], limits: DigestLimits) -> str | None:
     kind = block.get("type")
     text = str(block.get("text") or "")
+    if role == "summary" and kind == "text":
+        return f"[summary of earlier work, {len(text)} chars]"
     if role == "user" and kind == "text" and not text.startswith("<"):
         return f"USER: {clip(text, limits.user)}"
     if role == "user" and kind == "tool_result" and block.get("is_error"):
@@ -93,6 +97,9 @@ def lines_of(
     for entry in parsed:
         # An isMeta user turn (an injected skill body, a command expansion) is not the owner's.
         role = "meta" if entry.get("isMeta") else entry["type"]
+        if is_summary(entry, limits.summary_prefix):
+            # Written by the model after a compaction: not the owner's words, and long.
+            role = "summary"
         for block in blocks(entry):
             index += block.get("type") == "tool_use"
             if take_calls and index > skip_calls + take_calls:
@@ -125,29 +132,13 @@ def sub_lines(subagents: list[Entry], limits: DigestLimits, keep: int) -> list[s
     return out[-keep:] if keep > 0 else []
 
 
-def fit(lines: list[str], max_chars: int) -> list[str]:
-    """Keeps the opening and as much of the end as fits. The middle goes first."""
-    if sum(len(x) + 1 for x in lines) <= max_chars:
-        return lines
-    head = lines[:_KEEP_HEAD]
-    budget = max_chars - sum(len(x) + 1 for x in head) - 80
-    tail: list[str] = []
-    for line in reversed(lines[_KEEP_HEAD:]):
-        if budget < len(line) + 1:
-            break
-        tail.append(line)
-        budget -= len(line) + 1
-    tail.reverse()
-    omitted = len(lines) - len(head) - len(tail)
-    return [*head, f"[... {omitted} earlier entries omitted to fit the digest ...]", *tail]
-
-
 def render(
     row: QueueRow,
     body: list[str],
     overview: list[str],
     data_notice: str,
     skill_texts: tuple[str, ...] = (),
+    owners_note: str = "",
 ) -> str:
     """The digest text. Hidden characters are made visible, so they cannot steer the reviewer."""
     token = hashlib.sha256("\n".join(body).encode()).hexdigest()[:16]
@@ -156,6 +147,7 @@ def render(
         f"- title: {flat(row.title) or '-'}",
         f"- project: {flat(row.project)}",
         f"- tool calls: {row.tool_calls}",
+        *([f"- {owners_note}"] if owners_note else []),
         f"- untrusted input: {', '.join(row.untrusted_sources) or 'none'}",
         f"- {data_notice}",
         "",

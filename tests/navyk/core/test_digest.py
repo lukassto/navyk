@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-from navyk.core.digest import DigestLimits, clip, fit, lines_of, render
+from navyk.core.digest import DigestLimits, clip, lines_of, render
+from navyk.core.digest_fit import fit
 from navyk.core.models import QueueRow
 from navyk.core.transcript import entries
 from tests.fakes.transcripts import Transcript
@@ -42,13 +43,13 @@ def test_reviewed_part_is_skipped_but_the_opening_stays() -> None:
     assert "TOOL Bash: one" not in lines
 
 
-def test_fit_keeps_head_and_tail() -> None:
-    lines = [f"line {n:03d}" for n in range(100)]
-    fitted = fit(lines, 300)
-    assert fitted[:4] == lines[:4]
+def test_fit_keeps_head_and_tail_when_there_are_no_owner_turns() -> None:
+    lines = [f"TOOL line {n:03d}" for n in range(100)]
+    fitted = fit(lines, 400).lines
+    assert fitted[0].startswith("[... ")  # the tail has priority over the opening
     assert fitted[-1] == lines[-1]
-    assert any("earlier entries omitted" in x for x in fitted)
-    assert fit(lines[:3], 1000) == lines[:3]
+    assert any("entries omitted" in x for x in fitted)
+    assert fit(lines[:3], 1000).lines == lines[:3]
 
 
 def test_render_neutralizes_hidden_characters() -> None:

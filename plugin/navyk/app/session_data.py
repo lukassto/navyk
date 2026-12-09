@@ -9,6 +9,7 @@ from navyk.app.deps import Deps
 from navyk.app.rulesets import digest_limits, taint_rules
 from navyk.app.seen import shown_skills
 from navyk.core import digest
+from navyk.core.digest_fit import fit
 from navyk.core.models import QueueRow, SessionFacts
 from navyk.core.result import Ok, Result
 from navyk.core.transcript import build_facts, entries
@@ -43,16 +44,19 @@ def load(deps: Deps, row: QueueRow, overview: list[str]) -> Result[SessionData]:
     rules = taint_rules(
         deps.settings, row.project, deps.env.home(), resolve=deps.fs.resolve, raw=(row.cwd,)
     )
-    facts = build_facts(parsed, rules, subs.entries, subs.lost)
     limits = digest_limits(deps.settings)
+    facts = build_facts(parsed, rules, subs.entries, subs.lost, limits.summary_prefix)
     total = digest.count_calls(parsed)
     take = deps.settings.number("review.pass_tool_calls")
     covered = min(total, row.reviewed_tool_calls + take)
     window = digest.lines_of(parsed, limits, row.reviewed_tool_calls, take)
     window += digest.sub_lines(subs.entries, limits, deps.settings.number("digest.subagent_lines"))
-    body = digest.fit(window, limits.max_chars)
+    fitted = fit(window, limits.max_chars, limits.owner_share, limits.user_floor)
     notice = deps.catalog.msg("digest.data_notice")
     shown = shown_skills(deps, row.project)
     marked = replace(row, untrusted_sources=facts.untrusted)
-    text = digest.render(marked, body, overview, notice, shown.lines)
+    owners = deps.catalog.msg(
+        "digest.owner_turns", count=fitted.owner_turns, clipped=fitted.owner_clipped
+    )
+    text = digest.render(marked, fitted.lines, overview, notice, shown.lines, owners)
     return Ok(SessionData(row, facts, text, shown.seals or {}, covered, total))
