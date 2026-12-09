@@ -51,14 +51,14 @@ def _case_files(skill_dir: str, cases: tuple[EvalCase, ...]) -> list[FileWrite]:
 def _lint(deps: Deps, name: str, skill_md: str, files: list[str]) -> Err | None:
     errors = [
         str(f)
-        for f in lint_skill(name, skill_md, files, lint_limits(deps.settings))
+        for f in lint_skill(name, skill_md, files, lint_limits(deps.settings, deps.catalog))
         if f.level == "error"
     ]
     return err(ErrorCode.LINT_FAILED, detail="; ".join(errors)) if errors else None
 
 
 def _warnings(deps: Deps, name: str, skill_md: str, files: list[str]) -> tuple[str, ...]:
-    found = lint_skill(name, skill_md, files, lint_limits(deps.settings))
+    found = lint_skill(name, skill_md, files, lint_limits(deps.settings, deps.catalog))
     return tuple(str(f) for f in found if f.level == "warn")
 
 

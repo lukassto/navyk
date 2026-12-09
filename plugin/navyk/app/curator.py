@@ -2,6 +2,7 @@
 """The curator: a deterministic archive pass, then a model pass that merges overlapping skills."""
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from navyk.app import drafts as drafts_service
 from navyk.app import fsresult, lock
@@ -16,7 +17,7 @@ from navyk.app.rulesets import curator_rules
 from navyk.app.seen import Shown, shown_skills
 from navyk.app.skill_plan import prepare_archive
 from navyk.core.codes import ErrorCode
-from navyk.core.curate import managed, plan
+from navyk.core.curate import Action, managed, plan
 from navyk.core.lint import flat_file
 from navyk.core.models import CLEAN, TAINTED, Provenance, SkillInfo
 from navyk.core.paths import join, slug
@@ -24,28 +25,79 @@ from navyk.core.result import Err, Ok, Result, err
 from navyk.ports.reviewer import ReviewRequest
 
 
-def archive_pass(deps: Deps, project: str) -> list[str]:
-    """Archives agent-made skills idle for long enough and reports the stale ones."""
+@dataclass(frozen=True)
+class ArchiveRun:
+    """What the deterministic pass did, or in a dry run would do. Names only."""
+
+    seen: int
+    archived: tuple[str, ...]
+    stale: tuple[str, ...]
+    review: tuple[str, ...]
+    lines: tuple[str, ...]
+
+
+# Reason codes of the catalog, one per kind of action.
+REASONS = {
+    "archive": "curator.reason_idle",
+    "stale": "curator.reason_stale",
+    "review": "curator.reason_patched",
+}
+_WOULD = {
+    "archive": "curator.would_archive",
+    "stale": "curator.would_stale",
+    "review": "curator.would_review",
+}
+
+
+def run_archive(deps: Deps, project: str, *, dry_run: bool = False) -> ArchiveRun:
+    """Archives agent-made skills idle for long enough, reports stale ones, flags patched ones.
+
+    A dry run takes the same decisions, with the same plans, and writes nothing.
+    """
     skills, starts = with_usage(deps, project, list_skills(deps, project))
     actions = plan(skills, deps.clock.now().date(), curator_rules(deps.settings), starts)
     lines: list[str] = []
+    names: dict[str, list[str]] = {"archive": [], "stale": [], "review": []}
     for action in actions:
         name = action.skill.name
         if action.kind == "archive":
             planned = prepare_archive(deps, project, name)
-            if isinstance(planned, Ok):
+            if not isinstance(planned, Ok):
+                continue
+            if not dry_run:
                 commit(deps, planned.value, CommitMeta(project, Provenance(source="curator")))
-                lines.append(
-                    deps.catalog.msg(
-                        "curator.archived",
-                        name=name,
-                        days=action.idle_days,
-                        sessions=action.idle_sessions,
-                    )
-                )
-        else:
-            lines.append(deps.catalog.msg("curator.stale", name=name, days=action.idle_days))
-    return lines
+        names[action.kind].append(name)
+        lines.append(_line(deps, action, dry_run=dry_run))
+    return ArchiveRun(
+        sum(1 for s in skills if not s.flat),
+        tuple(names["archive"]),
+        tuple(names["stale"]),
+        tuple(names["review"]),
+        tuple(lines),
+    )
+
+
+def _line(deps: Deps, action: Action, *, dry_run: bool) -> str:
+    msg, name = deps.catalog.msg, action.skill.name
+    if dry_run:
+        return msg(_WOULD[action.kind], name=name, reason=msg(REASONS[action.kind]))
+    if action.kind == "archive":
+        return msg(
+            "curator.archived", name=name, days=action.idle_days, sessions=action.idle_sessions
+        )
+    if action.kind == "review":
+        return msg("curator.review", name=name, patches=action.skill.patches)
+    return msg("curator.stale", name=name, days=action.idle_days)
+
+
+def archive_pass(deps: Deps, project: str) -> list[str]:
+    """The lines of one deterministic pass."""
+    return list(run_archive(deps, project).lines)
+
+
+def _again(skill: SkillInfo) -> str:
+    value = skill.reused_after_patch
+    return "-" if value is None else "yes" if value else "no"
 
 
 def _library(deps: Deps, skills: list[SkillInfo]) -> str:
@@ -60,7 +112,9 @@ def inventory_text(deps: Deps, project: str, shown: Shown | None = None) -> str:
     rows = [
         f"- {s.name} | origin={s.origin or 'hand-written'} | provenance={s.provenance} "
         f"| uses={s.uses} "
-        f"| last_used={s.last_used or '-'} | pinned={s.pinned} | locked={s.locked}"
+        f"| last_used={s.last_used or '-'} | pinned={s.pinned} | locked={s.locked} "
+        f"| recent_uses={s.recent_uses} | patches={s.patches} "
+        f"| reused_after_patch={_again(s)}"
         for s in skills
         if not s.flat
     ]

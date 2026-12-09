@@ -35,10 +35,15 @@ def _common(deps: Deps, drafts: str) -> dict[str, str]:
     }
 
 
+def _rules(deps: Deps, key: str) -> str:
+    return deps.catalog.msg(key)
+
+
 def review_prompt(deps: Deps, row: QueueRow, digest_path: str, drafts: str) -> str:
     return deps.catalog.msg(
         "prompt.review",
         **_common(deps, drafts),
+        rules=_rules(deps, "prompt.review_rules"),
         session=row.session_id,
         project=row.project,
         digest=digest_path,
@@ -51,6 +56,7 @@ def curate_prompt(deps: Deps, project: str, inventory_path: str, drafts: str) ->
     return deps.catalog.msg(
         "prompt.curate",
         **_common(deps, drafts),
+        rules=_rules(deps, "prompt.curate_rules"),
         project=project,
         inventory=inventory_path,
         skill_file=join(deps.plugin_root, "skills", "skill-curate", "SKILL.md"),

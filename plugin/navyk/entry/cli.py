@@ -6,7 +6,18 @@ import sys
 from collections.abc import Callable
 from typing import TextIO
 
-from navyk.app import automatic, curator, doctor, fsresult, owner, queueing, seen, staging
+from navyk.app import (
+    automatic,
+    curator,
+    curator_dry,
+    curator_report,
+    doctor,
+    fsresult,
+    owner,
+    queueing,
+    seen,
+    staging,
+)
 from navyk.app import drafts as drafts_service
 from navyk.app.deps import Deps
 from navyk.app.inventory import list_skills, overview
@@ -117,8 +128,12 @@ def _inventory(deps: Deps, out: TextIO) -> Result[None]:
     return Ok(None)
 
 
-def _apply_curator(deps: Deps, out: TextIO) -> Result[None]:
-    count = curator.apply_curator_drafts(deps, queueing.project_of(deps, {}))
+def _apply_curator(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
+    project = queueing.project_of(deps, {})
+    if args.dry_run:
+        out.writelines(line + "\n" for line in curator_dry.dry_run(deps, project))
+        return Ok(None)
+    count = curator_report.apply_by_hand(deps, project)
     out.write(deps.catalog.msg("cli.judged", count=count) + "\n")
     return Ok(None)
 
@@ -221,7 +236,6 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
         ("queue", _queue),
         ("staged", _staged),
         ("inventory", _inventory),
-        ("apply-curator", _apply_curator),
         ("curated", _curated),
     )
     for name, handler in plain:
@@ -230,6 +244,8 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
     for name, session_handler in (("digest", _digest), ("apply", _apply)):
         sub.add_parser(name).add_argument("session")
         table[name] = session_handler
+    sub.add_parser("apply-curator").add_argument("--dry-run", action="store_true")
+    table["apply-curator"] = _apply_curator
     sub.add_parser("approve").add_argument("id")
     sub.choices["approve"].add_argument("--show", action="store_true")
     table["approve"] = _approve
@@ -262,6 +278,8 @@ def _parser() -> tuple[argparse.ArgumentParser, dict[str, Command]]:
 def _owner_gate(deps: Deps, args: argparse.Namespace) -> Err | None:
     """One place for every command that decides on staged items or changes history."""
     if args.command not in _OWNER_ONLY or getattr(args, "show", False):
+        return None
+    if getattr(args, "dry_run", False):  # a dry run reads only
         return None
     proof = owner.require(deps, args.code)
     return proof if isinstance(proof, Err) else None

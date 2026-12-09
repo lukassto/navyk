@@ -77,6 +77,7 @@ def test_text_and_json_output() -> None:
     assert document["pass"] == {
         "auto_archive": True,
         "archive": ["unused"],
+        "review": [],
         "report_stale": ["mine", "pinned-one"],
     }
     assert document["skills"][0]["name"] == "fresh"

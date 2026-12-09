@@ -7,7 +7,7 @@ from dataclasses import asdict
 from navyk.app.pipeline import Outcome
 from navyk.app.skills_view import Survey
 from navyk.core.messages import Catalog
-from navyk.core.skillview import ACTIVE, AGENT_MADE, ARCHIVE_NEXT, STALE, SkillRow
+from navyk.core.skillview import ACTIVE, AGENT_MADE, ARCHIVE_NEXT, REVIEW, STALE, SkillRow
 
 
 def outcome_line(catalog: Catalog, outcome: Outcome) -> str:
@@ -23,6 +23,7 @@ _STATUS = {
     ACTIVE: "skills.status_active",
     STALE: "skills.status_stale",
     ARCHIVE_NEXT: "skills.status_archive",
+    REVIEW: "skills.status_review",
 }
 _HELD = {
     "hand-written": "skills.held_hand_written",
@@ -34,7 +35,22 @@ _HELD = {
 }
 
 
-def _row_line(catalog: Catalog, row: SkillRow) -> str:
+def _signals(catalog: Catalog, row: SkillRow, window: int) -> str:
+    """Last use, uses in the window and, for a patched skill, whether it was used again since."""
+    msg = catalog.msg
+    text = msg(
+        "skills.signals",
+        last=row.last_used or msg("skills.signals_never"),
+        recent=row.recent_uses,
+        window=window,
+    )
+    if row.patches:
+        again = msg("skills.again_yes" if row.reused_after_patch else "skills.again_no")
+        text += msg("skills.signals_patched", patches=row.patches, again=again)
+    return text
+
+
+def _row_line(catalog: Catalog, row: SkillRow, window: int) -> str:
     msg = catalog.msg
     flags = [
         msg(k) for k, on in (("skills.pinned", row.pinned), ("skills.locked", row.locked)) if on
@@ -53,7 +69,7 @@ def _row_line(catalog: Catalog, row: SkillRow) -> str:
         uses=row.uses,
         idle=idle,
         held=msg("skills.held", reason=msg(_HELD[row.held_by])) if row.held_by else "",
-    )
+    ) + _signals(catalog, row, window)
 
 
 def skills_text(catalog: Catalog, survey: Survey) -> str:
@@ -64,7 +80,7 @@ def skills_text(catalog: Catalog, survey: Survey) -> str:
     ]
     if not survey.rows and not flagged:
         return catalog.msg("skills.none") + "\n"
-    lines = [_row_line(catalog, row) for row in survey.rows]
+    lines = [_row_line(catalog, row, survey.window_days) for row in survey.rows]
     lines.append(
         catalog.msg(
             "skills.summary",
@@ -72,6 +88,14 @@ def skills_text(catalog: Catalog, survey: Survey) -> str:
             stale=len(survey.would_report),
         )
     )
+    if survey.would_review:
+        lines.append(
+            catalog.msg(
+                "skills.summary_review",
+                review=len(survey.would_review),
+                names=", ".join(survey.would_review),
+            )
+        )
     if not survey.auto_archive:
         lines.append(catalog.msg("skills.summary_off"))
     lines.extend(flagged)
@@ -88,6 +112,7 @@ def skills_json(survey: Survey, project: str) -> str:
         "pass": {
             "auto_archive": survey.auto_archive,
             "archive": list(survey.would_archive),
+            "review": list(survey.would_review),
             "report_stale": list(survey.would_report),
         },
     }

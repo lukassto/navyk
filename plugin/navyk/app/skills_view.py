@@ -7,7 +7,7 @@ from navyk.app import skill_health
 from navyk.app.deps import Deps
 from navyk.app.inventory import list_skills, with_usage
 from navyk.app.rulesets import curator_rules
-from navyk.core.skillview import ARCHIVE_NEXT, STALE, SkillRow, row_of
+from navyk.core.skillview import ARCHIVE_NEXT, REVIEW, STALE, SkillRow, row_of
 
 
 @dataclass(frozen=True)
@@ -16,10 +16,15 @@ class Survey:
     auto_archive: bool
     damaged: tuple[tuple[str, str], ...] = ()  # (skill, reason)
     stuck: tuple[str, ...] = ()  # skills with a proposal that waits too long
+    window_days: int = 0  # `curator.usage_window_days`, for the use signal
 
     @property
     def would_archive(self) -> tuple[str, ...]:
         return tuple(r.name for r in self.rows if r.status == ARCHIVE_NEXT)
+
+    @property
+    def would_review(self) -> tuple[str, ...]:
+        return tuple(r.name for r in self.rows if r.status == REVIEW)
 
     @property
     def would_report(self) -> tuple[str, ...]:
@@ -37,4 +42,5 @@ def survey(deps: Deps, project: str) -> Survey:
         rules.auto_archive,
         skill_health.damaged(deps, project),
         skill_health.stuck(deps, project),
+        deps.settings.number("curator.usage_window_days"),
     )

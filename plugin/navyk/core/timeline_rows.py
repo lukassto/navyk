@@ -44,9 +44,36 @@ def _text(row: Mapping[str, Any], name: str) -> str:
     return neutral(row.get(name, ""))
 
 
+def _names(row: Mapping[str, Any], *keys: str) -> str:
+    """Skill names of a curator row, neutralised. Only names, never free text."""
+    names = [str(n) for key in keys if isinstance(row.get(key), list) for n in row[key]]
+    return neutral(", ".join(names)) if names else "-"
+
+
+def _listed(row: Mapping[str, Any], key: str) -> str:
+    value = row.get(key)
+    return str(len(value)) if isinstance(value, list) else "-"
+
+
+def _curate(row: Mapping[str, Any]) -> tuple[str, str, dict[str, str]]:
+    return (
+        CHANGE,
+        "timeline.curate",
+        {
+            "seen": count(row.get("seen")),
+            "archived": _listed(row, "archived"),
+            "merged": _listed(row, "merged"),
+            "flagged": _listed(row, "review"),
+            "kept": count(row.get("kept")),
+            "names": _names(row, "archived", "merged"),
+        },
+    )
+
+
 def _special(action: str, row: Mapping[str, Any], label: str) -> tuple[str, str, dict[str, str]]:
     """The kind, message key and parameters of an action that is not a plain skill change."""
     table: Mapping[str, tuple[str, str, dict[str, str]]] = {
+        "curate": _curate(row) if action == "curate" else ("", "", {}),
         "reject": (CHANGE, "timeline.refused", {"label": label}),
         "rollback": (
             ROLLBACK,
