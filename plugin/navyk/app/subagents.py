@@ -24,14 +24,26 @@ _SUFFIX = ".jsonl"
 class Subagents:
     entries: list[Entry]
     lost: tuple[str, ...] = ()
+    found: int = 0  # subagent transcripts that were read
 
 
 def folder_of(transcript: str) -> str:
     return transcript.removesuffix(_SUFFIX) + "/subagents"
 
 
-def load(deps: Deps, transcript: str, parsed: list[Entry], session: str, kind: str) -> Subagents:
-    """Reads the subagents of a session: those listed on disk and those the main chain started."""
+def load(
+    deps: Deps,
+    transcript: str,
+    parsed: list[Entry],
+    session: str,
+    kind: str,
+    *,
+    record: bool = True,
+) -> Subagents:
+    """Reads the subagents of a session: those listed on disk and those the main chain started.
+
+    With `record` off an unreadable one is not written to the problem record, for read-only use.
+    """
     folder = folder_of(transcript)
     listed = [
         n.removeprefix(_PREFIX).removesuffix(_SUFFIX)
@@ -39,16 +51,20 @@ def load(deps: Deps, transcript: str, parsed: list[Entry], session: str, kind: s
         if n.startswith(_PREFIX) and n.endswith(_SUFFIX)
     ]
     found: list[Entry] = []
+    readable = 0
     lost: list[str] = []
     for agent in dict.fromkeys([*launched_agents(parsed), *listed]):
         path = f"{folder}/{_PREFIX}{agent}{_SUFFIX}"
         read = fsresult.read_through(deps.fs, path, lambda lines: list(sub_entries(lines)))
         if isinstance(read, Ok):
             found.extend(read.value)
+            readable += 1
             continue
         lost.append(agent)
+        if not record:
+            continue
         failure = err(ErrorCode.SUBAGENT_UNREADABLE, agent=agent).failure
         problems.record(
             deps, kind, failure, session=session, outcome=SKIPPED, subject=agent, once=True
         )
-    return Subagents(found, tuple(lost))
+    return Subagents(found, tuple(lost), readable)

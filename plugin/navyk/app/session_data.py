@@ -13,7 +13,7 @@ from navyk.core.digest import SUMMARY_MARK
 from navyk.core.digest_fit import OWNER_MARK, fit
 from navyk.core.models import QueueRow, SessionFacts
 from navyk.core.result import Ok, Result
-from navyk.core.transcript import build_facts, entries
+from navyk.core.transcript import Entry, build_facts, entries
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,8 @@ class SessionData:
     covered: int = 0  # tool calls reviewed once this pass is done
     total: int = 0  # tool calls the session has now
     stats: Mapping[str, int] = field(default_factory=dict)  # numbers about the digest, no text
+    subagents: tuple[int, int] = (0, 0)  # transcripts read, transcripts that could not be read
+    skills_chars: int = 0  # characters of agent-made skill text in the digest
 
     @property
     def ground(self) -> str:
@@ -41,8 +43,16 @@ def load(deps: Deps, row: QueueRow, overview: list[str]) -> Result[SessionData]:
     lines = read_lines(deps, row.transcript_path)
     if not isinstance(lines, Ok):
         return lines
-    parsed = list(entries(lines.value))
-    subs = subagents.load(deps, row.transcript_path, parsed, row.session_id, "review")
+    return Ok(assemble(deps, row, overview, list(entries(lines.value))))
+
+
+def assemble(
+    deps: Deps, row: QueueRow, overview: list[str], parsed: list[Entry], *, record: bool = True
+) -> SessionData:
+    """Facts and digest of a session, from its parsed entries. `record` off reads only."""
+    subs = subagents.load(
+        deps, row.transcript_path, parsed, row.session_id, "review", record=record
+    )
     rules = taint_rules(
         deps.settings, row.project, deps.env.home(), resolve=deps.fs.resolve, raw=(row.cwd,)
     )
@@ -69,4 +79,8 @@ def load(deps: Deps, row: QueueRow, overview: list[str]) -> Result[SessionData]:
         "summaries": sum(x.startswith(SUMMARY_MARK) for x in window),
         "chars": len(text),
     }
-    return Ok(SessionData(row, facts, text, shown.seals or {}, covered, total, stats))
+    skills_chars = sum(len(x) + 1 for x in shown.lines)
+    found = (subs.found, len(subs.lost))
+    return SessionData(
+        row, facts, text, shown.seals or {}, covered, total, stats, found, skills_chars
+    )
