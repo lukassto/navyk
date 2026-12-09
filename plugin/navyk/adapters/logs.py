@@ -4,6 +4,7 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
 
+from navyk.adapters.jsonl import line_break_needed
 from navyk.core.logpolicy import (
     LogFile,
     LogLimits,
@@ -55,7 +56,9 @@ class BoundedLogs:
             size = self._fs.size(self._path(name)) or 0
             if needs_rotation(size, len(text.encode("utf-8")), self._limits):
                 self._rotate(name)
-            self._fs.append_text(self._path(name), text)
+            # A cut-off last line must not swallow this one, see `line_break_needed`.
+            path = self._path(name)
+            self._fs.append_text(path, line_break_needed(self._fs, path) + text)
         except PortError:
             return  # a full disk must not turn a log line into a failed pass
 

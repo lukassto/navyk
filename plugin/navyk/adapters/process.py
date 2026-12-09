@@ -9,10 +9,9 @@ import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from navyk.ports.process import RunResult
+from navyk.ports.process import TIMED_OUT, RunResult
 
 _NOT_FOUND = 127
-_TIMED_OUT = 124
 
 
 class LocalProcessRunner:
@@ -33,7 +32,7 @@ class LocalProcessRunner:
         except FileNotFoundError as error:
             return RunResult(_NOT_FOUND, "", str(error))
         except subprocess.TimeoutExpired:
-            return RunResult(_TIMED_OUT, "", "timed out")
+            return RunResult(TIMED_OUT, "", "timed out")
         except OSError as error:
             return RunResult(_NOT_FOUND, "", str(error))
         return RunResult(done.returncode, done.stdout, done.stderr)

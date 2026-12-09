@@ -36,13 +36,14 @@ A row holds codes, ids, counts and names. It never holds transcript text, skill 
 `navyk doctor` adds these lines:
 
 - the number of problems of the last `problems.recent_days` days,
-- sessions that wait because of a usage limit or a permission denial,
+- sessions that wait because of a usage limit, a permission denial or a missing login (`claude` is not logged in: run `claude` and log in, then `navyk retry <session-id>`),
 - sessions that are given up, with the command to try them again,
-- damaged rows in the queue, the reviewed list, the ledger or a staged proposal, which are skipped,
+- damaged rows in the queue, the reviewed list, the ledger or a staged proposal, which are skipped (one problem row per file and count, not one per command; a line cut off by a crash is counted once, and the next row is written on a line of its own),
+- whether the background review is on, or off because of `review.enabled` or the `auto-off` file,
 - when there are problems, the next step: `navyk log --since 7d`,
 - the size of the logs folder against `logs.budget_bytes`.
 
-The same stuck reviews are named in the notice at the start of a session.
+The same stuck reviews are named in the notice at the start of a session. When `config.toml` is not valid, the session start says so (the key and `navyk doctor`) and navyk does nothing else in that session. The message goes to you only, not into the model's context.
 
 ## How do I try a stuck session again?
 
@@ -52,7 +53,13 @@ navyk retry <session-id>
 
 This gives the session its attempts back and starts its review. It respects the pass lock and the off-switch: when another pass runs, the session stays queued with fresh attempts and the next session start picks it up. The reset is written to the ledger as a `retry` entry. A session that is not in the queue cannot be retried. A reviewed session is queued again when it grows.
 
-A review that stopped at a usage or rate limit, or at a permission denial, is tried again by itself after `review.deferral_minutes`, at most `review.max_deferrals` times. After that it waits for `navyk retry`.
+A review that stopped at a usage or rate limit, at a permission denial or because `claude` is not logged in is tried again by itself after `review.deferral_minutes`, at most `review.max_deferrals` times, without using up an attempt. After that it waits for `navyk retry`. A missing login needs you: run `claude` and log in first.
+
+Any other failure uses up an attempt and holds the session for `review.retry_minutes`, so a failure that passes is not retried within a second. The problem row names the reason: it timed out, it crashed, it printed nothing, or it reported an error. After `review.max_attempts` attempts the session is given up until `navyk retry`.
+
+## What does it mean when `navyk apply` fails?
+
+`navyk apply <session-id>` exits 1 when every draft was refused (`E_APPLY_REFUSED`, with one `refused` line per draft above it) and when another run applies the same session or has already applied it (`E_APPLY_BUSY`, nothing is written). It exits 0 when it applied or staged at least one draft, and when there was nothing to do.
 
 ## How do I review sessions again that found nothing by mistake?
 

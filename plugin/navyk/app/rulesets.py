@@ -180,6 +180,7 @@ def taint_rules(
         prefixes=s.words("taint.tool_prefixes"),
         agent_types=s.words("taint.agent_types"),
         fetch_commands=tuple(re.compile(p) for p in s.words("taint.fetch_commands")),
+        mild_commands=tuple(re.compile(p) for p in s.words("taint.mild_commands")),
         read_outside_project=s.flag("taint.read_outside_project"),
         trusted_roots=(*roots, *(resolve(r) for r in roots)) if resolve else roots,
         project=project,
@@ -234,6 +235,7 @@ def redactor(s: Settings) -> Result[Redactor]:
 
 _PATTERN_KEYS = (
     "taint.fetch_commands",
+    "taint.mild_commands",
     "scan.injection_patterns",
     "recall.redact_patterns",
     "lint.session_reference_patterns",

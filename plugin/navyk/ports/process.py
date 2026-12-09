@@ -5,6 +5,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+# The return code of a run that was stopped at its timeout.
+TIMED_OUT = 124
+
 
 @dataclass(frozen=True)
 class RunResult:

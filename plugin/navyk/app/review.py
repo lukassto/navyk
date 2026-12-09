@@ -15,12 +15,22 @@ from navyk.app.pipeline import Context
 from navyk.app.prompts import allowed_tools, review_prompt
 from navyk.app.session_data import SessionData, load
 from navyk.core.codes import ErrorCode
-from navyk.core.failure import LIMIT, classify
+from navyk.core.failure import (
+    AUTH,
+    CRASHED,
+    DENIED,
+    EMPTY,
+    ERROR,
+    LIMIT,
+    TIMEOUT,
+    classify,
+    reason_of,
+)
 from navyk.core.models import CLEAN, TAINTED, Provenance, QueueRow
 from navyk.core.paths import join
 from navyk.core.problem import GIVEN_UP, RETRY
 from navyk.core.result import Err, Ok, Result, err
-from navyk.ports.process import RunResult
+from navyk.ports.process import TIMED_OUT, RunResult
 from navyk.ports.reviewer import ReviewRequest
 
 
@@ -102,7 +112,11 @@ def _precheck(deps: Deps, session_id: str) -> Result[QueueRow]:
 
 
 def _cause(deps: Deps, result: RunResult, folder: str) -> str:
-    """`limit`, `denied` or empty. A clean exit only counts when no draft was written."""
+    """`limit`, `auth`, `denied` or empty. A clean exit only counts when no draft was written.
+
+    A login pattern counts only for a failed run: an honest review of a session about logins
+    may use the words, and it must not be held back as a failure.
+    """
     if result.returncode == 0 and deps.fs.list_dir(folder):
         return ""
     s = deps.settings
@@ -110,14 +124,28 @@ def _cause(deps: Deps, result: RunResult, folder: str) -> str:
         f"{result.stdout}\n{result.stderr}",
         s.words("review.limit_patterns"),
         s.words("review.denied_patterns"),
+        s.words("review.auth_patterns") if result.returncode else (),
     )
+
+
+_CAUSE_CODES = {
+    LIMIT: ErrorCode.REVIEW_LIMIT,
+    AUTH: ErrorCode.REVIEW_AUTH,
+    DENIED: ErrorCode.REVIEW_DENIED,
+}
+_REASONS = {
+    TIMEOUT: "review_reason.timeout",
+    CRASHED: "review_reason.crashed",
+    EMPTY: "review_reason.empty",
+    ERROR: "review_reason.error",
+}
 
 
 def _stopped(deps: Deps, row: QueueRow, result: RunResult, folder: str) -> Err | None:
     """The failure of a reviewer run, or None when it did its work."""
     cause = _cause(deps, result, folder)
     if cause:
-        code = ErrorCode.REVIEW_LIMIT if cause == LIMIT else ErrorCode.REVIEW_DENIED
+        code = _CAUSE_CODES[cause]
         failure = err(code, session=row.session_id)
         after = queueing.defer(deps, row.session_id, cause)
         capped = after is not None and after.deferred >= deps.settings.number(
@@ -134,9 +162,17 @@ def _stopped(deps: Deps, row: QueueRow, result: RunResult, folder: str) -> Err |
         return failure
     if result.returncode == 0:
         return None
-    failure = err(ErrorCode.REVIEW_FAILED, session=row.session_id, status=result.returncode)
+    why = reason_of(result.returncode, f"{result.stdout}{result.stderr}", TIMED_OUT)
+    failure = err(
+        ErrorCode.REVIEW_FAILED,
+        session=row.session_id,
+        status=result.returncode,
+        reason=deps.catalog.msg(_REASONS[why]),
+    )
     after = queueing.find(deps, row.session_id)
     gone = after is not None and queueing.given_up(deps, after)
+    if not gone:
+        queueing.back_off(deps, row.session_id)
     problems.record(
         deps,
         "review",
@@ -144,6 +180,7 @@ def _stopped(deps: Deps, row: QueueRow, result: RunResult, folder: str) -> Err |
         session=row.session_id,
         attempt=after.attempts if after else 0,
         outcome=GIVEN_UP if gone else RETRY,
+        subject=why,
     )
     if gone:
         problems.record(

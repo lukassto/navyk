@@ -11,7 +11,11 @@ from navyk.core.paths import join
 from navyk.core.problem import SKIPPED
 from navyk.core.result import err
 
-_REASONS = {"limit": "doctor.stuck_limit", "denied": "doctor.stuck_denied"}
+_REASONS = {
+    "limit": "doctor.stuck_limit",
+    "denied": "doctor.stuck_denied",
+    "auth": "doctor.stuck_auth",
+}
 
 
 def _bad_lines(deps: Deps, path: str, *, queue: bool = False) -> int:

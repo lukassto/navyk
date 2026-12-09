@@ -17,10 +17,16 @@ _SHELL_SPLIT = re.compile(r"[\s;&|<>()=`$]+")
 _SHELL_QUOTES = re.compile(r"[\\'\"]")
 
 
+# An install that names a remote source (a URL or a git address) is not an install of the project's
+# own dependencies: it fetches from wherever the command says, so it stays strict.
+_REMOTE_ARG = re.compile(r"://|\bgit\+|\bgit@|\bgithub:")
+FETCH_SOURCE = "Bash:fetch"
+
 # A mild source: a read of a local file outside the project but inside the local scope. It is
 # recorded and shown, and it does not taint the session.
 LOCAL_PREFIX = "local:"
 _INSIDE, _LOCAL, _STRICT = 0, 1, 2
+INSTALL_SOURCE = f"{LOCAL_PREFIX}install"
 
 
 @dataclass(frozen=True)
@@ -42,6 +48,9 @@ class TaintRules:
     project: str
     # Other spellings of the project folder (the raw working directory, symlinks resolved).
     project_aliases: tuple[str, ...] = ()
+    # Installs of the project's own dependencies: recorded as `local:install`, no taint. A fetch
+    # command in the same call, or a remote address in it, still makes the call strict.
+    mild_commands: tuple[re.Pattern[str], ...] = ()
     home: str = ""
     path_tools: tuple[str, ...] = ("Read",)
     bash_readers: re.Pattern[str] | None = None
@@ -101,16 +110,29 @@ def _read_source(kind: str, tier: int) -> Source | None:
     return Source(f"{LOCAL_PREFIX}{kind}", local=True) if tier == _LOCAL else None
 
 
+def _reads_source(plain: str, rules: TaintRules) -> Source | None:
+    if not (rules.read_outside_project and rules.bash_readers and rules.bash_readers.search(plain)):
+        return None
+    tokens = [t for t in _SHELL_SPLIT.split(plain) if t.startswith(("/", "~/", "../"))]
+    safe = rules.bash_safe_paths
+    tier = max((_tier(t, rules) for t in tokens if not t.startswith(safe)), default=_INSIDE)
+    return _read_source("Bash", tier)
+
+
+def _install_source(plain: str, rules: TaintRules) -> Source | None:
+    if not any(p.search(plain) for p in rules.mild_commands):
+        return None
+    return Source(FETCH_SOURCE) if _REMOTE_ARG.search(plain) else Source(INSTALL_SOURCE, local=True)
+
+
 def _bash_source(command: str, rules: TaintRules) -> Source | None:
     plain = _SHELL_QUOTES.sub("", command)
     if any(p.search(plain) for p in rules.fetch_commands):
-        return Source("Bash:fetch")
-    if rules.read_outside_project and rules.bash_readers and rules.bash_readers.search(plain):
-        tokens = [t for t in _SHELL_SPLIT.split(plain) if t.startswith(("/", "~/", "../"))]
-        safe = rules.bash_safe_paths
-        tier = max((_tier(t, rules) for t in tokens if not t.startswith(safe)), default=_INSIDE)
-        return _read_source("Bash", tier)
-    return None
+        return Source(FETCH_SOURCE)
+    reads = _reads_source(plain, rules)
+    if reads is not None and not reads.local:
+        return reads
+    return _install_source(plain, rules) or reads
 
 
 def classify(block: dict[str, Any], rules: TaintRules) -> Source | None:

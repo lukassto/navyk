@@ -19,15 +19,16 @@ from navyk.app import (
     staging,
 )
 from navyk.app import drafts as drafts_service
+from navyk.app.apply_by_hand import all_refused, apply_by_hand
 from navyk.app.deps import Deps
 from navyk.app.inventory import list_skills, overview
 from navyk.app.restore import restore
-from navyk.app.review import apply_session
 from navyk.app.rollback import rollback
 from navyk.app.session_data import load
 from navyk.app.setup import run_setup
+from navyk.core.codes import ErrorCode
 from navyk.core.paths import join, slug
-from navyk.core.result import Err, Ok, Result
+from navyk.core.result import Err, Ok, Result, err
 from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_cli, skills_cli
 from navyk.entry.compose import build_deps, catalog_for
 from navyk.entry.format import outcome_line, queue_lines
@@ -62,6 +63,9 @@ def _setup(deps: Deps, out: TextIO) -> Result[None]:
     if done.value.skills_folder:
         out.write(deps.catalog.msg("skills_folder.created", path=done.value.skills_folder) + "\n")
     out.write(automatic.scope_line(deps) + "\n")
+    off = automatic.review_off_line(deps)
+    if off:
+        out.write(off + "\n")
     if done.value.created:
         out.write(deps.catalog.msg("setup.explain") + "\n")
         if deps.settings.flag("approval.require_owner"):
@@ -102,11 +106,12 @@ def _apply(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
     if row is None:
         out.write(deps.catalog.msg("cli.not_queued", id=args.session) + "\n")
         return Ok(None)
-    done = apply_session(deps, row)
+    done = apply_by_hand(deps, args.session)
     if isinstance(done, Err):
         return done
     out.writelines(outcome_line(deps.catalog, o) + "\n" for o in done.value.outcomes)
-    return Ok(None)
+    # A script reads the exit status: refused drafts alone are a failure, no drafts is not.
+    return err(ErrorCode.APPLY_REFUSED, session=args.session) if all_refused(done) else Ok(None)
 
 
 def _inventory(deps: Deps, out: TextIO) -> Result[None]:
