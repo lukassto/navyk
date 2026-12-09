@@ -75,6 +75,7 @@ Most of the time there is nothing to do. These are the commands you may reach fo
 
 - `navyk doctor` checks that the plugin, Python and the hooks work.
 - `navyk problems` shows what went wrong in a background pass, and `navyk retry <session>` tries a stuck session again ([see what went wrong](docs/how-to/see-what-went-wrong.md)).
+- `navyk explain <session>` shows, in numbers, why a session taught something or nothing ([explain a session](docs/how-to/explain-a-session.md)).
 - `navyk log` shows one timeline of what navyk did and why it did nothing ([see what navyk did](docs/how-to/see-what-navyk-did.md)).
 - `navyk skills` lists your skills, where they came from and what the next archive pass would do ([see your skills](docs/how-to/see-your-skills.md)).
 - `/navyk:approve` reviews proposals that wait for you ([approve a proposal](docs/how-to/approve.md)).

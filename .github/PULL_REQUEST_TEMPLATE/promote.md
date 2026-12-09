@@ -13,6 +13,7 @@ builds the changelog from them.
 - [ ] `uv run poe check` and the `gate` check are green on `next`
 - [ ] The plugin was installed from source and run once by hand in a scratch project
 - [ ] The ledger and snapshot behaviour was checked on a real skill folder
+- [ ] `navyk explain` was run on at least one real long session and its verdict read
 - [ ] Docs and the changelog entries read correctly
 
 ## Merge
