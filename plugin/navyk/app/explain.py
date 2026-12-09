@@ -10,6 +10,7 @@ from navyk.app.inventory import list_skills, overview
 from navyk.app.rulesets import digest_limits
 from navyk.core import explain
 from navyk.core.codes import ErrorCode
+from navyk.core.digest import count_calls
 from navyk.core.explain import DigestNumbers, QueueState, Report
 from navyk.core.models import QueueRow
 from navyk.core.paths import join, within
@@ -64,12 +65,15 @@ def _queue_state(deps: Deps, session: str) -> QueueState:
     )
 
 
-def _row(deps: Deps, session: str, path: str, cwd: str) -> QueueRow:
+def _row(deps: Deps, session: str, path: str, cwd: str, total: int) -> QueueRow:
     queued = queueing.find(deps, session)
     if queued:
         return queued
     project = deps.fs.resolve(cwd) if cwd else queueing.project_of(deps, {})
-    return QueueRow(session, project, path, 0, "", cwd=cwd)
+    # A reviewed session that grew is continued after what was covered, so show that part.
+    covered = queueing.covered_calls(deps, session)
+    start = covered if 0 < covered < total else 0
+    return QueueRow(session, project, path, 0, "", cwd=cwd, reviewed_tool_calls=start)
 
 
 def explain_session(deps: Deps, target: str) -> Result[Report]:
@@ -81,7 +85,7 @@ def explain_session(deps: Deps, target: str) -> Result[Report]:
     if not isinstance(lines, Ok):
         return lines
     parsed = list(entries(lines.value))
-    row = _row(deps, session, path, session_cwd(parsed))
+    row = _row(deps, session, path, session_cwd(parsed), count_calls(parsed))
     skills = overview(list_skills(deps, row.project))
     data = session_data.assemble(deps, row, skills, parsed, record=False)
     s = deps.settings
