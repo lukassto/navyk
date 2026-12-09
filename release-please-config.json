@@ -18,11 +18,6 @@
           "type": "json",
           "path": "/party/.claude-plugin/plugin.json",
           "jsonpath": "$.version"
-        },
-        {
-          "type": "toml",
-          "path": "/uv.lock",
-          "jsonpath": "$.package[?(@.name=='navyk')].version"
         }
       ]
     }
