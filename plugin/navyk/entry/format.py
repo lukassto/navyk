@@ -7,6 +7,7 @@ from dataclasses import asdict
 from navyk.app.pipeline import Outcome
 from navyk.app.skills_view import Survey
 from navyk.core.messages import Catalog
+from navyk.core.models import QueueRow
 from navyk.core.skillview import ACTIVE, AGENT_MADE, ARCHIVE_NEXT, REVIEW, STALE, SkillRow
 
 
@@ -17,6 +18,17 @@ def outcome_line(catalog: Catalog, outcome: Outcome) -> str:
         )
     key = "cli.staged" if outcome.status == "staged" else "cli.applied"
     return catalog.msg(key, label=outcome.label, id=outcome.staged_id or outcome.ledger_id)
+
+
+def queue_lines(catalog: Catalog, rows: list[QueueRow]) -> list[str]:
+    """One line per queued session, oldest first, or the empty-queue line."""
+    if not rows:
+        return [catalog.msg("cli.queue_empty")]
+    ordered = sorted(rows, key=lambda r: r.ended_at)
+    return [
+        catalog.msg("cli.queue_row", id=r.session_id, calls=r.tool_calls, title=r.title or "-")
+        for r in ordered
+    ]
 
 
 _STATUS = {

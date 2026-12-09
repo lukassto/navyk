@@ -16,6 +16,7 @@ disable-model-invocation: true
    - `policy.evals`: whether new skills are tested with and without the skill.
    - `memory.enabled`: whether facts about the owner and project are written to auto memory.
 4. Tell the owner that `navyk problems` lists what went wrong in a background pass and `navyk retry <session-id>` tries a stuck session again, `navyk explain <session-id>` shows in numbers why a session taught nothing, and `navyk log` shows one timeline of what navyk did today and why it did nothing. `doctor` also created the project's `.claude/skills` folder if it was missing, and says so once.
-5. Tell the owner that `docs/reference/config.md` in the navyk repository lists every key, and that the file can be edited by hand at any time.
+5. Tell the owner about three more commands: `navyk audit [path]` scans a skills folder, also a third-party one, and prints counts and codes only. `navyk adopt <skill> --code <code>` lets navyk patch a hand-written skill, and `navyk unadopt` takes it back. `/navyk:learn` turns a directory, a notes file or the conversation into a skill proposal.
+6. Tell the owner that `docs/reference/config.md` in the navyk repository lists every key, and that the file can be edited by hand at any time.
 
 Do not edit the config file yourself unless the owner asks for a specific change.

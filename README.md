@@ -82,6 +82,7 @@ Most of the time there is nothing to do. These are the commands you may reach fo
 - `navyk restore <skill>` brings an archived skill back ([restore a skill](docs/how-to/restore-a-skill.md)).
 - `navyk rollback <id>` undoes one change from the ledger ([roll back a change](docs/how-to/rollback.md)).
 - `navyk recall` searches your past sessions, once you opt in ([search past sessions](docs/how-to/search-past-sessions.md)).
+- `/navyk:learn` turns a directory or notes file into a skill proposal ([learn a skill](docs/how-to/learn-a-skill.md)), `navyk adopt <skill>` lets navyk patch one of yours ([adopt a skill](docs/how-to/adopt-a-skill.md)), and `navyk audit` scans any skills folder ([audit skills](docs/how-to/audit-skills.md)).
 
 ## Optional pieces
 

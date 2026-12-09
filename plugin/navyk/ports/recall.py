@@ -3,7 +3,7 @@
 
 from typing import Protocol
 
-from navyk.core.recall import RecallDoc, RecallHit, RecallQuery, RecallStats
+from navyk.core.recall import RecallDoc, RecallHit, RecallQuery, RecallStats, RecallWindow
 
 
 class RecallIndex(Protocol):
@@ -13,6 +13,10 @@ class RecallIndex(Protocol):
 
     def search(self, query: RecallQuery) -> list[RecallHit]:
         """Best matches first, at most one per session, at most `query.limit`."""
+        ...
+
+    def window(self, session_id: str, first: int, last: int) -> RecallWindow | None:
+        """Passages `first` to `last` (1-based, inclusive), or None for an unknown session."""
         ...
 
     def forget(self, project: str) -> int:

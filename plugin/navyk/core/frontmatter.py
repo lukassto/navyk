@@ -11,7 +11,15 @@ _KEY = re.compile(r"^[A-Za-z_][\w-]*:")
 _BLOCK_MARKS = (">", ">-", "|", "|-")
 # Set by navyk, so a model cannot forge or clear them: where a skill came from and whether it
 # may be touched.
-PROTECTED_KEYS = ("origin", "provenance", "created", "source_session", "pinned", "locked")
+PROTECTED_KEYS = (
+    "origin",
+    "provenance",
+    "created",
+    "source_session",
+    "pinned",
+    "locked",
+    "adopted",
+)
 
 
 def split(text: str) -> tuple[str, str] | None:
