@@ -135,6 +135,7 @@ def from_reviewed(row: Mapping[str, Any]) -> Event | None:
     params = {
         "local": str(len(local)) if isinstance(local, list) else "0",
         "calls": count(row.get("tool_calls")),
+        "attempts": count(row.get("attempts")),
         "note": plain(row.get("note", "")),
         "untrusted": str(len(sources)) if isinstance(sources, list) else "0",
     }
@@ -176,7 +177,12 @@ def from_queue(row: QueueRow) -> Event | None:
     if at is None:
         return None
     reason = row.defer_reason
-    params = {"calls": str(row.tool_calls), "attempts": str(row.attempts), "reason": plain(reason)}
+    params = {
+        "calls": str(row.tool_calls),
+        "done": str(row.reviewed_tool_calls),
+        "attempts": str(row.attempts),
+        "reason": plain(reason),
+    }
     session = neutral(row.session_id)
     if not reason:
         return Event(at, REVIEW, "timeline.queue_waiting", params, session)

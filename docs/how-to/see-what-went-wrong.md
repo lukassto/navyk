@@ -17,7 +17,7 @@ E_REVIEW_LIMIT (2): The reviewer for s1 stopped at a usage or rate limit.
   2026-12-08T11:00:00+00:00  review/reviewer  session s1  attempt 2  retry  -
 ```
 
-- `navyk problems --session <id>` shows one session. After the problem rows it lists every pass of the session from its reviewed row: owner turns in the window, how many the digest kept and cut short, how many assistant and tool entries were left out, how many compaction summaries were skipped, the digest size and the outcome (drafts written, refused with their codes, or no proposals). Numbers and codes only, never text. `review.pass_stats_keep` passes are kept. With `--json` only the problem rows are printed.
+- `navyk problems --session <id>` shows one session. After the problem rows it lists every pass of the session from its reviewed row: the tool calls the pass covered (for example 150 to 160), owner turns in the window, how many the digest kept and cut short, how many assistant and tool entries were left out, how many compaction summaries were skipped, the digest size and the outcome (drafts written, refused with their codes, or no proposals). Numbers and codes only, never text. `review.pass_stats_keep` passes are kept. With `--json` only the problem rows are printed.
 - `navyk problems --limit 50` shows the newest 50 rows. The default is `problems.default_limit`.
 - `navyk problems --json` prints the rows for scripts.
 
@@ -52,6 +52,8 @@ navyk retry <session-id>
 ```
 
 This gives the session its attempts back and starts its review. It respects the pass lock and the off-switch: when another pass runs, the session stays queued with fresh attempts and the next session start picks it up. The reset is written to the ledger as a `retry` entry. A session that is not in the queue cannot be retried. A reviewed session is queued again when it grows.
+
+The reviewed row records the work exactly. `tool_calls` and `reviewed_tool_calls` both hold the number of tool calls the reviews of the session covered so far, and `attempts` holds the tries the last pass needed, so a pass that worked at once shows 1. Rows written by older versions hold a rounded pass offset in `reviewed_tool_calls` and 0 in `attempts`. navyk reads only `tool_calls` for the decision, so such a row neither crashes nor causes a second review. `navyk log` shows the covered calls and attempts of a review, and a waiting session as "reviewed so far of all calls".
 
 A review that stopped at a usage or rate limit, at a permission denial or because `claude` is not logged in is tried again by itself after `review.deferral_minutes`, at most `review.max_deferrals` times, without using up an attempt. After that it waits for `navyk retry`. A missing login needs you: run `claude` and log in first.
 

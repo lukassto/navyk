@@ -62,7 +62,13 @@ def apply_session(deps: Deps, row: QueueRow, data: SessionData | None = None) ->
     seen.forget(deps, row.session_id)
     note = ", ".join(sorted({o.status for o in applied.outcomes})) or queueing.NO_PROPOSALS
     # The transcript may have grown while it was read: count what was read, not what was queued.
-    marked = replace(row, tool_calls=session.facts.tool_calls)
+    # The attempt count is the queue row's after `count_attempt`, not the copy from before the pass.
+    queued = queueing.find(deps, row.session_id)
+    marked = replace(
+        row,
+        tool_calls=session.facts.tool_calls,
+        attempts=queued.attempts if queued else row.attempts,
+    )
     stats = {**session.stats, "at": deps.now_iso(), **_outcome(applied)}
     queueing.mark_done(deps, marked, note, session.covered, session.total, stats)
     return Ok(applied)

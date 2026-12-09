@@ -74,6 +74,8 @@ def _pass_lines(deps: Deps, session: str) -> list[str]:
                 omitted=p.get("omitted", 0),
                 summaries=p.get("summaries", 0),
                 chars=p.get("chars", 0),
+                first=p.get("first_call", "-"),
+                last=p.get("last_call", "-"),
                 outcome=", ".join(parts) or msg("passes.none"),
             )
         )
