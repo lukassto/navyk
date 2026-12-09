@@ -32,6 +32,10 @@ deferral_minutes = 60
 limit_patterns = ['usage limit reached', 'limit reached', 'hit your [a-z ]{0,30}limit', 'rate[ _-]?limit', '\b429\b', 'weekly limit', 'credit balance (is )?too low', 'overloaded', '\b529\b']
 # Patterns in the reviewer output that mean a tool was denied, as regular expressions matched without regard to case.
 denied_patterns = ['has been denied', 'was denied', 'permission[^.\n]{0,40}denied', 'denied[^.\n]{0,60}permission', 'requires permission', 'don.?t ask\W{0,3}mode', 'permission_denials=[1-9]', '(write|edit)[^.\n]{0,40}not allowed', 'not allowed to (write|edit|create|save)']
+# Patterns in the output of a failed reviewer run (nonzero exit) that mean claude is not logged in, as regular expressions matched without regard to case. Such a review waits like one stopped by a limit, and the owner has to run `claude` and log in.
+auth_patterns = ['not logged in', 'run /login', '(please|need to|must) log ?in\b', 'authentication[ _](failed|error|required)', 'invalid[ _](api[ _]key|credentials|authentication)', 'oauth token[^.\n]{0,30}expired']
+# Minutes before a session whose review failed for any other reason is tried again, so a transient failure is not retried within a second. The attempt cap review.max_attempts still ends the chain.
+retry_minutes = 5
 # Earlier sessions of the project that never fired SessionEnd are queued at a session start, at most this many per start.
 catchup_max = 3
 # Seconds of work the catch-up may take, so a hook stays inside its time limit.
@@ -195,23 +199,36 @@ tools = ["WebFetch", "WebSearch"]
 tool_prefixes = ["mcp__"]
 # Subagent types whose every call counts as outside content, whatever they did. "*" means every subagent. Empty by default: the transcript of each subagent is read and its own tool calls are classified like the main chain's. A subagent whose transcript cannot be read taints the session.
 agent_types = []
-# Shell commands that fetch or install from outside, as regular expressions. Quotes and backslashes are removed from a command before matching.
+# Shell commands that fetch from outside or install and run something from a registry, as regular expressions. Quotes and backslashes are removed from a command before matching.
 fetch_commands = [
   '\bcurl\b',
   '\bwget\b',
   '\bgit\s+(clone|pull|fetch|submodule|remote\s+update|ls-remote)\b',
   '\bgh\s',
   '\bglab\s',
-  '\b(pip3?|pipx)\s+(install|download)\b',
-  '\buv\s+(add|sync|pip\s+install|tool\s+install)\b',
-  '\b(npm|pnpm|yarn|bun)\s+(install|add|i|ci|update|exec|dlx|create)\b',
+  '\b(pip3?|pipx)\s+download\b',
+  '\bpipx\s+(install|run)\b',
+  '\buv\s+tool\s+(install|run)\b',
+  '\b(npm|pnpm|yarn|bun)\s+(exec|dlx|create|x)\b',
+  '\b(npm|pnpm|yarn|bun)\s+(install|add|i)\b[^;&|\n]*\s(-g|--global)\b',
   '\b(npx|pnpx|uvx|bunx)\b',
   '\b(docker|podman)\s+(pull|run|build)\b',
-  '\b(brew|apt|apt-get|cargo|gem)\s+(install|update|upgrade|add)\b',
-  '\bgo\s+(get|install)\b',
+  '\b(brew|apt|apt-get|gem)\s+(install|update|upgrade|add)\b',
+  '\bcargo\s+install\b',
+  '\bgo\s+install\b',
   '\b(ssh|scp|sftp|rsync|nc|ncat|netcat|telnet|ftp|socat)\b(?!-)',
-  '\b(urllib|requests|httpx|aiohttp|http\.client|urlopen|Invoke-WebRequest|Invoke-RestMethod)\b',
+  '\b(urllib|aiohttp|http\.client|urlopen|Invoke-WebRequest|Invoke-RestMethod)\b',
+  '\b(import|from)\s+(requests|httpx)\b',
+  '\b(requests|httpx)\.(get|post|put|patch|delete|head|request|Session|Client)\b',
   '(^|[;&|]\s*)(http|https|xh|lynx|w3m|aria2c)\s',
+]
+# Shell commands that install the project's own dependencies, as regular expressions. They are recorded as the mild source local:install and do not taint the session, because the model rarely reads install output as instructions and the package manager, not navyk, runs any package scripts. A command that also matches fetch_commands, or that names a URL or a git address, stays strict. Run-from-registry commands (npx, uvx, pnpx, dlx, exec, create) and global installs belong in fetch_commands.
+mild_commands = [
+  '\b(pip3?|uv\s+pip)\s+install\b',
+  '\buv\s+(add|sync|lock|remove)\b',
+  '\b(npm|pnpm|yarn|bun)\s+(install|add|i|ci|update|remove)\b',
+  '\bcargo\s+(add|fetch|update)\b',
+  '\bgo\s+(get|mod\s+(download|tidy))\b',
 ]
 # A file read from outside the project, and outside the trusted roots and the local scope, taints the session.
 read_outside_project = true

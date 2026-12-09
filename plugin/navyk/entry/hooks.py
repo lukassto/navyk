@@ -8,8 +8,9 @@ from typing import Any
 from navyk.app import announce, checkpoint, launcher, notice, problems, queueing, recall_index
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
+from navyk.core.messages import Catalog
 from navyk.core.problem import SKIPPED
-from navyk.core.result import Err, Ok
+from navyk.core.result import Err, Failure, Ok
 from navyk.entry.hook_runner import log_line, run_hook
 
 # The skips of indexing (no text, a navyk pass) are normal. Only real problems are logged.
@@ -49,8 +50,20 @@ def _checkpoint(deps: Deps, payload: dict[str, Any]) -> None:
     checkpoint.checkpoint(deps, payload, str(payload.get("hook_event_name") or ""))
 
 
+def _config_notice(catalog: Catalog, failure: Failure, payload: dict[str, Any]) -> str | None:
+    """Tells the owner, and only the owner, that navyk is off because the config is not valid.
+
+    Only `systemMessage` is shown to the person without entering the model's context. A compaction
+    is not a start the person sees, so it stays quiet.
+    """
+    if payload.get("source", "startup") == "compact":
+        return None
+    detail = failure.params.get("detail", "?")
+    return json.dumps({"systemMessage": catalog.msg("notice.config_invalid", detail=detail)})
+
+
 def session_start(plugin_root: str) -> int:
-    return run_hook(_session_start, plugin_root, sys.stdin, sys.stdout)
+    return run_hook(_session_start, plugin_root, sys.stdin, sys.stdout, _config_notice)
 
 
 def session_end(plugin_root: str) -> int:

@@ -140,6 +140,18 @@ def defer(deps: Deps, session_id: str, reason: str) -> QueueRow | None:
     return found
 
 
+def back_off(deps: Deps, session_id: str) -> None:
+    """Holds a session whose review failed for `review.retry_minutes`, attempts stay counted."""
+    wait = timedelta(minutes=deps.settings.number("review.retry_minutes"))
+    until = (deps.clock.now() + wait).replace(microsecond=0).isoformat()
+    deps.queue.save(
+        [
+            replace(r, retry_after=until) if r.session_id == session_id else r
+            for r in deps.queue.rows()
+        ]
+    )
+
+
 def reset(deps: Deps, session_id: str) -> bool:
     """Gives a queued session its attempts back, for `navyk retry`."""
     rows = deps.queue.rows()

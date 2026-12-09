@@ -213,12 +213,30 @@ message = "The claude command was not found."
 hint = "Install Claude Code, or set review.claude_command."
 
 [errors.E_REVIEW_FAILED]
-message = "The reviewer for {session} exited with status {status}."
-hint = "Read the log in the navyk logs folder. The session stays queued."
+message = "The reviewer for {session} exited with status {status} ({reason})."
+hint = "Read the log in the navyk logs folder. The session stays queued and is tried again after review.retry_minutes, until review.max_attempts is used up."
+
+[review_reason]
+timeout = "it timed out"
+crashed = "it crashed"
+empty = "it printed nothing"
+error = "it reported an error"
 
 [errors.E_REVIEW_LIMIT]
 message = "The reviewer for {session} stopped at a usage or rate limit."
 hint = "The session is tried again later (review.deferral_minutes) without using up an attempt. Run `navyk retry {session}` after the limit resets."
+
+[errors.E_APPLY_BUSY]
+message = "The drafts of {session} are already applied, or another run is applying them."
+hint = "Nothing was written. Check `navyk log`, then run the command again if the session is still queued."
+
+[errors.E_APPLY_REFUSED]
+message = "Every draft of {session} was refused and nothing was applied."
+hint = "The refused lines above name the reason of each. Fix the cause, or leave the drafts."
+
+[errors.E_REVIEW_AUTH]
+message = "The reviewer for {session} is not logged in."
+hint = "Run `claude` and log in, then `navyk retry {session}`. The session waits and is tried again later without using up an attempt."
 
 [errors.E_REVIEW_DENIED]
 message = "The reviewer for {session} was denied a tool."
@@ -377,8 +395,10 @@ created = "navyk created {names}"
 updated = "navyk updated {names}"
 archived = "navyk archived (unused) {names}"
 remembered = "navyk remembered {names}"
+config_invalid = "navyk is off for this session because its configuration is not valid ({detail}). Run `navyk doctor` for the fix."
 stuck_limit = "{count} review(s) wait because of a usage or rate limit and are tried again later: navyk doctor"
 stuck_denied = "{count} review(s) wait because a tool was denied and are tried again later: navyk doctor"
+stuck_auth = "{count} review(s) wait because claude is not logged in: run `claude` and log in"
 queue = "{count} session(s) wait in the review queue"
 queue_full = "{count} session(s) wait in the review queue (queue full, new sessions are not queued)"
 staged = "{count} proposal(s) wait for your approval: /navyk:approve"
@@ -437,6 +457,7 @@ explain = """The main switches in this file:
   approval.require_owner  approve, rollback and the like need the code shown at session start (default on)
 Run `navyk doctor` to see the state, `navyk staged` for proposals waiting for you."""
 
+review_off = "background review: {state}"
 permissions = """Recommended in your Claude Code settings, so the agent's file tools cannot read or forge the owner codes (not airtight, see docs/explanation/what-we-do-not-stop.md):
   "permissions": {{"deny": ["Read({path}/**)", "Edit({path}/**)"]}}"""
 [skills_folder]
@@ -466,6 +487,7 @@ absent = "absent, defaults apply"
 review = "background review: {state}, approval {approval}, claude {claude}"
 on = "on"
 off = "off"
+off_switch = "off, the {file} file exists"
 found = "found"
 missing = "missing"
 queue = "queue: {count} session(s) waiting"
@@ -476,6 +498,7 @@ ledger = "ledger: {count} entries"
 next = "next in queue: {project}"
 stuck_limit = "review waits: {count} session(s) stopped by a usage or rate limit, tried again later"
 stuck_denied = "review waits: {count} session(s) stopped by a permission denial, tried again later"
+stuck_auth = "review waits: {count} session(s) stopped because claude is not logged in. Run `claude` and log in, then `navyk retry <session-id>`"
 given_up = "review stuck: {count} session(s) given up ({ids}). After fixing the cause, run `navyk retry <session-id>`"
 damaged = "state: {count} damaged row(s) in {file} are skipped"
 problems = "problems: {count} in the last {days} days, see `navyk problems`"

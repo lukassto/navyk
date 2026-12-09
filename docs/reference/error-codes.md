@@ -59,8 +59,11 @@ Expected failures are returned as a result with one of these stable codes. They 
 | `E_REVIEW_OFF` | The background review is off. | Set review.enabled to true and remove the off-switch file. |
 | `E_REVIEW_BUSY` | A review is already running. | The next session in the queue starts when it ends. |
 | `E_REVIEW_NO_CLAUDE` | The claude command was not found. | Install Claude Code, or set review.claude_command. |
-| `E_REVIEW_FAILED` | The reviewer for {session} exited with status {status}. | Read the log in the navyk logs folder. The session stays queued. |
+| `E_REVIEW_FAILED` | The reviewer for {session} exited with status {status} ({reason}). | Read the log in the navyk logs folder. The session stays queued and is tried again after review.retry_minutes, until review.max_attempts is used up. |
 | `E_REVIEW_LIMIT` | The reviewer for {session} stopped at a usage or rate limit. | The session is tried again later (review.deferral_minutes) without using up an attempt. Run `navyk retry {session}` after the limit resets. |
+| `E_APPLY_BUSY` | The drafts of {session} are already applied, or another run is applying them. | Nothing was written. Check `navyk log`, then run the command again if the session is still queued. |
+| `E_APPLY_REFUSED` | Every draft of {session} was refused and nothing was applied. | The refused lines above name the reason of each. Fix the cause, or leave the drafts. |
+| `E_REVIEW_AUTH` | The reviewer for {session} is not logged in. | Run `claude` and log in, then `navyk retry {session}`. The session waits and is tried again later without using up an attempt. |
 | `E_REVIEW_DENIED` | The reviewer for {session} was denied a tool. | Check the log of the pass in the navyk logs folder and your Claude Code permission rules, and run `navyk doctor`: Claude Code denies every write below a .claude folder in dontAsk mode, so the drafts folder must be outside one. The session is tried again later without using up an attempt. |
 | `E_DRAFTS_IN_CLAUDE` | The drafts folder {path} is below a {folder} folder. | Claude Code denies every write below a {folder} folder in dontAsk mode, so no background review can save a draft there. Set paths.drafts_root in config.toml to a folder outside it, or remove the setting to use the default. |
 | `E_REQUEUE_DATE` | {date} is not a date. | Write the date as YYYY-MM-DD, for example `navyk requeue --all-since 2026-12-01`. |

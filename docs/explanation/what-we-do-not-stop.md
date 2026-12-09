@@ -62,11 +62,13 @@ Taint tracking matches tool calls, it does not read what came back. A shell comm
 
 What to do: keep `taint.fetch_commands` and `taint.bash_readers` up to date for the tools you use.
 
+A plain install of the project's own dependencies (`npm install`, `pnpm add`, `pip install`, `uv add`, `cargo add`, `go get` and the like, listed in `taint.mild_commands`) is a mild source: recorded as `local:install`, not tainting. Install output can carry text that an attacker wrote, such as a package's post-install message, but the model rarely reads it as instructions, and package scripts are run by the package manager, not by navyk. A session that installs a package is therefore still clean, and a package that prints a planted instruction is not noticed by taint tracking, only by the owner-quote rule and the scan. A command that names a URL or a git address, a global install, and anything that runs from a registry (`npx`, `uvx`, `pnpx`, `dlx`, `exec`, `create`) stay strict, and so does a command that also fetches (`curl`, `git clone`). Empty `taint.mild_commands` if you want every install to taint. See [ADR 0042](../adr/0042-installs-of-own-dependencies-are-a-mild-source.md).
+
 The mild tier widens this on purpose. A file in a neighbouring project counts as local, so text planted there is read without tainting the session. Set `taint.local_scope = "project"` to count only the project, or add folders to `taint.never_local`.
 
 ## A hook that cannot start
 
-If the configuration cannot be loaded, a hook exits 0 and writes no log line, because the log folder comes from the configuration. `navyk doctor` reports the broken configuration. On a Python below the floor the hook scripts exit 0 as well, while `navyk_cli.py` and `review.py` exit 1 with one line on stderr.
+If the configuration cannot be loaded, a hook exits 0 and writes no log line, because the log folder comes from the configuration. The SessionStart hook says so in a short message that only you see (the key and `navyk doctor`), and `navyk doctor` reports the broken configuration. The other hooks stay silent. On a Python below the floor the hook scripts exit 0 as well, while `navyk_cli.py` and `review.py` exit 1 with one line on stderr.
 
 ## Slow poisoning
 
