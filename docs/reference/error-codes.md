@@ -85,3 +85,4 @@ Expected failures are returned as a result with one of these stable codes. They 
 | `E_RECALL_INDEX` | The recall index could not be used: {detail}. | Check that recall.db in the navyk home is readable and that no other process holds it. `navyk recall forget` removes it and the next index run builds it again. |
 | `E_RECALL_NO_TEXT` | The session has no text of the owner or of Claude to index. | Nothing to do. Sessions of only tool calls are left out on purpose. |
 | `E_RECALL_REVIEW_SESSION` | The session is a background pass of navyk. | Nothing to do. Review and curation runs are never indexed. |
+| `E_LOG_SINCE` | {since} is not a date or a span. | Write `today`, a span like `7d`, or a date like `2026-12-01`, for example `navyk log --since 7d`. |

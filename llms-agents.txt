@@ -128,7 +128,7 @@ Creates the navyk configuration file with every default commented out and explai
    - `policy.web_learning`: how strictly URLs and commands must have run in the session.
    - `policy.evals`: whether new skills are tested with and without the skill.
    - `memory.enabled`: whether facts about the owner and project are written to auto memory.
-4. Tell the owner that `navyk problems` lists what went wrong in a background pass and `navyk retry <session-id>` tries a stuck session again. `doctor` also created the project's `.claude/skills` folder if it was missing, and says so once.
+4. Tell the owner that `navyk problems` lists what went wrong in a background pass and `navyk retry <session-id>` tries a stuck session again, and `navyk log` shows one timeline of what navyk did today and why it did nothing. `doctor` also created the project's `.claude/skills` folder if it was missing, and says so once.
 5. Tell the owner that `docs/reference/config.md` in the navyk repository lists every key, and that the file can be edited by hand at any time.
 
 Do not edit the config file yourself unless the owner asks for a specific change.
@@ -265,6 +265,7 @@ Do not search for every task. One or two searches with the words that are most s
 - E_RECALL_INDEX: The recall index could not be used: {detail}. Fix: Check that recall.db in the navyk home is readable and that no other process holds it. `navyk recall forget` removes it and the next index run builds it again.
 - E_RECALL_NO_TEXT: The session has no text of the owner or of Claude to index. Fix: Nothing to do. Sessions of only tool calls are left out on purpose.
 - E_RECALL_REVIEW_SESSION: The session is a background pass of navyk. Fix: Nothing to do. Review and curation runs are never indexed.
+- E_LOG_SINCE: {since} is not a date or a span. Fix: Write `today`, a span like `7d`, or a date like `2026-12-01`, for example `navyk log --since 7d`.
 
 ## Settings that matter
 
