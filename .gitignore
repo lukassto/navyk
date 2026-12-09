@@ -22,3 +22,7 @@ build/
 # Local only, not for the public repository
 /tmp/
 /docs/roadmap.md
+
+# Written by Claude Code when it loads the plugin folder with --plugin-dir (types for the mod)
+/plugin/tsconfig.json
+/plugin/.claude-plugin/types/
