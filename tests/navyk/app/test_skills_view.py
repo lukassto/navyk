@@ -92,3 +92,18 @@ def test_no_skills_unknown_idle_and_auto_archive_off() -> None:
     text = skills_text(w.deps.catalog, found)
     assert "idle unknown" in text
     assert "Automatic archiving is off" in text
+
+
+def test_the_listing_shows_the_eval_verdict_of_a_skill_that_was_kept() -> None:
+    w = make_world()
+    add_skill(w, "lint-first")
+    w.ledger.rows.append(
+        {"action": "eval", "label": "lint-first", "project": PROJECT, "verdict": "no-gain"}
+    )
+    found = survey(w.deps, PROJECT)
+    assert found.rows[0].eval_verdict == "no-gain"
+    assert "  eval: no gain, kept" in skills_text(w.deps.catalog, found)
+    w.ledger.rows[-1]["verdict"] = "keep"
+    assert "  eval: helps" in skills_text(w.deps.catalog, survey(w.deps, PROJECT))
+    w.ledger.rows[-1]["verdict"] = "unknown"
+    assert "eval:" not in skills_text(w.deps.catalog, survey(w.deps, PROJECT))

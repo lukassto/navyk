@@ -112,7 +112,7 @@ def test_harmful_votes_count_over_distinct_sessions_with_evidence() -> None:
     assert w.fs.exists(f"{SKILLS}/deploy")  # one signal is not enough in probation anyway
     _vote(w, "s2")
     w.ledger.rows.append(
-        {"action": "eval", "label": "deploy", "project": PROJECT, "verdict": "no-gain"}
+        {"action": "eval", "label": "deploy", "project": PROJECT, "verdict": "negative"}
     )
     done = probation.sweep(w.deps, PROJECT)
     assert done.archived == (("deploy", ("votes", "eval")),)
@@ -124,13 +124,24 @@ def test_a_negative_eval_alone_does_not_archive_in_probation_but_inconclusive_ne
     w = make_world()
     _squash(w)
     w.ledger.rows.append(
-        {"action": "eval", "label": "deploy", "project": PROJECT, "verdict": "no-gain"}
+        {"action": "eval", "label": "deploy", "project": PROJECT, "verdict": "negative"}
     )
     assert probation.sweep(w.deps, PROJECT).archived == ()
     w.ledger.rows[-1]["verdict"] = "inconclusive"
     _vote(w, "s1")
     _vote(w, "s2")
     assert probation.sweep(w.deps, PROJECT).archived == ()
+
+
+def test_a_no_gain_eval_never_counts_even_for_a_tainted_skill() -> None:
+    w = make_world()
+    _add(w, extra="provenance: tainted\n")
+    w.ledger.rows.append(
+        {"action": "eval", "label": "deploy", "project": PROJECT, "verdict": "no-gain"}
+    )
+    assert probation.sweep(w.deps, PROJECT).archived == ()
+    w.ledger.rows[-1]["verdict"] = "negative"
+    assert probation.sweep(w.deps, PROJECT).archived == (("deploy", ("eval",)),)
 
 
 def test_corrections_and_tool_errors_over_enough_sessions_archive_together() -> None:

@@ -59,7 +59,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | --- | --- | --- |
 | `policy.web_learning` | `"risky-grounded"` | Where claims may come from. off: sessions that used outside content teach nothing. risky-grounded: URLs, remote code, sudo, ssh and recursive deletes must have run in the session or come from the owner. grounded: every URL and command must. on: no check, except that tainted sessions never carry risky claims. |
 | `policy.approval` | `"off"` | Staging for `navyk approve`. off: nothing is staged, the writer applies proposals at once, also those of a tainted session (the default, learning is automatic). tainted: proposals from a tainted session wait in the staging area. on: every proposal waits. Every other guard of the writer stays on in each mode. |
-| `policy.evals` | `"lenient"` | Eval policy for new skills. off: no evals. lenient: archive skills proven to add nothing. strict: keep only skills proven to help. |
+| `policy.evals` | `"lenient"` | Eval policy for new skills. off: no evals. lenient: archive a skill only when its eval shows it made the answer worse, keep it on no gain or an unclear result. strict: keep only skills proven to help, which includes archiving on no gain. |
 
 ## Section approval
 
@@ -137,9 +137,9 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `probation.correction_chars` | `200` | Only this many leading characters of the owner's next turn are checked for a correction phrase. |
 | `probation.error_window` | `3` | Tool results after a skill was read that are checked for errors, and how many of them must be errors for the session to count. |
 | `probation.error_hits` | `2` | Tool results after a skill was read that are checked for errors, and how many of them must be errors for the session to count. |
-| `probation.votes_sessions` | `2` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict counts at once. |
-| `probation.correction_sessions` | `3` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict counts at once. |
-| `probation.error_sessions` | `3` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict counts at once. |
+| `probation.votes_sessions` | `2` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict (worse with the skill, not a tie) counts at once. |
+| `probation.correction_sessions` | `3` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict (worse with the skill, not a tie) counts at once. |
+| `probation.error_sessions` | `3` | Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict (worse with the skill, not a tie) counts at once. |
 | `probation.harm_points` | `2` | Signals (each counts once) that archive a skill during probation. A skill from a session that used outside content needs fewer and one session fewer per signal. |
 | `probation.tainted_harm_points` | `1` | Signals (each counts once) that archive a skill during probation. A skill from a session that used outside content needs fewer and one session fewer per signal. |
 | `probation.tainted_discount` | `1` | Signals (each counts once) that archive a skill during probation. A skill from a session that used outside content needs fewer and one session fewer per signal. |

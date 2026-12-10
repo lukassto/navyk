@@ -27,7 +27,7 @@ For every proposal, in this order:
 6. **Route.** The change is applied, the default. It is staged for the owner when `policy.approval` is `on`, when it is `tainted` and the session was tainted, or when the scan flagged the text ([staged approval](design-choices.md#staged-approval), [taint tiers](design-choices.md#taint-has-two-tiers)). A tainted session that is applied keeps every other guard and its skill is marked `tainted`.
 7. **Apply.** A snapshot is taken, the files are written, and the change lands in the ledger with its evidence, provenance and snapshot. Each file is written through a temporary file and renamed, so a crash leaves the old file or the new one. A failed write restores the snapshot.
 
-New skills must carry eval cases. After the review they are tested with and without the skill. With `policy.evals = "lenient"` a skill that proves to add nothing is archived, with `"strict"` only skills that prove a gain stay.
+New skills must carry eval cases. After the review they are tested with and without the skill. With `policy.evals = "lenient"` a skill is archived only when the answer got worse with it, and a tie keeps it, because a read-only test cannot show the gain of a project convention ([why](design-choices.md#an-eval-tie-keeps-a-skill)). With `"strict"` only skills that prove a gain stay.
 
 ## When does a lesson become a skill and when a memory fact?
 
