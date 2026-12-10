@@ -11,6 +11,11 @@ from navyk.ports.evaluator import EvalRequest, EvalResult
 from navyk.ports.filesystem import FileSystem
 from navyk.ports.process import ProcessRunner
 
+# Read-free on purpose: an answer drawn from the project's files shows what the repo already says,
+# not what the skill adds. Cases written before this change may still allow Read, so it is
+# denied here as well.
+_DISALLOWED = ("Bash", "Write", "Edit", "Read", "Glob", "Grep")
+
 
 class ClaudeEvaluator:
     def __init__(self, fs: FileSystem, runner: ProcessRunner, fallbacks: Sequence[str]) -> None:
@@ -55,9 +60,7 @@ class ClaudeEvaluator:
                 "--no-publish",
                 "--trust-plugin",
                 "--disallow-tools",
-                "Bash",
-                "Write",
-                "Edit",
+                *_DISALLOWED,
             ]
             done = self._runner.run(argv, work, request.env, request.timeout)
             if not self._fs.is_file(out):

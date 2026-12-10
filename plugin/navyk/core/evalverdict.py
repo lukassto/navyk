@@ -5,6 +5,7 @@ from typing import Any
 
 KEEP = "keep"
 NO_GAIN = "no-gain"
+NEGATIVE = "negative"
 INCONCLUSIVE = "inconclusive"
 UNKNOWN = "unknown"
 
@@ -21,17 +22,24 @@ def parse_report(report: dict[str, Any]) -> dict[str, Any]:
 def verdict(result: dict[str, Any]) -> str:
     """Classifies a result.
 
-    keep: better with the skill. no-gain: passed, but not better. inconclusive: nothing passed
-    even with the skill, so the case itself is broken and must not count against the skill.
+    keep: better with the skill. no-gain: passed, but not better. negative: passed, but worse
+    with the skill. inconclusive: nothing passed even with the skill, so the case itself is
+    broken and must not count against the skill.
     """
     delta, score = result.get("delta"), result.get("score")
     if delta is None or result.get("partial"):
         return UNKNOWN
     if delta > 0:
         return KEEP
-    return NO_GAIN if score else INCONCLUSIVE
+    if not score:
+        return INCONCLUSIVE
+    return NEGATIVE if delta < 0 else NO_GAIN
 
 
 def should_archive(policy: str, outcome: str) -> bool:
-    """Lenient archives proven no-gain skills, strict archives everything not proven to help."""
-    return (policy == "lenient" and outcome == NO_GAIN) or (policy == "strict" and outcome != KEEP)
+    """Lenient archives only a skill that made the answer worse, strict all not proven to help.
+
+    A read-only eval cannot show the gain of a rule the model finds in the project anyway, so a
+    tie says little about a useful skill. Only a measured loss counts against it under lenient.
+    """
+    return (policy == "lenient" and outcome == NEGATIVE) or (policy == "strict" and outcome != KEEP)

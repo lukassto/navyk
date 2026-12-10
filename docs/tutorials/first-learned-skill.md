@@ -144,7 +144,7 @@ ledger: 1 entries
 }
 ```
 
-`provenance` says the session read no outside content. `eval_pending` says that the review will test the new skill with and without it, because `policy.evals` is `lenient` by default. A skill that proves to add nothing is archived then.
+`provenance` says the session read no outside content. `eval_pending` says that the review will test the new skill with and without it, because `policy.evals` is `lenient` by default. A skill is archived then only if its answers got worse with it.
 
 **The skill**, `<project>/.claude/skills/use-pnpm/SKILL.md`:
 

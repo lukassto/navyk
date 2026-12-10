@@ -45,6 +45,15 @@ def test_create_stamps_provenance_and_adds_eval_files() -> None:
     }
 
 
+def test_a_case_may_only_call_the_skill_so_the_answer_cannot_come_from_project_files() -> None:
+    w = make_world()
+    done = plan(w, proposal(kind="create", skill="fresh", text=NEW_SKILL, eval_cases=(CASE,)))
+    assert isinstance(done, Ok)
+    prompt = next(x.text for x in done.value.writes if x.path.endswith("case-one/prompt.md"))
+    assert "allowed_tools: [Skill]" in prompt
+    assert "Read" not in prompt
+
+
 def test_create_marks_tainted_provenance_and_skips_evals_when_off() -> None:
     w = make_world("[policy]\nevals = 'off'\n")
     done = plan(

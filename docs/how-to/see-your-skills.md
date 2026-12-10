@@ -61,7 +61,7 @@ Each agent-made skill gets eight parts from 0 to 100, each with a short reason, 
 
 The score is a heuristic proxy and it can be wrong. It orders skills for a look and is one input to [probation](skill-probation.md). It is never the sole reason to archive an old proven skill, and nothing is archived because of it alone. The weights and thresholds are in `[score]` of the config ([configure navyk](configure.md)).
 
-`navyk skills` also shows where a skill stands in probation: `on probation until 2026-12-12 and 3 more use(s)` or `proven`. The JSON listing has `probation`, `probation_until` and `probation_uses_left` per skill.
+`navyk skills` also shows the result of the eval of a skill, for example `eval: no gain, kept`, see [evals of new skills](evals.md). It also shows where a skill stands in probation: `on probation until 2026-12-12 and 3 more use(s)` or `proven`. The JSON listing has `probation`, `probation_until` and `probation_uses_left` per skill.
 
 ## What if a new skill does not show up in a session?
 

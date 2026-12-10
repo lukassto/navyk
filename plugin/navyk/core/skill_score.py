@@ -72,7 +72,7 @@ class ScoreInput:
     patches: int = 0
     uses: int = 0
     reused_after_patch: bool | None = None
-    eval_verdict: str = ""  # "keep", "no-gain" or anything else for no usable result
+    eval_verdict: str = ""  # "keep", "no-gain", "negative" or anything else for no usable result
     helpful_votes: int = 0
     harmful_votes: int = 0
     others: Mapping[str, str] = field(default_factory=dict)  # name to text of the other skills
@@ -218,6 +218,8 @@ def _effect(item: ScoreInput) -> Part:
         shares.append(_FULL)
     elif item.eval_verdict == "no-gain":
         shares.append(_FULL / 4)
+    elif item.eval_verdict == "negative":
+        shares.append(0)
     votes = item.helpful_votes + item.harmful_votes
     if votes:
         shares.append(_FULL * item.helpful_votes / votes)

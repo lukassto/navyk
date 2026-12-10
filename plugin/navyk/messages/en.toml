@@ -669,6 +669,10 @@ held_not_due = "it is not idle long enough for curator.archive_after_days and ar
 probation_until = "  on probation until {until}"
 probation_until_uses = "  on probation until {until} and {uses} more use(s)"
 proven = "  proven"
+eval_keep = "  eval: helps"
+eval_no_gain = "  eval: no gain, kept"
+eval_inconclusive = "  eval: inconclusive, kept"
+eval_negative = "  eval: worse with the skill"
 
 [score]
 notice = "The score is a heuristic proxy and can be wrong. It orders skills for a look and is one input to probation, never a sole reason to archive an old proven skill."
@@ -707,7 +711,7 @@ reason_redundancy_unique = "no skill with similar text"
 reason_redundancy_overlap = "text overlaps with {detail}"
 reason_effect_unknown = "no eval result and no votes yet, not counted"
 reason_effect_good = "eval and votes point to a benefit"
-reason_effect_poor = "eval or votes point to no benefit ({detail} harmful vote(s))"
+reason_effect_poor = "eval or votes point to little or no benefit ({detail} harmful vote(s))"
 
 [probation]
 reason_hidden = "hidden characters"
@@ -716,7 +720,7 @@ reason_secret = "a secret"
 reason_lint = "a lint error"
 reason_risky = "a risky claim in a skill from outside content"
 reason_votes = "harmful votes from several sessions"
-reason_eval = "a negative eval result"
+reason_eval = "an eval result that was worse with the skill"
 reason_correction = "the owner corrected after several uses"
 reason_errors = "tool errors after several reads"
 archived = "probation archived skill {name}: {reasons}. Bring it back with `navyk restore {name}`."
