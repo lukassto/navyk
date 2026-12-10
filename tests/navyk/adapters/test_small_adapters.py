@@ -161,8 +161,8 @@ def test_the_evaluator_wraps_the_skill_in_a_throwaway_plugin(tmp_path: Path) -> 
 
 def test_the_evaluator_keeps_file_tools_from_every_case(tmp_path: Path) -> None:
     skill = tmp_path / "skills" / "fresh"
-    FS.write_text(str(skill / "SKILL.md"), "s")
-    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p")
+    FS.write_text(str(skill / "SKILL.md"), "s", 0o644)
+    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p", 0o644)
     seen = tmp_path / "argv.json"
     script = tmp_path / "argv-claude"
     script.write_text(
