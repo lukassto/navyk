@@ -17,7 +17,7 @@ The owner code comes from `navyk code` in your own terminal, see [approve a prop
 5. adds `origin: navyk`, `provenance: clean`, `adopted: <date>` and, if missing, `created: <date>`,
 6. writes a ledger entry with the action `adopt`.
 
-The body is not changed. `navyk rollback <ledger id>` restores the exact earlier text.
+The body is not changed. `navyk rollback <ledger id> --code <code>` restores the exact earlier text.
 
 ## What can navyk do afterwards?
 

@@ -4,7 +4,7 @@ How to read a refusal from the writer and what to do next. What may and may not 
 
 ## What does a refusal look like?
 
-`navyk apply <session>` prints one line for each draft:
+`navyk apply <session>`, which the owner runs with `--code`, prints one line for each draft:
 
 ```text
 applied use-pnpm (ledger 12)
@@ -42,7 +42,7 @@ A refusal changes nothing in a skill. It is recorded in the ledger with `action`
 
 **The skill is not yours to change.**
 
-- `E_SKILL_HAND_WRITTEN`, `E_SKILL_PROTECTED`: the skill was written by hand, or is pinned or locked. Leave it. Mention the problem to the person in a reply.
+- `E_SKILL_HAND_WRITTEN`, `E_SKILL_PROTECTED`: the skill was written by hand, or is pinned or locked. Leave it, or the owner can run `navyk adopt <skill>`. Mention the problem to the person in a reply.
 
 ## What do I do next?
 

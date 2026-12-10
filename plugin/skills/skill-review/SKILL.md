@@ -15,8 +15,8 @@ The command line is `python3 -I <plugin>/bin/navyk_cli.py`. The navyk rule shown
 2. Run `navyk digest <session>`. It prints the path of a digest and of the drafts folder.
 3. Read the digest. Read `agents/skill-reviewer.md` of this plugin for what is worth a proposal and for the draft format.
 4. Write one JSON draft per proposal into the drafts folder. Write `votes.json` for rules of loaded skills that helped or misled.
-5. Run `navyk apply <session>`. It prints, for each draft, whether it was applied, staged for approval or refused, and why.
-6. Tell the owner in a few lines what was applied, what waits (`/navyk:approve`) and what was refused.
+5. Do not run `apply`: it needs the owner code, which you never have. Tell the owner the command `navyk apply <session> --code <code>` for their own terminal. It prints, for each draft, whether it was applied, staged or refused, and why.
+6. Tell the owner in a few lines which drafts you wrote and what they are for.
 
 ## In the background
 

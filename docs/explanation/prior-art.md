@@ -67,11 +67,11 @@ The blog posts were found through search results and not checked against the ori
 
 ## What navyk does about it
 
-1. **Taint marking of sessions.** A session that read web pages, MCP output or files from outside the project is marked tainted. Its lessons take a stricter path: no risky claims, evidence required, always staged.
+1. **Taint marking of sessions.** A session that read web pages, MCP output or files from outside the project is marked tainted. Its lessons take a stricter path: no risky claims, a tool call as evidence. They are staged when `policy.approval` is `tainted` or `on`.
 2. **Evidence the writer can check.** A lesson must quote a transcript span, and the writer verifies the span exists and came from a trusted origin (a user turn or a local tool result).
 3. **The model proposes, code writes.** The reviewer cannot touch skill files. One deterministic program applies a structured change with an exact anchor.
 4. **A scan as a gate.** Every write is checked for the Unicode tag block, zero-width and bidirectional characters, injection phrasing and persistence aimed at CLAUDE.md, settings and hooks.
-5. **Optional staging with a diff.** The `approval` setting is off by default. When on, proposals wait for an explicit yes, and tainted proposals are staged either way.
+5. **Optional staging with a diff.** The `approval` setting is off by default. When on, proposals wait for an explicit yes, `tainted` holds only those from sessions that used outside content.
 6. **Snapshots and a ledger that survive rollback.** Snapshot before each write, a ledger and an archive that are never rolled back or deleted.
 
 ## Open ideas

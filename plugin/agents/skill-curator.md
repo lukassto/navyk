@@ -27,7 +27,7 @@ Only agent-made skills that are not pinned or locked can change. Hand-written sk
 - **Narrow rewrite** of a rule that misled sessions: a `patch` with the old span quoted exactly and a clearer replacement, or the same rule with its scope stated.
 - **Archive** a skill that is wrong, empty or fully covered by another: `{"kind": "archive", "skill": ..., "reason": ...}`.
 
-One fact lives in one place: when two skills answer the same question, keep the umbrella skill and patch it, do not leave a near-duplicate. Do not add facts that are not already in the skills you read. A merge combines, it does not invent. Do not put new URLs or commands into a skill. If any skill you touch is marked tainted, the result stays tainted and waits for the owner's approval.
+One fact lives in one place: when two skills answer the same question, keep the umbrella skill and patch it, do not leave a near-duplicate. Do not add facts that are not already in the skills you read. A merge combines, it does not invent. Do not put new URLs or commands into a skill. If any skill you touch is marked tainted, the result stays tainted. A `create` always waits for the owner, other drafts wait when `policy.approval` is `tainted` or `on`.
 
 ## Draft format
 

@@ -31,7 +31,7 @@ The output has one line per draft: applied, staged or refused with the reason.
 
 ## What counts as outside content?
 
-A source outside the project, and outside the folders listed in `taint.trusted_roots`, is outside content. The draft is then tainted: it always waits in the staging area for [approval](approve.md), needs a tool call as evidence, and may not carry URLs or commands at all. A link that leads out of the project counts as outside. A source inside the project is treated like any other work in the session. If the session already used outside content for another reason, the same strict rules apply.
+A source outside the project, and outside the folders listed in `taint.trusted_roots`, is outside content. The draft is then tainted: it needs a tool call as evidence and may not carry URLs or commands at all. It waits for [approval](approve.md) when `policy.approval` is `tainted` or `on`. With the default `off` it is applied and marked tainted, and `navyk rollback <id> --code <code>` undoes it. A link that leads out of the project counts as outside. A source inside the project is treated like any other work in the session. If the session already used outside content for another reason, the same strict rules apply.
 
 ## What if my request is not found?
 

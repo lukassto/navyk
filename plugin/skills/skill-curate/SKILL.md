@@ -5,7 +5,7 @@ description: Looks over a project's whole skill library, reports stale and overl
 
 # Curate the skill library
 
-The library gets a weekly pass by itself: a deterministic step archives agent-made skills that went unused for 30 sessions and 30 days, and a model step proposes merges. This skill is the same pass by hand, and it also reports on hand-written skills, which navyk only reports and never changes.
+The library gets a weekly pass by itself: a deterministic step archives agent-made skills that went unused for the archive limits (30 sessions and 30 days by default), and a model step proposes merges. This skill is the same pass by hand, and it also reports on hand-written skills, which navyk only reports and never changes.
 
 The command line is `python3 -I <plugin>/bin/navyk_cli.py`. The navyk rule shown at session start names the path. Otherwise use `${CLAUDE_SKILL_DIR}/../../bin/navyk_cli.py`.
 
@@ -14,9 +14,9 @@ The command line is `python3 -I <plugin>/bin/navyk_cli.py`. The navyk rule shown
 1. Run `navyk inventory`. It prints each skill with its origin, provenance, use and last use, the rules that misled sessions, and layout warnings such as flat `.md` files in `skills/` that Claude Code does not discover. It also prints the drafts folder.
 2. Read `agents/skill-curator.md` of this plugin for what may be proposed and for the draft format.
 3. Read the skills that look related. Write one JSON draft per merge, rewrite or archive into the drafts folder.
-4. Run `navyk apply-curator --dry-run` to see what would happen without changing anything, then `navyk apply-curator`. Each draft is applied, staged or refused by the writer.
+4. Run `navyk apply-curator --dry-run` to see what would happen. Applying needs the owner code, which you never have: tell the owner `navyk apply-curator --code <code>` for their own terminal. The writer then applies, stages or refuses each draft.
 5. Run `navyk curated` to restart the weekly clock for this project.
-6. Report to the owner: what changed, what waits for approval, and what you noticed about hand-written skills (stale, overlapping, misleading), without changing them.
+6. Report to the owner: the drafts you wrote and what they would do, and what you noticed about hand-written skills (stale, overlapping, misleading), without changing them.
 
 ## In the background
 
