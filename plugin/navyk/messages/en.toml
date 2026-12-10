@@ -463,8 +463,8 @@ Run `navyk doctor` to see the state, `navyk staged` for proposals waiting for yo
 Owner code: in VS Code the session message is not shown, so open a terminal (Terminal, New Terminal) and run `navyk code`. It prints a code only in a real terminal."""
 
 review_off = "background review: {state}"
-permissions = """Recommended in your Claude Code settings, so the agent's file tools cannot read or forge the owner codes (not airtight, see docs/explanation/what-we-do-not-stop.md):
-  "permissions": {{"deny": ["Read({path}/**)", "Edit({path}/**)"]}}"""
+permissions = """Recommended in your Claude Code settings, so the agent's file tools cannot read or forge the owner codes. The rule names only the codes file, because a rule on the whole folder also blocks the reviewer's digests. Not airtight: a Bash command can still read the file (docs/explanation/what-we-do-not-stop.md):
+  "permissions": {{"deny": ["Read({path})", "Edit({path})"]}}"""
 [skills_folder]
 created = "Created the skills folder {path}. Claude Code watches the skill folders it knows, so a folder that did not exist when the session started may need a restart or /reload-skills before skills in it show up."
 

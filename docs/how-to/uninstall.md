@@ -19,7 +19,7 @@ navyk keeps its state in `~/.claude/navyk/`, or in `$NAVYK_HOME`. That folder ho
 rm -rf ~/.claude/navyk
 ```
 
-Deleting it removes the ledger and the snapshots, so you can no longer [roll back a change](rollback.md). Keep the folder if you might come back. Remove the drafts folder too, and the deny rule for `~/.claude/navyk/**` from your Claude Code settings when you added it, see [install navyk](install.md#how-do-i-protect-the-owner-code).
+Deleting it removes the ledger and the snapshots, so you can no longer [roll back a change](rollback.md). Keep the folder if you might come back. Remove the drafts folder too, and the deny rule for `~/.claude/navyk/owner-codes.json` from your Claude Code settings when you added it, see [install navyk](install.md#how-do-i-protect-the-owner-code).
 
 ## What stays in your projects
 

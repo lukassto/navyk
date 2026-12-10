@@ -20,7 +20,7 @@ A code is valid for `approval.code_minutes` (60 by default). Up to `approval.cod
 
 ## Why does the agent never see it?
 
-The code is shown through a channel that reaches you and not the model, and `navyk code` refuses a shell without a terminal. So a session that read a web page cannot approve its own proposal. This is a check of the environment, not a proof: a program that opens a pseudo terminal passes it. [What we do not stop](../explanation/what-we-do-not-stop.md) says so, and the deny rule in [install navyk](install.md#how-do-i-protect-the-owner-code) keeps the agent's file tools away from the stored hashes. The reasons are in [design choices](../explanation/design-choices.md#deciding-commands-need-an-owner-code).
+The code is shown through a channel that reaches you and not the model, and `navyk code` refuses a shell without a terminal. So a session that read a web page cannot approve its own proposal. This is a check of the environment, not a proof: a program that opens a pseudo terminal passes it. [What we do not stop](../explanation/what-we-do-not-stop.md) says so, and the deny rule on the codes file in [install navyk](install.md#how-do-i-protect-the-owner-code) keeps the agent's file tools away from the stored hashes. The reasons are in [design choices](../explanation/design-choices.md#deciding-commands-need-an-owner-code).
 
 ## What if I get `E_OWNER_REQUIRED`?
 
