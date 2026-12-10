@@ -6,6 +6,7 @@ from navyk.app import (
     drafts_where,
     health,
     owner,
+    permissions,
     queueing,
     recall_search,
     skills_folder,
@@ -74,6 +75,7 @@ def report(deps: Deps) -> str:
         msg("doctor.ledger", count=len(deps.ledger.entries())),
         msg("doctor.next", project=upcoming.project if upcoming else "-"),
         *health.lines(deps),
+        *permissions.lines(deps),
     ]
     created = skills_folder.note_for_here(deps)
     lines += [created] if created else []

@@ -8,6 +8,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from navyk.adapters.atomic import make_dirs
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
 from navyk.core.recall import (
     MARK_CLOSE,
     MARK_OPEN,
@@ -24,7 +26,7 @@ from navyk.core.recall import (
 )
 from navyk.ports.errors import PortError
 
-_PRIVATE = 0o600
+_PRIVATE = PRIVATE_FILE
 _ELLIPSIS = "..."
 # FTS5 limits snippet() to 64 tokens.
 _MAX_TOKENS = 64
@@ -89,7 +91,7 @@ class SqliteRecall:
     def _open(self) -> Iterator[sqlite3.Connection]:
         """A connection with the schema in place and the file private. Errors become PortError."""
         try:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
+            make_dirs(self._path.parent, PRIVATE_DIR)
             if not self._path.exists():
                 os.close(os.open(self._path, os.O_WRONLY | os.O_CREAT, _PRIVATE))
             self._path.chmod(_PRIVATE)

@@ -9,9 +9,11 @@ from navyk.app import fsresult
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
 from navyk.core.models import Proposal
+from navyk.core.modes import PRIVATE_DIR
 from navyk.core.paths import join
 from navyk.core.proposals import parse_proposal
 from navyk.core.result import Ok, Result, err
+from navyk.ports.errors import PortError
 
 VOTES_FILE = "votes.json"
 
@@ -65,3 +67,13 @@ def clear(deps: Deps, folder: str) -> None:
     """Drafts are scratch files. The ledger keeps the decisions."""
     for name in deps.fs.list_dir(folder):
         deps.fs.remove(join(folder, name))
+
+
+def prepare(deps: Deps, folder: str) -> Result[None]:
+    """An empty drafts folder that only the owner can use, for the reviewer to write into."""
+    clear(deps, folder)
+    try:
+        deps.fs.make_dir(folder, PRIVATE_DIR)
+    except PortError as error:
+        return err(ErrorCode.IO_WRITE, path=folder, detail=error)
+    return Ok(None)

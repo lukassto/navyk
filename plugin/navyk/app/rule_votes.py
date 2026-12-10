@@ -11,6 +11,7 @@ from navyk.app.rulesets import judge_rules
 from navyk.app.skill_plan import valid_name
 from navyk.core import rules
 from navyk.core.models import SessionFacts
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join, project_paths
 from navyk.core.result import Ok
 from navyk.core.scan import scan_text
@@ -73,7 +74,7 @@ def record_votes(
     ]
     stats = _load(deps)
     counted = rules.record(stats, keyed, deps.now_iso(), session)
-    fsresult.write(deps.fs, deps.paths.rule_stats, json.dumps(stats, indent=1))
+    fsresult.write(deps.fs, deps.paths.rule_stats, json.dumps(stats, indent=1), PRIVATE_FILE)
     return counted
 
 

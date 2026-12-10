@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Snapshots as tar.gz files. Extraction refuses paths that would leave the target folder."""
 
+import os
 import tarfile
 from collections.abc import Sequence
 from pathlib import Path
 
+from navyk.adapters.atomic import make_dirs
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
 from navyk.ports.errors import PortError
 
 _SUFFIX = ".tar.gz"
@@ -30,9 +33,13 @@ class TarSnapshotStore:
     def create(self, label: str, root: str, rels: Sequence[str]) -> str:
         """Writes a new archive. A name that is taken gets a suffix, so no snapshot is replaced."""
         try:
-            self._folder.mkdir(parents=True, exist_ok=True)
+            make_dirs(self._folder, PRIVATE_DIR)
             target = self._free_name(label)
-            with tarfile.open(target, "x:gz") as archive:
+            descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, PRIVATE_FILE)
+            with (
+                os.fdopen(descriptor, "wb") as handle,
+                tarfile.open(fileobj=handle, mode="w:gz") as archive,
+            ):
                 for rel in rels:
                     if (Path(root) / rel).exists():
                         archive.add(Path(root) / rel, arcname=rel, filter=_without_links)

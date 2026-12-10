@@ -7,14 +7,14 @@ from tests.fakes.fs import MemoryFileSystem
 
 def test_results_instead_of_port_errors() -> None:
     fs = MemoryFileSystem()
-    assert fsresult.write(fs, "/a/b", "x") == Ok(None)
+    assert fsresult.write(fs, "/a/b", "x", 0o644) == Ok(None)
     assert fsresult.read(fs, "/a/b") == Ok("x")
-    assert fsresult.move(fs, "/a/b", "/a/c") == Ok(None)
+    assert fsresult.move(fs, "/a/b", "/a/c", 0o755) == Ok(None)
     fs.broken.add("/bad")
     for failed in (
         fsresult.read(fs, "/nope"),
-        fsresult.write(fs, "/bad/x", "y"),
-        fsresult.move(fs, "/missing", "/z"),
+        fsresult.write(fs, "/bad/x", "y", 0o644),
+        fsresult.move(fs, "/missing", "/z", 0o755),
     ):
         assert isinstance(failed, Err)
     read = fsresult.read(fs, "/nope")

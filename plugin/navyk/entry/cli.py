@@ -4,7 +4,7 @@
 import argparse
 import sys
 from collections.abc import Callable
-from typing import TextIO
+from typing import TextIO, cast
 
 from navyk.app import (
     automatic,
@@ -28,6 +28,7 @@ from navyk.app.rollback import rollback
 from navyk.app.session_data import load
 from navyk.app.setup import run_setup
 from navyk.core.codes import ErrorCode
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.owner_commands import OWNER_ONLY
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result, err
@@ -35,6 +36,7 @@ from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_
 from navyk.entry.code_cli import run as show_code
 from navyk.entry.compose import build_deps, catalog_for
 from navyk.entry.format import outcome_line, queue_lines
+from navyk.entry.safe_out import SafeOut
 
 _OWNER_ONLY = OWNER_ONLY
 
@@ -57,6 +59,8 @@ def _setup(deps: Deps, out: TextIO) -> Result[None]:
         return done
     key = "cli.setup_created" if done.value.created else "cli.setup_exists"
     out.write(deps.catalog.msg(key, path=done.value.path) + "\n")
+    if done.value.tightened:
+        out.write(deps.catalog.msg("cli.setup_tightened", count=done.value.tightened) + "\n")
     if done.value.skills_folder:
         out.write(deps.catalog.msg("skills_folder.created", path=done.value.skills_folder) + "\n")
     out.write("\n".join(drafts_where.lines(deps)) + "\n")
@@ -90,7 +94,7 @@ def _digest(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
     if isinstance(data, Err):
         return data
     path = join(deps.paths.digests, f"{row.session_id}.md")
-    written = fsresult.write(deps.fs, path, data.value.digest)
+    written = fsresult.write(deps.fs, path, data.value.digest, PRIVATE_FILE)
     if isinstance(written, Err):
         return written
     seen.save(deps, row.session_id, data.value.seals)
@@ -208,7 +212,7 @@ def _restore(deps: Deps, args: argparse.Namespace, out: TextIO) -> Result[None]:
 def _curated(deps: Deps, out: TextIO) -> Result[None]:
     project = queueing.project_of(deps, {})
     stamp = join(deps.paths.curated, f"manual-{slug(project)}")
-    stamped = fsresult.write(deps.fs, stamp, deps.now_iso() + "\n")
+    stamped = fsresult.write(deps.fs, stamp, deps.now_iso() + "\n", PRIVATE_FILE)
     if isinstance(stamped, Err):
         return stamped
     out.write(deps.catalog.msg("cli.curated", project=project) + "\n")
@@ -280,6 +284,7 @@ def _owner_gate(deps: Deps, args: argparse.Namespace) -> Err | None:
 def main(plugin_root: str, argv: list[str], out: TextIO = sys.stdout) -> int:
     parser, table = _parser()
     args = parser.parse_args(argv)
+    out = cast("TextIO", SafeOut(out))  # a stream that only offers what the commands call
     deps = build_deps(plugin_root)
     if isinstance(deps, Err):
         out.write(doctor.failure_report(catalog_for(plugin_root), deps.failure) + "\n")

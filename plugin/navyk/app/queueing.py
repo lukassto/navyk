@@ -229,7 +229,11 @@ def mark_done(
     `total`, the rest of the session goes back into the queue and the next pass continues there.
     """
     reached = row.tool_calls if covered is None else covered
+    queued = [r for r in deps.queue.rows() if r.session_id == row.session_id]
     rest = [r for r in deps.queue.rows() if r.session_id != row.session_id]
+    # A session that ended while a pass was still reading it was queued again with its full
+    # length. That row must not vanish with the one this pass finishes: its tail is still unread.
+    total = max([total, *(r.tool_calls for r in queued)])
     if total > reached:
         rest.append(replace(row, tool_calls=total, reviewed_tool_calls=reached, attempts=0))
     deps.queue.save(rest)

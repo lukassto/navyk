@@ -26,6 +26,14 @@ Everything navyk keeps has a bound, or is small by construction, or is history o
 | Off switch | `auto-off` | One empty file that you create to stop background passes. |
 | Recall index, if you opt in | `recall.db` | Each message is cut to `recall.max_passage_chars` and each session to `recall.max_session_chars`. The number of sessions is not capped. `navyk recall forget` deletes it, see [search past sessions](../how-to/search-past-sessions.md). |
 
+## Who can read and change it?
+
+navyk creates its state private to you. A state file is mode `0600` and every folder navyk makes for state (the navyk home, `logs/`, `staged/`, `snapshots/`, `curated/`, `drafts/` and their parents that did not exist) is `0700`. That covers the config, the owner codes, the queue, the ledger, the rule stats, the lock files, the snapshots and the logs of the detached passes. The mode is an explicit argument of every call that creates a file or a folder. The umask can only take bits away, and no step changes a mode behind your back.
+
+Skills and memory files that navyk writes into a project are ordinary project files: `0644` and `0755` with your umask, and never writable by others. When navyk replaces a file that exists, it keeps that file's mode but removes write for the group and the world. A state file that is replaced is always made private.
+
+State that an older version created is not changed silently. `navyk doctor` names every file or folder below the state home and the drafts folder that the group or the world can write to, at most `state.open_listed` of them, and prints `chmod -R go-rwx <folder>` as the one-line fix. `navyk setup` applies that change to those files and folders and says how many it changed, because the owner-code file must never stay writable by others.
+
 ## What is deleted, and what never is?
 
 Only logs, leftover digests and the copies of old closed proposals are ever deleted, and the ledger keeps every decision of a closed proposal. Skills, the archive, the ledger and the snapshots within `snapshots.keep` are never deleted by these rules. A skill is archived, not deleted, see [how learning works](how-learning-works.md).

@@ -2,7 +2,7 @@
 from navyk.app import notice
 from navyk.app.pipeline import Context, process
 from navyk.app.rule_votes import record_votes
-from tests.fakes.scenes import FACTS, add_skill, clean, proposal, queue_session
+from tests.fakes.scenes import FACTS, SKILLS, add_skill, clean, proposal, queue_session
 from tests.fakes.world import PROJECT, World, make_world
 
 # These tests are about the notice text, so the owner code line is left out of the message.
@@ -43,6 +43,8 @@ def test_changes_of_background_reviews_are_reported_once() -> None:
 def test_created_archived_and_remembered_items_are_named() -> None:
     w = make_world()
     base = {"project": PROJECT, "source": "review", "at": "2026-12-08T10:00:00+00:00"}
+    for name in ("a", "b"):  # a notice names only skills that still exist
+        w.fs.write_text(f"{SKILLS}/{name}/SKILL.md", "x")
     for action, label in (("create", "a"), ("write_file", "b"), ("archive", "c"), ("memory", "d")):
         w.ledger.append({**base, "action": action, "label": label})
     w.ledger.append({**base, "action": "patch", "label": "x", "source": "owner"})

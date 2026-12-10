@@ -3,7 +3,7 @@
 
 import pytest
 
-from navyk.app import lock
+from navyk.app import lock, problems
 from navyk.core.codes import ErrorCode
 from navyk.core.result import Err, Ok
 from navyk.core.settings import merge_settings
@@ -51,11 +51,11 @@ def test_the_check_and_the_create_are_one_step() -> None:
     real = w.fs.create_exclusive
     calls: list[str] = []
 
-    def racing(path: str, text: str) -> bool:
+    def racing(path: str, text: str, mode: int = 0o644) -> bool:
         calls.append(text)
         if len(calls) == 1:
-            real(path, "review s1 racing\n")
-        return real(path, text)
+            real(path, "review s1 racing\n", mode)
+        return real(path, text, mode)
 
     w.fs.create_exclusive = racing  # type: ignore[method-assign]  # a racing double of the fake
     assert _code(lock.acquire(w.deps, "review s2")) is ErrorCode.REVIEW_BUSY
@@ -99,13 +99,13 @@ def test_a_takeover_that_loses_the_move_is_busy() -> None:
     w.clock.advance(hours=3)
     real = w.fs.move
 
-    def second_start_won(source: str, target: str) -> None:
-        real(source, target)
-        real(target, source)  # another start moved it aside and back
+    def second_start_won(source: str, target: str, mode: int = 0o755) -> None:
+        real(source, target, mode)
+        real(target, source, mode)  # another start moved it aside and back
         w.fs.files.pop(source)  # and removed it before our move ran
-        real(source, target)  # raises: nothing left to move
+        real(source, target, mode)  # raises: nothing left to move
 
-    w.fs.move = second_start_won  # type: ignore[method-assign]  # a racing double of the fake
+    w.fs.move = second_start_won  # type: ignore[method-assign,assignment]  # a racing double of the fake
     assert _code(lock.acquire(w.deps, "review s2")) is ErrorCode.REVIEW_BUSY
 
 
@@ -140,3 +140,32 @@ def test_a_stale_limit_that_a_running_step_can_exceed_is_refused(stale: int) -> 
 def test_a_stale_limit_above_both_timeouts_is_accepted() -> None:
     defaults = (PLUGIN / "navyk/config/defaults.toml").read_text(encoding="utf-8")
     assert isinstance(merge_settings(defaults, "[review]\nlock_stale_seconds = 3601\n"), Ok)
+
+
+def test_an_empty_lock_left_by_a_killed_pass_is_taken_over_after_a_short_wait() -> None:
+    w = make_world()
+    w.fs.write_text(LOCK, "", 0o600)  # a pass killed between creating the file and writing to it
+    assert lock.held(w.deps)  # a writer between create and write is respected
+    assert _code(lock.acquire(w.deps, "review s1")) is ErrorCode.REVIEW_BUSY
+    w.clock.advance(seconds=119)
+    assert lock.held(w.deps)
+    w.clock.advance(seconds=2)
+    assert not lock.held(w.deps)
+    taken = _token(lock.acquire(w.deps, "review s1"))
+    assert w.fs.files[LOCK] == taken
+    assert [str(p.code) for p in problems.recent(w.deps)] == ["E_REVIEW_LOCK_STALE"]
+
+
+def test_an_unreadable_lock_counts_as_empty() -> None:
+    w = make_world()
+    w.fs.write_text(LOCK, "review s9 2026\n", 0o600)
+    w.clock.advance(minutes=5)
+    w.fs.broken.add("review.lock")  # reads fail, so there is no owner to wait for
+    assert not lock.held(w.deps)
+
+
+def test_a_lock_with_an_owner_still_waits_for_the_long_limit() -> None:
+    w = make_world()
+    _token(lock.acquire(w.deps, "review s1"))
+    w.clock.advance(minutes=30)
+    assert lock.held(w.deps)  # the short limit is for empty files only
