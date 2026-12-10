@@ -31,3 +31,32 @@ jobs:
             revert
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  attribution:
+    # No attribution footer in the body or in a commit message, see AGENTS.md. Required by the
+    # rulesets. release-please pull requests are exempt inside the script, and so is the promotion
+    # pull request from next to main, whose commits are already on next.
+    if: ${{ !(github.base_ref == 'main' && github.head_ref == 'next') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Collect commit messages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/commits" \
+            --jq '.[].commit.message' > "${RUNNER_TEMP}/commits.txt"
+      - name: Check for attribution footers
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          COMMITS_FILE: ${{ runner.temp }}/commits.txt
+        run: python3 -I scripts/check_attribution.py "$COMMITS_FILE"
