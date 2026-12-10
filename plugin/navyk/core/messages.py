@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from navyk.core.owner_commands import command_list
 from navyk.core.result import Failure
+from navyk.core.terminal import clean
 
 
 class _Lenient(dict[str, object]):
@@ -16,8 +17,14 @@ class _Lenient(dict[str, object]):
 
 
 def _filled(text: str, params: Mapping[str, object]) -> dict[str, object]:
-    """The parameters plus `commands` (the owner-only list) for a text that has the placeholder."""
-    return {"commands": command_list(), **params} if "{commands}" in text else dict(params)
+    """The parameters plus `commands` (the owner-only list) for a text that has the placeholder.
+
+    Text parameters are neutralised, they can come from a draft, a skill name or a transcript.
+    """
+    safe: dict[str, object] = {
+        k: v if isinstance(v, int | float) else clean(v) for k, v in params.items()
+    }
+    return {"commands": command_list(), **safe} if "{commands}" in text else safe
 
 
 @dataclass(frozen=True)

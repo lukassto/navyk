@@ -20,6 +20,8 @@ max_turns = 40
 timeout_seconds = 3600
 # Seconds after which a lock left by a crashed pass is ignored. It must exceed review.timeout_seconds and evals.timeout_seconds, because a running pass renews the lock only between steps.
 lock_stale_seconds = 7200
+# Seconds after which a lock file that is empty or unreadable is ignored. A pass killed between creating the lock and writing its owner leaves such a file. A younger empty lock belongs to a pass that is starting up.
+lock_empty_seconds = 120
 # A session whose review failed this many times is left alone.
 max_attempts = 2
 # Most new tool calls one pass reviews. A longer session is reviewed in several passes, each continuing where the last stopped.
@@ -348,6 +350,8 @@ capture_bytes = 4000
 closed_staged_keep = 200
 # Days a digest of a session that is no longer queued stays on disk.
 digest_max_age_days = 14
+# Files and folders `navyk doctor` names when others can write to them. More are counted.
+open_listed = 5
 
 [notify]
 # Append one row to the notifications file for each background event, so the mod of the plugin can show a toast and play the chime. Off writes nothing. The rows hold a time, a kind, a skill name, the source and an error code, never text from a session.

@@ -27,6 +27,7 @@ from navyk.core.failure import (
     reason_of,
 )
 from navyk.core.models import CLEAN, TAINTED, Provenance, QueueRow
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join
 from navyk.core.problem import GIVEN_UP, RETRY
 from navyk.core.result import Err, Ok, Result, err
@@ -211,8 +212,10 @@ def _review_locked(deps: Deps, row: QueueRow, token: str) -> Result[Applied]:
         return data
     digest_path = join(deps.paths.digests, f"{row.session_id}.md")
     folder = drafts_service.folder_for(deps, row.session_id)
-    drafts_service.clear(deps, folder)
-    written = write(deps.fs, digest_path, data.value.digest)
+    ready = drafts_service.prepare(deps, folder)
+    if not isinstance(ready, Ok):
+        return ready
+    written = write(deps.fs, digest_path, data.value.digest, PRIVATE_FILE)
     if not isinstance(written, Ok):
         return written
     lock.refresh(deps, token)

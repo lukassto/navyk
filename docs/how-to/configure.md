@@ -43,6 +43,8 @@ The session start names the navyk-made skills of the project. `[context]` `skill
 
 ## How do I keep the logs small?
 
+A pass lock is ignored when its pass is gone: `review.lock_stale_seconds` (7200) for a lock with an owner, which must exceed the review and eval timeouts, and `review.lock_empty_seconds` (120) for a lock file that is empty or unreadable, which only a pass killed at the wrong moment leaves behind. `state.open_listed` sets how many state files with loose permissions `navyk doctor` names.
+
 They are bounded already: `[logs]` `max_bytes`, `keep`, `budget_bytes`, `max_age_days` and `capture_bytes` set the limits, and [state and disk use](../explanation/state-and-disk-use.md) lists every file. To see what the background passes did wrong, run `navyk problems`, see [see what went wrong](see-what-went-wrong.md).
 
 ## How do I turn recall on?

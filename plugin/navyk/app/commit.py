@@ -8,6 +8,7 @@ from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
 from navyk.core.fingerprint import fingerprint
 from navyk.core.models import Provenance
+from navyk.core.modes import SHARED_DIR, SHARED_FILE
 from navyk.core.plan import Plan
 from navyk.core.result import Err, Ok, Result, err
 from navyk.ports.errors import PortError
@@ -25,11 +26,11 @@ class CommitMeta:
 
 def _apply(deps: Deps, plan: Plan) -> Err | None:
     for write in plan.writes:
-        done = fsresult.write(deps.fs, write.path, write.text)
+        done = fsresult.write(deps.fs, write.path, write.text, SHARED_FILE)
         if not isinstance(done, Ok):
             return done
     for source, target in plan.moves:
-        done = fsresult.move(deps.fs, source, target)
+        done = fsresult.move(deps.fs, source, target, SHARED_DIR)
         if not isinstance(done, Ok):
             return done
     return None

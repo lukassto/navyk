@@ -16,6 +16,7 @@ from navyk.core.logpolicy import (
     tail,
     truncate,
 )
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
 from navyk.core.paths import join
 from navyk.ports.errors import PortError
 from navyk.ports.filesystem import FileSystem
@@ -46,7 +47,7 @@ class BoundedLogs:
         self._fs.remove(self._path(f"{name}.{self._limits.keep}"))
         for source, target in rotation_names(name, self._limits.keep):
             if self._fs.is_file(self._path(source)):
-                self._fs.move(self._path(source), self._path(target))
+                self._fs.move(self._path(source), self._path(target), PRIVATE_DIR)
         if self._limits.keep == 0:
             self._fs.remove(self._path(name))
 
@@ -58,14 +59,14 @@ class BoundedLogs:
                 self._rotate(name)
             # A cut-off last line must not swallow this one, see `line_break_needed`.
             path = self._path(name)
-            self._fs.append_text(path, line_break_needed(self._fs, path) + text)
+            self._fs.append_text(path, line_break_needed(self._fs, path) + text, PRIVATE_FILE)
         except PortError:
             return  # a full disk must not turn a log line into a failed pass
 
     def write(self, name: str, text: str) -> None:
         try:
             clipped = truncate(text, self._limits.capture_bytes, self._marker)
-            self._fs.write_text(self._path(name), clipped)
+            self._fs.write_text(self._path(name), clipped, PRIVATE_FILE)
         except PortError:
             return
 
@@ -96,7 +97,7 @@ class BoundedLogs:
                 try:
                     text = self._fs.read_text(self._path(f.name))
                     clipped = tail(text, self._limits.max_bytes, self._marker)
-                    self._fs.write_text(self._path(f.name), clipped)
+                    self._fs.write_text(self._path(f.name), clipped, PRIVATE_FILE)
                 except PortError:
                     continue
 

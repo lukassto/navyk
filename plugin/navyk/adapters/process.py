@@ -9,6 +9,8 @@ import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from navyk.adapters.atomic import make_dirs
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
 from navyk.ports.process import TIMED_OUT, RunResult
 
 _NOT_FOUND = 127
@@ -46,9 +48,10 @@ class LocalProcessRunner:
         *,
         detach: bool,
     ) -> None:
-        Path(log_path).parent.mkdir(parents=True, exist_ok=True)
+        make_dirs(Path(log_path).parent, PRIVATE_DIR)
         argv, environment = list(command), dict(env)
-        with Path(log_path).open("w", encoding="utf-8") as log:
+        descriptor = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, PRIVATE_FILE)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as log:
             if not detach:
                 subprocess.run(  # noqa: S603 - built by navyk, no shell
                     argv,

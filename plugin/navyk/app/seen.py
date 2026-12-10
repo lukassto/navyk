@@ -12,6 +12,7 @@ from navyk.core import seen
 from navyk.core.codes import ErrorCode
 from navyk.core.curate import ORIGIN
 from navyk.core.models import Proposal
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join, project_paths
 from navyk.core.result import Err, Ok, err
 
@@ -66,7 +67,7 @@ def _file(deps: Deps, session: str) -> str:
 
 def save(deps: Deps, session: str, seals: Mapping[str, str]) -> None:
     """A manual review builds the digest in one command and applies in another."""
-    fsresult.write(deps.fs, _file(deps, session), json.dumps(dict(seals)))
+    fsresult.write(deps.fs, _file(deps, session), json.dumps(dict(seals)), PRIVATE_FILE)
 
 
 def saved(deps: Deps, session: str) -> Mapping[str, str]:

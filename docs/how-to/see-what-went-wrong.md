@@ -21,6 +21,10 @@ E_REVIEW_LIMIT (2): The reviewer for s1 stopped at a usage or rate limit.
 - `navyk problems --limit 50` shows the newest 50 rows. The default is `problems.default_limit`.
 - `navyk problems --json` prints the rows for scripts.
 
+A pass that was killed between creating `review.lock` and writing its owner into it leaves an empty lock. After `review.lock_empty_seconds` (120 by default) navyk treats such a lock, or one it cannot read, as stale, takes it over and records `E_REVIEW_LOCK_STALE`. A lock with an owner is respected for `review.lock_stale_seconds`. A younger empty lock belongs to a pass that is starting up and is respected.
+
+Text that came from a draft, a skill name, a queue title or a transcript is shown with control characters (escape sequences, line breaks, bidirectional and zero-width characters) replaced by `?`, so it cannot rewrite your terminal or forge a line of output.
+
 A row holds codes, ids, counts and names. It never holds transcript text, skill content or a secret. The stages are `queue`, `lock`, `reviewer`, `read`, `judge`, `plan`, `scan`, `write`, `state`, `eval` and `index`. The outcome is `retry` when navyk tries again, `given_up` when it does not, and `skipped` for a problem that needs no retry, such as a damaged row.
 
 ## How do I find out why a session taught nothing?
@@ -41,7 +45,8 @@ A row holds codes, ids, counts and names. It never holds transcript text, skill 
 - damaged rows in the queue, the reviewed list, the ledger or a staged proposal, which are skipped (one problem row per file and count, not one per command; a line cut off by a crash is counted once, and the next row is written on a line of its own),
 - whether the background review is on, or off because of `review.enabled` or the `auto-off` file,
 - when there are problems, the next step: `navyk log --since 7d`,
-- the size of the logs folder against `logs.budget_bytes`.
+- the size of the logs folder against `logs.budget_bytes`,
+- a warning for each state file or folder that other users can write to (the first `state.open_listed`, then a count) and the line `chmod -R go-rwx <folder>` that fixes it. `navyk setup` makes them private for you, see [state and disk use](../explanation/state-and-disk-use.md#who-can-read-and-change-it).
 
 The same stuck reviews are named in the notice at the start of a session. When `config.toml` is not valid, the session start says so (the key and `navyk doctor`) and navyk does nothing else in that session. The message goes to you only, not into the model's context.
 

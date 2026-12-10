@@ -20,7 +20,8 @@ from navyk.app.deps import Deps
 from navyk.app.rule_votes import flagged
 from navyk.core import probation as probation_core
 from navyk.core.models import TAINTED
-from navyk.core.paths import join, slug
+from navyk.core.modes import PRIVATE_FILE
+from navyk.core.paths import join, project_paths, slug
 from navyk.core.result import Ok
 
 _WRITES = ("create", "patch", "write_file", "memory")
@@ -96,6 +97,14 @@ def _watched(deps: Deps, project: str, seen: datetime | None) -> list[str]:
     return found
 
 
+def _gone(deps: Deps, project: str, entry: dict[str, Any]) -> bool:
+    """A created or patched skill that no longer exists (rolled back, archived since)."""
+    if entry.get("action") not in ("create", "patch", "write_file"):
+        return False
+    skills = project_paths(project, deps.settings, deps.env.home()).skills
+    return not deps.fs.is_dir(join(skills, str(entry.get("label"))))
+
+
 def _changes(deps: Deps, project: str) -> str:
     """What background passes did in this project since the last notice."""
     seen_path = join(deps.paths.seen, slug(project))
@@ -107,8 +116,12 @@ def _changes(deps: Deps, project: str) -> str:
         "archive": [],
         "memory": [],
     }
-    for entry in deps.ledger.entries():
+    entries = deps.ledger.entries()
+    undone = {e.get("rollback_of") for e in entries if e.get("rollback_of") is not None}
+    for entry in entries:
         at = entry.get("at")
+        if entry.get("id") in undone or _gone(deps, project, entry):
+            continue
         if entry.get("project") != project or entry.get("source") not in (
             "review",
             "curator",
@@ -118,7 +131,7 @@ def _changes(deps: Deps, project: str) -> str:
         if entry.get("action") in groups and _after(at, seen):
             groups[str(entry["action"])].append(str(entry.get("label")))
     watched = _watched(deps, project, seen)
-    fsresult.write(deps.fs, seen_path, deps.now_iso() + "\n")
+    fsresult.write(deps.fs, seen_path, deps.now_iso() + "\n", PRIVATE_FILE)
     parts: list[str] = [*watched]
     marked = _tainted_ids(deps, project, seen)
     for key, actions in _GROUPS:
@@ -139,13 +152,13 @@ def _weekly(deps: Deps, project: str, now: datetime) -> list[str]:
     automatic = s.flag("curator.auto_archive") or s.flag("curator.auto_consolidate")
     due = last_auto is None or now - last_auto >= interval
     if automatic and due and deps.fs.is_dir(join(project, s.string("paths.skills_dir"))):
-        fsresult.write(deps.fs, auto, now.isoformat() + "\n")
+        fsresult.write(deps.fs, auto, now.isoformat() + "\n", PRIVATE_FILE)
         if last_auto is not None:  # the first run only starts the clock
             launcher.spawn_curate(deps, project)
     manual, parts = _stamp(deps, "manual", project), []
     last = _read_time(deps, manual)
     if last is None:
-        fsresult.write(deps.fs, manual, now.isoformat() + "\n")
+        fsresult.write(deps.fs, manual, now.isoformat() + "\n", PRIVATE_FILE)
     elif now - last >= interval and deps.fs.is_dir(join(project, s.string("paths.skills_dir"))):
         audit = s.string("curator.prompt_audit") == "remind"
         parts.append(deps.catalog.msg("notice.weekly_audit" if audit else "notice.weekly"))

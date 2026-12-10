@@ -10,6 +10,7 @@ from typing import Any
 from navyk.app import fsresult, queueing
 from navyk.app.deps import Deps
 from navyk.app.skill_plan import valid_name
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join, slug
 from navyk.core.result import Ok
 
@@ -26,7 +27,7 @@ def _last_id(deps: Deps) -> int:
 
 def mark_now(deps: Deps, project: str) -> None:
     """At a session start the rule already lists every skill, so older ones are not announced."""
-    fsresult.write(deps.fs, _marker(deps, project), f"{_last_id(deps)}\n")
+    fsresult.write(deps.fs, _marker(deps, project), f"{_last_id(deps)}\n", PRIVATE_FILE)
 
 
 def _seen(deps: Deps, project: str) -> int | None:
