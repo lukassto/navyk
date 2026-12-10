@@ -16,7 +16,7 @@ navyk approve 151d50e8 --code <code>
 
 ## How long does it last?
 
-A code is valid for `approval.code_minutes` (60 by default). Up to `approval.codes_max` (10) codes are valid at once, one per recent session, and the oldest are dropped. Only a hash is stored, in `owner-codes.json` in the navyk home.
+A code is valid for `approval.code_minutes` (60 by default). Up to `approval.codes_max` (10) codes are valid at once, one per recent session, and the oldest are dropped. Only a hash is stored, in `owner-codes.json` in the navyk home. Every session start issues a code, also a headless `claude -p` run, so `navyk doctor` can report valid codes that you never asked for. `navyk code` gives you one of your own.
 
 ## Why does the agent never see it?
 
