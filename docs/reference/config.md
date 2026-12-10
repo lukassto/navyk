@@ -65,7 +65,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `approval.require_owner` | `true` | Deciding on staged items or changing history (approve, reject, rollback, restore, retry, apply, apply-curator) needs a one-time code that is shown to you when a session starts and never given to the model. Pass it as `--code`. Off removes the check, so an agent session that can run navyk can approve its own proposals. |
+| `approval.require_owner` | `true` | Deciding on staged items or changing history (approve, reject, rollback, restore, retry, requeue, apply, apply-curator, adopt, unadopt, learn-apply) needs a one-time code that is shown to you when a session starts and never given to the model. Pass it as `--code`. Off removes the check, so an agent session that can run navyk can approve its own proposals. |
 | `approval.code_minutes` | `60` | Minutes a code stays valid. |
 | `approval.codes_max` | `10` | Most codes valid at once, one per recent session. The oldest are dropped. |
 

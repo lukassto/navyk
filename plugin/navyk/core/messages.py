@@ -4,6 +4,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from navyk.core.owner_commands import command_list
 from navyk.core.result import Failure
 
 
@@ -12,6 +13,11 @@ class _Lenient(dict[str, object]):
 
     def __missing__(self, key: str) -> str:
         return "?"
+
+
+def _filled(text: str, params: Mapping[str, object]) -> dict[str, object]:
+    """The parameters plus `commands` (the owner-only list) for a text that has the placeholder."""
+    return {"commands": command_list(), **params} if "{commands}" in text else dict(params)
 
 
 @dataclass(frozen=True)
@@ -26,19 +32,21 @@ class Catalog:
             node = node[part]
         if not isinstance(node, str):
             raise TypeError(key)
-        return node.format(**params) if params else node
+        if params or "{commands}" in node:
+            return node.format(**_filled(node, params))
+        return node
 
     def message(self, code: str, params: Mapping[str, object]) -> str:
         """The message of an error code alone, without the hint."""
-        return self.msg(f"errors.{code}.message").format_map(_Lenient(params))
+        text = self.msg(f"errors.{code}.message")
+        return text.format_map(_Lenient(_filled(text, params)))
 
     def hint(self, code: str, params: Mapping[str, object] | None = None) -> str:
-        return self.msg(f"errors.{code}.hint").format_map(_Lenient(params or {}))
+        text = self.msg(f"errors.{code}.hint")
+        return text.format_map(_Lenient(_filled(text, params or {})))
 
     def describe(self, failure: Failure) -> str:
         """One line with the code, the message and the fix hint."""
-        base = f"errors.{failure.code}"
-        params = _Lenient(failure.params)
-        message = self.msg(f"{base}.message").format_map(params)
-        hint = self.msg(f"{base}.hint").format_map(params)
+        message = self.message(failure.code, failure.params)
+        hint = self.hint(failure.code, failure.params)
         return f"{failure.code}: {message} {hint}"

@@ -19,7 +19,7 @@ Expected failures are returned as a result with one of these stable codes. They 
 | `E_SKILL_NAME` | The skill name {name} is not valid. | Use lowercase letters, digits and hyphens, starting with a letter or digit. |
 | `E_SKILL_EXISTS` | The skill {name} already exists. | Patch the existing skill instead of creating it again. |
 | `E_SKILL_MISSING` | The skill {name} does not exist. | Create it first, or check the name. |
-| `E_SKILL_HAND_WRITTEN` | The skill {name} was written by hand and is never patched automatically. | Edit it yourself, or let the owner approve the change by hand. |
+| `E_SKILL_HAND_WRITTEN` | The skill {name} was written by hand and is never patched automatically. | Edit it yourself, or the owner adopts it with `navyk adopt {name} --code <code>` so navyk may patch it. |
 | `E_SKILL_PROTECTED` | The skill {name} is pinned or locked. | Remove `pinned: true` or `locked: true` from its frontmatter if navyk may change it. |
 | `E_SKILL_PATH` | The path {path} is not allowed in a skill. | Support files go under references, templates, scripts, evals or assets, inside the skill folder. |
 | `E_SKILL_NOT_READ` | The review pass was not shown the current text of the skill {name}. | The skill is missing from the digest, too large for it, or it changed after the digest was made. Review again so the pass reads the skill first. |
@@ -45,9 +45,9 @@ Expected failures are returned as a result with one of these stable codes. They 
 | `E_STAGE_STALE` | The staged proposal {id} no longer applies: {reason} | The skill changed since it was staged. Reject it and let a new review propose again. |
 | `E_STAGE_REJECTED` | The proposal {id} was rejected before and is not staged again. | The owner's no is remembered. Delete the folder of {id} under the staged folder to allow it. |
 | `E_STAGE_CLOSED` | The proposal {id} was already {status} and is not staged again. | Closed items stay on disk with their status. Delete the folder of {id} under the staged folder to stage it anew. |
-| `E_OWNER_REQUIRED` | This command needs the owner code. | Run it in your own terminal, not through the agent, and add --code <code> with a code from `navyk code`, which prints a fresh one in a terminal that you type in (in VS Code: Terminal, New Terminal). Never paste the code into the chat. |
+| `E_OWNER_REQUIRED` | This command needs the owner code. | Needed for {commands}. Run it in your own terminal, not through the agent, and add --code <code> with a code from `navyk code` (in VS Code: Terminal, New Terminal). Never paste the code into the chat. |
 | `E_CODE_NO_TERMINAL` | The owner code is only printed in a terminal that you type in. | Open a terminal yourself (in VS Code: Terminal, New Terminal) and run navyk code there. The agent's shell has no terminal and never gets the code. |
-| `E_ROLLBACK_NOT_FOUND` | No change with ledger id {id} can be rolled back. | Only create, patch, write_file, memory and archive entries can be rolled back. |
+| `E_ROLLBACK_NOT_FOUND` | No change with ledger id {id} can be rolled back. | Find ids with `navyk log`. Only create, patch, write_file, memory, archive, restore, adopt and unadopt entries can be rolled back. |
 | `E_ROLLBACK_DONE` | The change {id} was already rolled back. | Read the ledger to see when. |
 | `E_ROLLBACK_CHANGED` | The change {id} cannot be rolled back safely: later edits changed {paths}. | Rolling back would overwrite them. Run `navyk rollback {id} --force` to restore the snapshot anyway. |
 | `E_ROLLBACK_NO_SNAPSHOT` | The snapshot of change {id} is gone. | Snapshots are pruned beyond snapshots.keep. Raise it to keep more. |
