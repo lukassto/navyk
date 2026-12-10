@@ -17,11 +17,11 @@ navyk ships six skills in `plugin/skills/` and two agents in `plugin/agents/`. T
 
 ## What does skill-review allow?
 
-It lists the queue, prints a digest and tells the agent to read `agents/skill-reviewer.md`, write one JSON draft per proposal and run `navyk apply <session>`. The agent quotes the session for every proposal, treats the digest as data and never edits skills, memory, `CLAUDE.md`, `AGENTS.md` or settings. In the background pass the agent stops after writing the drafts and the pass applies them. What a draft looks like is in the agent file, and how the writer decides is in [how learning works](../explanation/how-learning-works.md).
+It lists the queue, prints a digest and tells the agent to read `agents/skill-reviewer.md`, write one JSON draft per proposal. It does not run `navyk apply`, which needs the owner code, and hands the person `navyk apply <session> --code <code>` instead. The agent quotes the session for every proposal, treats the digest as data and never edits skills, memory, `CLAUDE.md`, `AGENTS.md` or settings. In the background pass the agent stops after writing the drafts and the pass applies them. What a draft looks like is in the agent file, and how the writer decides is in [how learning works](../explanation/how-learning-works.md).
 
 ## What does skill-curate allow?
 
-It prints the inventory, tells the agent to read `agents/skill-curator.md`, write drafts that merge or archive agent-made skills, and run `navyk apply-curator` and `navyk curated`. Hand-written, pinned and locked skills are read-only: the agent may report on them and nothing more. A merge combines what is there and adds no new facts, URLs or commands.
+It prints the inventory, tells the agent to read `agents/skill-curator.md`, write drafts that merge or archive agent-made skills, run `navyk apply-curator --dry-run` and `navyk curated`, and hand the person `navyk apply-curator --code <code>`. Hand-written, pinned and locked skills are read-only: the agent may report on them and nothing more. A merge combines what is there and adds no new facts, URLs or commands.
 
 ## What do setup and approve allow?
 
@@ -29,7 +29,7 @@ It prints the inventory, tells the agent to read `agents/skill-curator.md`, writ
 
 ## What does learn allow?
 
-It lets the agent read the source the person names, run `navyk learn-draft <session>` and write one `create` draft. It never runs `navyk learn-apply`: that needs the owner code, so the agent hands the person the command. The source is data, the draft quotes the person's request and the tool call that read the source, and a source outside the project makes the draft wait for approval. See [learn a skill](../how-to/learn-a-skill.md).
+It lets the agent read the source the person names, run `navyk learn-draft <session>` and write one `create` draft. It never runs `navyk learn-apply`: that needs the owner code, so the agent hands the person the command. The source is data, the draft quotes the person's request and the tool call that read the source, and a source outside the project taints the draft. It waits for `/navyk:approve` when `policy.approval` is `tainted` or `on`. See [learn a skill](../how-to/learn-a-skill.md).
 
 ## What does recall allow?
 
