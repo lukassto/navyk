@@ -1,12 +1,12 @@
 # navyk
 
-> navyk lets Claude Code learn skills without making the learning an attack surface. After a long session a background review proposes updates to your skills and memory, and a deterministic script is the only thing that changes them: it takes a snapshot first, requires evidence from the session, scans and lints the text, records every change in a ledger and never deletes anything, it only archives. It is a Claude Code plugin in Python 3.12 or newer with no runtime dependencies. Open source under MIT.
+> navyk lets Claude Code learn skills without making the learning an attack surface. After a long session a background review proposes updates to your skills and memory, and a deterministic script is the only thing that changes them: it takes a snapshot first, requires evidence from the session, scans and lints the text, records every change in a ledger and never deletes a skill, it only archives. It is a Claude Code plugin in Python 3.12 or newer with no runtime dependencies. Open source under MIT.
 
 Two readers use these docs. If you are an agent that runs in a project with navyk installed, start with the agent guide. If you are an agent or a person working on this repository, read AGENTS.md and CONTRIBUTING.md first: they define the rules for code, tests, comments and commits.
 
 ## Agents first
 
-- [llms-agents.txt](llms-agents.txt): the safety rules, the five skills, the hooks, the error codes with their fixes and the main settings, in one generated file. Read it before anything else when you review sessions or curate skills.
+- [llms-agents.txt](llms-agents.txt): the safety rules, the skills, the hooks, the error codes with their fixes and the main settings, in one generated file. Read it before anything else when you review sessions or curate skills.
 
 ## For agents in a project
 
@@ -21,6 +21,12 @@ Two readers use these docs. If you are an agent that runs in a project with navy
 
 - [Install navyk](docs/how-to/install.md) and [configure navyk](docs/how-to/configure.md)
 - [Approve a proposal](docs/how-to/approve.md) and [roll back a change](docs/how-to/rollback.md)
+- [Command line reference](docs/how-to/cli-reference.md): every command and flag, and which need the owner code.
+- [The owner code](docs/how-to/owner-code.md): what it is and how to get one.
+- [Try the next version](docs/how-to/try-next.md), [learn a skill from a source](docs/how-to/learn-a-skill.md), [adopt a hand-written skill](docs/how-to/adopt-a-skill.md) and [audit skills](docs/how-to/audit-skills.md)
+- [Evals of new skills](docs/how-to/evals.md), [the curator](docs/how-to/curator.md), [memory facts](docs/how-to/memory-facts.md) and [skill probation](docs/how-to/skill-probation.md)
+- [Pin or lock a skill](docs/how-to/pin-and-lock-a-skill.md), [the notice at session start](docs/how-to/session-start-notice.md) and [plugin options](docs/how-to/plugin-options.md)
+- [See what navyk did](docs/how-to/see-what-navyk-did.md): the timeline and what the mod shows.
 - [Restore an archived skill](docs/how-to/restore-a-skill.md) and [see your skills](docs/how-to/see-your-skills.md)
 - [Search past sessions](docs/how-to/search-past-sessions.md): the opt-in local recall index, how to enable, index, search and forget, and what it stores.
 - [Explain a session](docs/how-to/explain-a-session.md): `navyk explain`, why a session taught nothing.

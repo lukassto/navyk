@@ -23,6 +23,8 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 ## How-to guides
 
 - [Install navyk](how-to/install.md)
+- [Command line reference](how-to/cli-reference.md): every command and flag
+- [The owner code](how-to/owner-code.md)
 - [Try the next version before it is released](how-to/try-next.md)
 - [Configure navyk](how-to/configure.md)
 - [Approve a proposal](how-to/approve.md)
@@ -34,6 +36,12 @@ navyk lets Claude Code learn skills safely: a background review proposes changes
 - [Restore an archived skill](how-to/restore-a-skill.md)
 - [See your skills](how-to/see-your-skills.md)
 - [Skill probation](how-to/skill-probation.md)
+- [Evals of new skills](how-to/evals.md)
+- [The curator](how-to/curator.md)
+- [Memory facts](how-to/memory-facts.md)
+- [The notice at session start](how-to/session-start-notice.md)
+- [Pin or lock a skill](how-to/pin-and-lock-a-skill.md)
+- [Plugin options](how-to/plugin-options.md): `party` and `events`
 - [See what navyk did](how-to/see-what-navyk-did.md): `navyk log`, one timeline of every record, and what the mod shows and plays for background events
 - [Explain a session](how-to/explain-a-session.md): `navyk explain`, why a session taught nothing
 - [See what went wrong](how-to/see-what-went-wrong.md): the problem record, `navyk problems` and `navyk retry`

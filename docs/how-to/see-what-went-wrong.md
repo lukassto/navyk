@@ -51,9 +51,9 @@ The same stuck reviews are named in the notice at the start of a session. When `
 navyk retry <session-id>
 ```
 
-This gives the session its attempts back and starts its review. It respects the pass lock and the off-switch: when another pass runs, the session stays queued with fresh attempts and the next session start picks it up. The reset is written to the ledger as a `retry` entry. A session that is not in the queue cannot be retried. A reviewed session is queued again when it grows.
+This needs the [owner code](owner-code.md) (`--code <code>`). It gives the session its attempts back and starts its review. It respects the pass lock and the off-switch: when another pass runs, the session stays queued with fresh attempts and the next session start picks it up. The reset is written to the ledger as a `retry` entry. A session that is not in the queue cannot be retried. A reviewed session is queued again when it grows.
 
-The reviewed row records the work exactly. `tool_calls` and `reviewed_tool_calls` both hold the number of tool calls the reviews of the session covered so far, and `attempts` holds the tries the last pass needed, so a pass that worked at once shows 1. Rows written by older versions hold a rounded pass offset in `reviewed_tool_calls` and 0 in `attempts`. navyk reads only `tool_calls` for the decision, so such a row neither crashes nor causes a second review. `navyk log` shows the covered calls and attempts of a review, and a waiting session as "reviewed so far of all calls".
+The reviewed row records the work exactly. `tool_calls` and `reviewed_tool_calls` both hold the number of tool calls the reviews of the session covered so far, and `attempts` holds the tries the last pass needed, so a pass that worked at once shows 1. `navyk log` shows the covered calls and attempts of a review, and a waiting session as "reviewed so far of all calls".
 
 A review that stopped at a usage or rate limit, at a permission denial or because `claude` is not logged in is tried again by itself after `review.deferral_minutes`, at most `review.max_deferrals` times, without using up an attempt. After that it waits for `navyk retry`. A missing login needs you: run `claude` and log in first.
 
@@ -61,11 +61,11 @@ Any other failure uses up an attempt and holds the session for `review.retry_min
 
 ## What does it mean when `navyk apply` fails?
 
-`navyk apply <session-id>` exits 1 when every draft was refused (`E_APPLY_REFUSED`, with one `refused` line per draft above it) and when another run applies the same session or has already applied it (`E_APPLY_BUSY`, nothing is written). It exits 0 when it applied or staged at least one draft, and when there was nothing to do.
+`navyk apply <session-id> --code <code>` exits 1 when every draft was refused (`E_APPLY_REFUSED`, with one `refused` line per draft above it) and when another run applies the same session or has already applied it (`E_APPLY_BUSY`, nothing is written). It exits 0 when it applied or staged at least one draft, and when there was nothing to do.
 
 ## How do I review sessions again that found nothing by mistake?
 
-Before navyk kept its drafts outside the `.claude` folder, a denied write left a session marked reviewed with `no proposals`, and nothing was reported. Such sessions look the same as honest empty reviews, so you pick the date:
+Sessions reviewed with `no proposals` look the same whether the review found nothing or could not write, for example because the drafts folder was wrong. After you fix the cause, you pick the date:
 
 ```sh
 navyk requeue --all-since 2026-12-01

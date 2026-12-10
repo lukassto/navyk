@@ -16,8 +16,10 @@ The background reviewer writes its drafts to `~/.local/state/navyk/drafts`, or b
 
 - Stop all background passes without editing anything: create the file `auto-off` in the navyk home. `navyk doctor` and `navyk setup` then say `background review: off, the auto-off file exists`.
 - Switch the review off in the config: `[review]` `enabled = false`.
-- No memory writes: `[memory]` `enabled = false`.
-- No evals of new skills: `[policy]` `evals = "off"`.
+- No evals of new skills: `[policy]` `evals = "off"`, see [evals of new skills](evals.md).
+- No weekly curator: `[curator]` `auto_archive` and `auto_consolidate` false, see [the curator](curator.md).
+- No memory writes: `[memory]` `enabled = false`, see [memory facts](memory-facts.md).
+- No chime or toasts: the plugin options `party` and `events`, see [plugin options](plugin-options.md).
 
 ## How do I change what counts as outside content?
 
@@ -56,24 +58,9 @@ Learning is automatic by default: `[policy]` `approval = "off"` stages nothing, 
 
 Injection phrasing is held in every mode. An older config with `approval = "off"` now means automatic, see [upgrading](../explanation/upgrading.md#what-changed-for-approval-and-taint).
 
-## How do I change what counts as outside content?
+## How do I change which local reads taint?
 
 Reading a local file outside the project is mild when it lies inside the local scope: it is recorded but does not taint the session. Set `[taint]` `local_scope` to `parent` (default: the project's parent folder, so sibling projects), `project` (only the project and `local_roots`) or `none` (every read outside the project taints). `local_roots` adds folders, absolute or starting with `~`. `never_local` lists folders that always taint, by default downloads, temp folders, plugin caches and other sessions' transcripts. `navyk doctor` and `navyk setup` print the effective scope folder. See [why](../explanation/design-choices.md#taint-has-two-tiers).
-
-## Which keys did the earlier prototype have?
-
-| Prototype key | Key now |
-| --- | --- |
-| `auto_review` | `review.enabled` |
-| `min_tool_calls` | `review.min_tool_calls` |
-| `mid_session_review`, `mid_session_every` | `review.mid_session` (now on by default), `review.mid_session_every` |
-| `review_model`, `review_max_turns` | `review.model`, `review.max_turns` |
-| `memory`, `memory_types_auto` | `memory.enabled`, `memory.auto_types` |
-| `web_learning`, `evals` | `policy.web_learning`, `policy.evals` |
-| `auto_archive`, `auto_consolidate` | `curator.auto_archive`, `curator.auto_consolidate` |
-| `archive_after_sessions`, `archive_after_days`, `stale_after_days` | `curator.archive_after_sessions`, `curator.archive_after_days`, `curator.stale_after_days` |
-| `prompt_audit` | `curator.prompt_audit` |
-| `rule_counters`, `harmful_votes_to_flag` | `rules.counters`, `rules.harmful_votes_to_flag` |
 
 ## What happens with a wrong key?
 

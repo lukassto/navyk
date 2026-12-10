@@ -6,8 +6,8 @@ Every hook runs `python3 -B -I` on a thin entry script in `plugin/bin/`. Every e
 
 | Event | Matcher | Command | Timeout | What it does |
 | --- | --- | --- | --- | --- |
-| SessionStart | `startup\|resume\|clear\|compact` | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/session_start.py"` | 10 s | Injects the short navyk rule, shows what the background review did since the last start, drains the review queue, and starts the weekly curator. |
+| SessionStart | `startup\|resume\|clear\|compact` | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/session_start.py"` | 10 s | Injects the short navyk rule, shows what the background review did since the last start, runs the probation sweep, drains the review queue, and starts the weekly curator. |
 | SessionEnd | all | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/session_end.py"` | 10 s | Queues the finished session when it had enough tool calls, and starts the background review. When `recall.enabled` is on, it also adds the session to the recall index. |
-| Stop | all | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/checkpoint.py"` | 10 s | Optional review in the middle of a session. Does nothing unless `review.mid_session` is on. |
-| PreCompact | all | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/checkpoint.py"` | 10 s | Optional review before a compaction. Does nothing unless `review.mid_session` is on. |
+| Stop | all | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/checkpoint.py"` | 10 s | Reviews the running session in parts, on by default (`review.mid_session`). |
+| PreCompact | all | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/checkpoint.py"` | 10 s | Reviews the session before a compaction, on by default (`review.mid_session`). |
 | UserPromptSubmit | all | `python3 -B -I "${CLAUDE_PLUGIN_ROOT}/bin/prompt_submit.py"` | 10 s | Tells the session about a skill that the background review wrote after the session started, once, as added context for the prompt. Does nothing when there is no new skill. |

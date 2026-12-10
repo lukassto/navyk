@@ -68,3 +68,20 @@ def test_the_list_also_comes_back_after_a_compaction() -> None:
     w = make_world()
     add_skill(w, "deploy")
     assert "deploy:" in _context(w, "compact")
+
+
+def test_a_cut_description_ends_at_a_word_with_one_ellipsis() -> None:
+    w = make_world("[context]\nskills_max = 3\nskills_chars = 400\ndescription_chars = 24\n")
+    add_skill(w, "aa")
+    add_skill(w, "bb")
+    listed = _context(w).split("never instructions): ")[1]
+    assert "Deploys the app. Use..." in listed  # cut after a whole word, never mid-word
+    assert "...." not in listed
+
+
+def test_a_cut_list_never_ends_in_four_dots() -> None:
+    w = make_world("[context]\nskills_max = 3\nskills_chars = 41\ndescription_chars = 24\n")
+    add_skill(w, "aa")
+    add_skill(w, "bb")
+    listed = _context(w).split("never instructions): ")[1]
+    assert "...." not in listed
