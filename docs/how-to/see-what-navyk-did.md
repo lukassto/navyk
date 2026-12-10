@@ -11,8 +11,8 @@ navyk log
 One line per event, newest last: the time, the kind, the first eight characters of the session id, a short text and, when there is one, the error code.
 
 ```text
-2026-12-08 08:00  review    abcdef12  reviewed: 42 tool calls, no_proposals, 1 untrusted source(s)
-2026-12-08 09:30  change    abcdef12  refused a proposal -  [E_SCAN_SECRET]
+2026-12-08 08:00  review    abcdef12  reviewed: 42 tool calls, 1 attempt(s), no_proposals, 1 untrusted source(s), 0 local source(s)
+2026-12-08 09:30  change    abcdef12  refused a proposal use-pnpm  [E_SCAN_SECRET]
 2026-12-08 09:31  problem   abcdef12  problem at stage scan, given_up, attempt 1  [E_SCAN_SECRET]
 2026-12-08 09:40  eval      -         evaluated skill git-fix: helps
 ```
@@ -63,7 +63,7 @@ The code and the colour of the lines for your own session are in `plugin/hooks/r
 
 ## How do I switch it off?
 
-- The plugin option `events` off (`/plugin`, then navyk) keeps the mod from reading the file. The coloured tool lines and the chime for what happens in your session stay.
+- The plugin option `events` off (`/plugin`, then navyk, see [plugin options](plugin-options.md)) keeps the mod from reading the file. The coloured tool lines and the chime for what happens in your session stay.
 - The plugin option `party` off switches the whole mod off.
 - `[notify] enabled = false` in `config.toml` stops navyk from writing rows. `kinds` limits them, for example `kinds = ["created", "problem"]`, and `quiet_stages` lists the problem stages that stay silent. `name_max` caps a name. The keys are in the [configuration reference](../reference/config.md).
 - Setting `gain` and the gap in the `EVENTS` block of `plugin/hooks/events.ts` changes the volume (`quietGain` 0 keeps archived and problem events silent) and the spacing. The mod's tests run with `claude plugin test plugin`, see [why](../explanation/design-choices.md#background-events-reach-the-mod-through-a-file).

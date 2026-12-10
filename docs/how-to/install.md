@@ -48,7 +48,7 @@ Run `/navyk:setup` once. It creates a commented config file and prints the state
 
 ## How do I get an owner code?
 
-Deciding commands such as `approve` and `rollback` need one. A terminal session shows a code in the message at its start. The VS Code panel does not show that message, so open a terminal there (Terminal, New Terminal) and run `navyk code`. The code is valid for `approval.code_minutes`, see [approve a proposal](approve.md).
+Deciding commands such as `approve` and `rollback` need one. See [the owner code](owner-code.md) for how to get it in a terminal and in VS Code.
 
 ## How do I protect the owner code?
 

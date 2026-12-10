@@ -13,12 +13,13 @@ deploy  agent-made  active  used 4x  idle 3 days, 2 sessions  last used 2026-12-
 notes  hand-written  stale  used 0x  idle 40 days, 12 sessions, kept because it is hand-written
 use-pnpm  agent-made (pinned)  stale  used 1x  idle 22 days, 5 sessions, kept because it is pinned
 old-helper  agent-made  will be archived next pass  used 0x  idle 61 days, 35 sessions
+new-skill  agent-made  active  used 0x  idle 2 days, 1 sessions  on probation until 2026-12-12 and 3 more use(s)
 An archive pass now would archive 1 and report 2 as stale.
 ```
 
 Each line has:
 
-- **Origin.** `agent-made` for skills with `origin: navyk`, otherwise `hand-written`. A skill can also be `pinned` or `locked`, which keeps navyk from changing it.
+- **Origin.** `agent-made` for skills with `origin: navyk`, otherwise `hand-written`. A skill can also be `pinned` or `locked`, which keeps navyk from changing it, see [pin or lock a skill](pin-and-lock-a-skill.md).
 - **Use.** How often sessions loaded or read the skill, counted from the session transcripts.
 - **Last use and recent use.** The date of the last use and the uses in the last `curator.usage_window_days` days (30 by default).
 - **Patches.** For a skill the writer patched, how often, and whether a session used it again after the last patch. A skill with `curator.review_patches` patches and no use since shows `needs a review`. It is only a flag: nothing is archived because of it.
@@ -35,6 +36,7 @@ navyk skills --score
 ```
 
 ```text
+The score is a heuristic proxy and can be wrong. It orders skills for a look and is one input to probation, never a sole reason to archive an old proven skill.
 deploy  score 72
   form              100  no lint findings
   generality         65  reads like the log of one session: session-reference

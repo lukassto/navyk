@@ -20,8 +20,10 @@ The release notes are the changelog that release-please writes in `CHANGELOG.md`
 In a new session run `/navyk:setup`, which prints `navyk doctor`, or run `doctor` from a shell:
 
 ```sh
-python3 -I <plugin>/bin/navyk_cli.py doctor
+navyk doctor
 ```
+
+`navyk` stands for `python3 -I <plugin>/bin/navyk_cli.py`, see the [command line reference](cli-reference.md#what-does-navyk-command-mean).
 
 The first line is the version. The line `config:` says `valid` or `not valid`. If the config is not valid, `doctor` names the key, see [configure navyk](configure.md#what-happens-with-a-wrong-key). The skills navyk wrote, the ledger and the snapshots are not touched by an update.
 
@@ -29,7 +31,7 @@ The first line is the version. The line `config:` says `valid` or `not valid`. I
 
 Your state lives in `~/.claude/navyk/`, outside the plugin folder, so you can swap the plugin and keep it.
 
-1. Clone the repository and check out the tag of the version you want, for example `git checkout v0.1.0`.
+1. Clone the repository and check out the tag of the version you want, for example `git checkout v0.3.1`.
 2. Remove the marketplace and the plugin: `claude plugin marketplace remove navyk`.
 3. Add the clone and install it as in [install navyk](install.md#install-from-a-local-clone).
 4. If the newer version added a config key that the older one does not know, remove it from `config.toml`.

@@ -18,7 +18,12 @@ _ELLIPSIS = "..."
 def _one_line(text: str, limit: int) -> str:
     """Folds invisible characters to spaces, joins lines, and cuts to the limit."""
     plain = " ".join(fold(text, " ").split())
-    return plain if len(plain) <= limit else plain[: max(0, limit - len(_ELLIPSIS))] + _ELLIPSIS
+    if len(plain) <= limit:
+        return plain
+    room = plain[: max(0, limit - len(_ELLIPSIS))]
+    if plain[len(room) : len(room) + 1].strip() and " " in room:
+        room = room.rsplit(" ", 1)[0]  # the cut fell inside a word: end at the word before
+    return room.rstrip(" .,;:") + _ELLIPSIS
 
 
 def skills_line(deps: Deps, project: str) -> str:

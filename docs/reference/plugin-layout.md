@@ -7,6 +7,8 @@ The marketplace file `.claude-plugin/marketplace.json` at the repository root de
 | `plugin/.claude-plugin/plugin.json` | The manifest: name, description and the version, which is the single source of `navyk.__version__`. release-please updates it together with `pyproject.toml`, and the release workflow updates `uv.lock`. |
 | `plugin/python-floor.txt` | The Python floor, one line. The entry guard and the package both read it. See [why](../explanation/design-choices.md#python-312-is-the-floor-and-old-interpreters-get-a-clear-message). |
 | `plugin/hooks/hooks.json` | The hook definitions, see the [hooks reference](hooks.md). |
+| `plugin/hooks/register.tsx`, `events.ts` | The mod: the coloured lines, and the toasts and chime for background events. Its options `party` and `events` are `userConfig` in the manifest, see [plugin options](../how-to/plugin-options.md). |
+| `plugin/sounds/` | The generated chime. |
 | `plugin/skills/` | `skill-review`, `skill-curate`, `setup`, `approve`, `recall` and `learn`. |
 | `plugin/agents/` | `skill-reviewer` and `skill-curator`. They read and write drafts only. |
 | `plugin/bin/` | Thin entry scripts for the hooks, the background pass and the `navyk` command line. Each runs the version guard `_guard.py` first and then calls into `navyk.entry`. |
@@ -28,4 +30,4 @@ The marketplace file `.claude-plugin/marketplace.json` at the repository root de
 
 ## Where does state live?
 
-Under `~/.claude/navyk/`, or `$NAVYK_HOME`: `config.toml`, `queue.jsonl`, `reviewed.jsonl`, `ledger.jsonl`, `snapshots/`, `drafts/`, `digests/`, `staged/`, `rule-stats.json`, `logs/` (including `problems.jsonl`), `seen/`, `curated/`, and `recall.db` once recall is turned on, see [search past sessions](../how-to/search-past-sessions.md). The skills and the archive stay in the project, in `.claude/skills/` and `.claude/skills-archive/`.
+Under `~/.claude/navyk/`, or `$NAVYK_HOME`: `config.toml`, `queue.jsonl`, `reviewed.jsonl`, `ledger.jsonl`, `snapshots/`, `digests/`, `staged/`, `owner-codes.json`, `rule-stats.json`, `review.lock`, `logs/` (including `problems.jsonl` and `notifications.jsonl`), `seen/`, `curated/`, the `auto-off` file when you create it, and `recall.db` once recall is turned on, see [search past sessions](../how-to/search-past-sessions.md). The drafts of the reviewer are in `~/.local/state/navyk/drafts` unless `NAVYK_HOME` or `paths.drafts_root` moves them, see [configure navyk](../how-to/configure.md#where-do-the-drafts-go-and-can-i-move-them). The skills and the archive stay in the project, in `.claude/skills/` and `.claude/skills-archive/`.
