@@ -17,6 +17,7 @@ from scripts.gen_reference import DEFAULTS, HOOKS, MESSAGES, PAGES
 from scripts.gen_reference import main as gen_reference
 
 KEYS = ("a.key", "a.list")
+NAMES = ("alpha", "beta", "gamma", "delta", "epsilon")
 SAFETY_TEXT = (
     "# Safety\n\nSee [the skills](skill.md) and [web](https://x.test/y).\n\n## May\n- ok\n"
 )
@@ -33,7 +34,7 @@ def _tree(tmp_path: Path) -> Path:
         MESSAGES: "[errors.E_ONE]\nmessage = 'one | pipe'\nhint = 'fix it'\n",
         HOOKS: json.dumps({"hooks": {"Stop": [{"hooks": [{"command": "run", "timeout": 5}]}]}}),
         gen_llms.SAFETY: SAFETY_TEXT,
-        **{f"{gen_llms.SKILLS_DIR}/{name}/SKILL.md": _skill(name) for name in gen_llms.SKILLS},
+        **{f"{gen_llms.SKILLS_DIR}/{name}/SKILL.md": _skill(name) for name in NAMES},
     }
     for rel, text in files.items():
         path = tmp_path / rel
@@ -68,7 +69,7 @@ def test_render_has_every_source(tmp_path: Path) -> None:
     text = gen_llms.render(_tree(tmp_path), KEYS)
     assert text.startswith("# navyk for agents")
     assert "See the skills (docs/agents/skill.md) and web (https://x.test/y)." in text
-    for name in gen_llms.SKILLS:
+    for name in NAMES:
         assert f"### {name}\n\nDoes {name}." in text
         assert "#### Step" in text
         assert "Title of" not in text
@@ -101,3 +102,21 @@ def test_write_then_check_then_drift(tmp_path: Path, monkeypatch: pytest.MonkeyP
 def test_the_repository_file_is_current() -> None:
     assert gen_llms.main(repo_root(), ["--check"]) == 0
     assert PAGES  # the reference pages that the file reads exist in the repository
+
+
+def test_the_skill_list_comes_from_the_skill_folders() -> None:
+    root = repo_root()
+    folders = sorted(p.parent.name for p in (root / gen_llms.SKILLS_DIR).glob("*/SKILL.md"))
+    assert sorted(gen_llms.skill_names(root)) == folders
+    assert "learn" in folders
+    text = (root / gen_llms.OUTPUT).read_text(encoding="utf-8")
+    for name in folders:
+        assert f"### {name}\n" in text
+    assert f"the {gen_llms.count_word(len(folders))} skills" in text
+    assert "the five skills" not in text
+
+
+def test_the_intro_counts_the_skills_it_finds(tmp_path: Path) -> None:
+    text = gen_llms.render(_tree(tmp_path), KEYS)
+    assert "the five skills" in text
+    assert gen_llms.count_word(12) == "12"

@@ -23,7 +23,7 @@ from scripts.gen_reference import DEFAULTS, PAGES, config_entries
 OUTPUT = "llms-agents.txt"
 SAFETY = "docs/agents/safety.md"
 SKILLS_DIR = "plugin/skills"
-SKILLS = ("skill-review", "skill-curate", "setup", "approve", "recall")
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 # The settings an agent meets most. Each must exist in defaults.toml, or the build fails.
 KEYS = (
     "review.enabled",
@@ -39,19 +39,34 @@ KEYS = (
     "curator.auto_archive",
     "curator.auto_consolidate",
     "snapshots.keep",
+    "taint.local_scope",
+    "probation.enabled",
+    "probation.auto_archive",
+    "recall.enabled",
+    "skills.scope",
+    "approval.require_owner",
 )
 INTRO = (
     "# navyk for agents\n\n"
     "> navyk lets Claude Code learn skills without making the learning an attack surface. After a "
     "long session a background review writes draft proposals, and a deterministic script, the "
     "writer, is the only thing that changes skills or memory. This file holds the safety rules, "
-    "the five skills, the hooks, the error codes and the main settings. Generated: do not edit it "
+    "the {skills} skills, the hooks, the error codes and the main settings. Generated: do not edit it "
     "by hand, run `uv run python -m scripts.gen_llms`. Full docs: llms.txt.\n"
 )
 
 
 class MissingKeyError(KeyError):
     """A key named in KEYS is not in defaults.toml."""
+
+
+def count_word(count: int) -> str:
+    return NUMBER_WORDS[count] if count < len(NUMBER_WORDS) else str(count)
+
+
+def skill_names(root: Path) -> list[str]:
+    """Every skill folder that holds a SKILL.md, so a new skill cannot be left out."""
+    return sorted(p.parent.name for p in (root / SKILLS_DIR).glob("*/SKILL.md"))
 
 
 def _read(root: Path, rel: str) -> str:
@@ -65,7 +80,7 @@ def safety_section(root: Path) -> str:
 
 def skills_section(root: Path) -> str:
     parts = ["## The skills"]
-    for name in SKILLS:
+    for name in skill_names(root):
         rel = f"{SKILLS_DIR}/{name}/SKILL.md"
         fields, body = split_frontmatter(_read(root, rel))
         text = shift_headings(drop_title(body), 2)
@@ -110,7 +125,8 @@ def render(root: Path, keys: tuple[str, ...] | None = None) -> str:
         codes_section(root),
         config_section(root, KEYS if keys is None else keys),
     ]
-    return INTRO + "\n" + "\n\n".join(s.strip() for s in sections) + "\n"
+    intro = INTRO.replace("{skills}", count_word(len(skill_names(root))))
+    return intro + "\n" + "\n\n".join(s.strip() for s in sections) + "\n"
 
 
 def main(root: Path | None = None, argv: list[str] | None = None) -> int:

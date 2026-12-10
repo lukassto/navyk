@@ -25,13 +25,13 @@ PAGES = {
     "hooks": "docs/reference/hooks.md",
 }
 SECTION = re.compile(r"^\[([a-z_.]+)\]\s*$")
-KEY = re.compile(r"^([a-z_]+)\s*=")
+KEY = re.compile(r"^([a-z0-9_]+)\s*=")
 LONG_VALUE = 70
 # What each hook event does, in the owner's terms. The commands come from hooks.json.
 HOOK_SUMMARIES = {
     "SessionStart": (
         "Injects the short navyk rule, shows what the background review did since the last "
-        "start, drains the review queue, and starts the weekly curator."
+        "start, runs the probation sweep, drains the review queue, and starts the weekly curator."
     ),
     "SessionEnd": (
         "Queues the finished session when it had enough tool calls, "
@@ -42,12 +42,9 @@ HOOK_SUMMARIES = {
         "Tells the session about a skill that the background review wrote after the session "
         "started, once, as added context for the prompt. Does nothing when there is no new skill."
     ),
-    "Stop": (
-        "Optional review in the middle of a session. "
-        "Does nothing unless `review.mid_session` is on."
-    ),
+    "Stop": ("Reviews the running session in parts, on by default (`review.mid_session`)."),
     "PreCompact": (
-        "Optional review before a compaction. Does nothing unless `review.mid_session` is on."
+        "Reviews the session before a compaction, on by default (`review.mid_session`)."
     ),
 }
 
@@ -64,19 +61,25 @@ def _shown(value: object) -> str:
 
 
 def config_entries(text: str) -> list[tuple[str, str, str]]:
-    """(dotted key, shown default, meaning) in file order, the meaning being the comment above."""
+    """(dotted key, shown default, meaning) in file order, the meaning being the comment above.
+
+    A run of keys under one comment shares it. A blank line or a new section ends the run.
+    """
     values = tomllib.loads(text)
     entries: list[tuple[str, str, str]] = []
-    section, comment = "", []
+    section, comment, after_key = "", [], False
     for line in text.splitlines():
         if line.startswith("#"):
+            if after_key:
+                comment, after_key = [], False
             comment.append(line.lstrip("# ").rstrip())
         elif SECTION.match(line):
-            section, comment = SECTION.match(line).group(1), []  # type: ignore[union-attr]  # matched above
+            section = SECTION.match(line).group(1)  # type: ignore[union-attr]  # matched above
+            comment, after_key = [], False
         elif KEY.match(line):
             name = KEY.match(line).group(1)  # type: ignore[union-attr]  # matched above
             entries.append((f"{section}.{name}", _shown(values[section][name]), " ".join(comment)))
-            comment = []
+            after_key = True  # keys that follow with no comment of their own share this one
         elif not line.strip():
             comment = []
     return entries
