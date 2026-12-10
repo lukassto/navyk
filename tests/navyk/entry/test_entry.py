@@ -347,7 +347,8 @@ def test_reading_commands_stay_open_and_the_proof_can_be_switched_off(
     assert "systemMessage" not in json.loads(out.getvalue())
 
 
-def test_setup_recommends_denying_the_state_folder(inst: Install) -> None:
+def test_setup_recommends_denying_only_the_owner_code_file(inst: Install) -> None:
     (inst.home / "config.toml").unlink()
     text = _cli("setup")[1]
-    assert '"Read(~/navyk/**)", "Edit(~/navyk/**)"' in text
+    assert '"Read(~/navyk/owner-codes.json)", "Edit(~/navyk/owner-codes.json)"' in text
+    assert "navyk/**" not in text

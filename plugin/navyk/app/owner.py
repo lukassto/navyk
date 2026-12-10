@@ -65,11 +65,15 @@ def require(deps: Deps, code: str | None) -> Result[None]:
 
 
 def deny_path(deps: Deps) -> str:
-    """The state folder as a Claude Code permission path: `~/` below the home, else `//`."""
-    home, user = deps.paths.home.rstrip("/"), deps.env.home().rstrip("/")
-    if home.startswith(user + "/"):
-        return "~" + home[len(user) :]
-    return "/" + home
+    """The owner code file as a Claude Code permission path: `~/` below the home, else `//`.
+
+    Only the file, never the folder: the background reviewer reads its digest from the same
+    folder, and a rule on the whole folder makes that read fail.
+    """
+    file, user = deps.paths.owner_codes, deps.env.home().rstrip("/")
+    if file.startswith(user + "/"):
+        return "~" + file[len(user) :]
+    return "/" + file
 
 
 def valid_count(deps: Deps) -> int:
