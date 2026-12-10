@@ -43,6 +43,24 @@ const LABELS: Record<Kind, string> = {
   archived: 'Skill archived',
   problem: 'navyk needs a look, run navyk problems',
 }
+// The sentence under the answer: what happened and how to look at it or undo it. %s is the names, or the error codes.
+const SENTENCES: Record<Kind, string> = {
+  created: 'navyk created the skill %s. See navyk log, undo with navyk rollback <id>.',
+  updated: 'navyk updated the skill %s. See navyk log, undo with navyk rollback <id>.',
+  restored: 'navyk restored the skill %s. See navyk log.',
+  staged: 'navyk staged a change to %s, it waits for your approval: /navyk:approve.',
+  archived: 'navyk archived the skill %s. See navyk log, bring it back with navyk restore <name>.',
+  problem: 'navyk needs a look (%s). Run navyk problems.',
+}
+// When every name was dropped as unsafe, the sentence says how many rows there were instead.
+const NO_NAMES: Record<Kind, string> = {
+  created: 'navyk created %d skills. See navyk log, undo with navyk rollback <id>.',
+  updated: 'navyk updated %d skills. See navyk log, undo with navyk rollback <id>.',
+  restored: 'navyk restored %d skills. See navyk log.',
+  staged: 'navyk staged %d changes, they wait for your approval: /navyk:approve.',
+  archived: 'navyk archived %d skills. See navyk log, bring one back with navyk restore <name>.',
+  problem: 'navyk needs a look. Run navyk problems.',
+}
 const PLAIN_NAME = /^[A-Za-z0-9._-]+$/
 const ERROR_CODE = /^E_[A-Z0-9_]+$/
 
@@ -84,14 +102,28 @@ export function parseRows(text: string): Row[] {
   return rows.slice(-EVENTS.maxRows)
 }
 
-// One line per kind: the label and up to a few names, or the error code of a problem.
+function namesOf(kind: Kind, rows: readonly Row[]): string[] {
+  return [...new Set(rows.map(row => (kind === 'problem' ? row.code : row.name)).filter(n => n !== '' && n !== '-'))]
+}
+
+// One short line per kind for toast and status: the label and up to a few names, or the error code of a problem.
 export function lineOf(kind: Kind, rows: readonly Row[]): string {
   const mark = LOUD.includes(kind) ? EVENTS.loudMark : EVENTS.quietMark
-  const names = [...new Set(rows.map(row => (kind === 'problem' ? row.code : row.name)).filter(n => n !== '' && n !== '-'))]
+  const names = namesOf(kind, rows)
   const shown = names.slice(0, EVENTS.namesShown).join(', ')
   const more = names.length > EVENTS.namesShown ? ` and ${names.length - EVENTS.namesShown} more` : ''
   const count = rows.length > 1 && names.length === 0 ? ` (${rows.length})` : ''
   return `${mark} ${LABELS[kind]}${shown === '' ? count : `: ${shown}${more}`}`
+}
+
+// One sentence per kind for the line under the answer. Never empty: it always says what happened and where to look.
+export function sentenceOf(kind: Kind, rows: readonly Row[]): string {
+  const names = namesOf(kind, rows)
+  if (names.length === 0) {
+    return NO_NAMES[kind].replace('%d', String(rows.length))
+  }
+  const more = names.length > EVENTS.namesShown ? ` and ${names.length - EVENTS.namesShown} more` : ''
+  return SENTENCES[kind].replace('%s', names.slice(0, EVENTS.namesShown).join(', ') + more)
 }
 
 // The variable names are literals because the engine lists the variables a module reads.
@@ -117,8 +149,12 @@ async function chime($: EngineInterface, state: EventState, gain: number, asset:
   }
 }
 
-function announce($: EngineInterface, rows: readonly Row[]): { isLoud: boolean; isQuiet: boolean } {
-  const found = { isLoud: false, isQuiet: false }
+type Shown = { isLoud: boolean; isQuiet: boolean; lines: string[]; sentences: string[] }
+
+// Toast, status line and (at session start, where no text channel exists) one log line. The sentences go to the caller,
+// which returns them as the text of turn.complete, the channel the docs promise in the VS Code panel.
+function announce($: EngineInterface, rows: readonly Row[], isStart: boolean): Shown {
+  const found: Shown = { isLoud: false, isQuiet: false, lines: [], sentences: [] }
   for (const kind of [...LOUD, ...QUIET]) {
     const batch = rows.filter(row => row.kind === kind)
     if (batch.length === 0) {
@@ -127,25 +163,46 @@ function announce($: EngineInterface, rows: readonly Row[]): { isLoud: boolean; 
     const line = lineOf(kind, batch)
     const isLoud = LOUD.includes(kind)
     $.ui.toast(line, { timeoutMs: isLoud ? EVENTS.toastMs : EVENTS.quietToastMs })
-    $.ui.log(line)
+    if (isStart) {
+      $.ui.log(line)
+    }
+    found.lines.push(line)
+    found.sentences.push(sentenceOf(kind, batch))
     found.isLoud ||= isLoud
     found.isQuiet ||= !isLoud
+  }
+  // One status line per mod, so it holds the last kind shown.
+  if (found.lines.length > 0) {
+    $.ui.status(found.lines[found.lines.length - 1])
   }
   return found
 }
 
+// The marker of $.store is shared by every local session of the plugin, so the first session that looks takes the rows
+// and shows them in the same call that plays the chime. Read again right before the write: another session may have moved it.
+async function claim($: EngineInterface, path: string, from: number, newest: number): Promise<number> {
+  const again = (await $.store.get(EVENTS.markerKey)) as { path?: unknown; ts?: unknown } | undefined
+  const latest = again?.path === path && typeof again.ts === 'number' ? again.ts : 0
+  const start = Math.max(from, latest)
+  if (newest > start || latest === 0) {
+    await $.store.set(EVENTS.markerKey, { path, ts: Math.max(newest, start) })
+  }
+  return start
+}
+
 // Reads the rows that came since the last check and shows them. On the first session start there is no marker yet:
-// everything already in the file counts as seen, so an install does not replay old history. Never throws.
+// everything already in the file counts as seen, so an install does not replay old history. Returns the text for the line
+// under the answer, or null when there is nothing to say. Never throws.
 export async function showNewEvents(
   $: EngineInterface,
   state: EventState,
   isStart: boolean,
   asset: string,
-): Promise<void> {
+): Promise<string | null> {
   try {
     const home = await navykHome($)
     if (home === null) {
-      return
+      return null
     }
     const path = `${home}/${EVENTS.file}`
     const marker = (await $.store.get(EVENTS.markerKey)) as { path?: unknown; ts?: unknown } | undefined
@@ -155,32 +212,31 @@ export async function showNewEvents(
       if (seen === null && isStart) {
         await $.store.set(EVENTS.markerKey, { path, ts: 0 })
       }
-      return
+      return null
     }
     const signature = `${stat.mtimeMs}:${stat.size}`
     if (signature === state.signature && seen !== null) {
-      return
+      return null
     }
     state.signature = signature
     if (stat.size > EVENTS.maxFileBytes) {
-      return
+      return null
     }
     const rows = parseRows(await $.fs.read(path))
     const newest = rows.reduce((top, row) => Math.max(top, row.ts), 0)
-    const from = seen ?? (isStart ? newest : 0)
     // The marker moves first, so a failure while showing can never replay the same rows.
-    if (newest > from || seen === null) {
-      await $.store.set(EVENTS.markerKey, { path, ts: Math.max(newest, from) })
-    }
+    const from = await claim($, path, seen ?? (isStart ? newest : 0), newest)
     const now = await $.clock.now()
     const fresh = rows.filter(row => row.ts > from && now - row.ts <= EVENTS.maxAgeMs)
-    const found = announce($, fresh)
+    const found = announce($, fresh, isStart)
     if (found.isLoud) {
       await chime($, state, EVENTS.gain, asset)
     } else if (found.isQuiet) {
       await chime($, state, EVENTS.quietGain, asset)
     }
+    return found.sentences.length === 0 ? null : found.sentences.join('\n')
   } catch {
     // A notification must never break the session.
+    return null
   }
 }
