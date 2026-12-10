@@ -51,8 +51,8 @@ INTRO = (
     "> navyk lets Claude Code learn skills without making the learning an attack surface. After a "
     "long session a background review writes draft proposals, and a deterministic script, the "
     "writer, is the only thing that changes skills or memory. This file holds the safety rules, "
-    "the {skills} skills, the hooks, the error codes and the main settings. Generated: do not edit it "
-    "by hand, run `uv run python -m scripts.gen_llms`. Full docs: llms.txt.\n"
+    "the {skills} skills, the hooks, the error codes and the main settings. Generated: do not "
+    "edit it by hand, run `uv run python -m scripts.gen_llms`. Full docs: llms.txt.\n"
 )
 
 
