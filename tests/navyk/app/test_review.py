@@ -49,7 +49,7 @@ def test_a_review_applies_valid_drafts_and_records_votes() -> None:
     assert w.queue.done[0]["session_id"] == "s1"
     assert not w.fs.exists("/state/navyk/review.lock")
     assert not w.fs.exists("/state/navyk/digests/s1.md")
-    assert not w.fs.exists("/state/navyk/drafts/s1")
+    assert w.fs.list_dir("/state/navyk/drafts/s1") == []
 
 
 def test_the_request_limits_the_reviewer_to_reading_and_drafting() -> None:

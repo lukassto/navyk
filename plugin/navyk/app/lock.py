@@ -7,26 +7,38 @@ from datetime import datetime, timedelta
 from navyk.app import problems
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
 from navyk.core.problem import SKIPPED
 from navyk.core.result import Ok, Result, err
 from navyk.ports.errors import PortError
 
 
-def _is_stale(deps: Deps, modified: datetime) -> bool:
-    stale = timedelta(seconds=deps.settings.number("review.lock_stale_seconds"))
-    return deps.clock.now() - modified >= stale
+def _read_at(deps: Deps, path: str) -> str | None:
+    try:
+        return deps.fs.read_text(path) if deps.fs.is_file(path) else None
+    except PortError:
+        return None
+
+
+def _is_stale(deps: Deps, path: str, modified: datetime) -> bool:
+    """Whether the lock file at `path` is old enough to be ignored.
+
+    A lock with an owner is stale after `lock_stale_seconds`. One that is empty or unreadable has
+    no running pass behind it for long: a writer needs a moment between create and write, so only
+    a short wait is respected.
+    """
+    named = bool((_read_at(deps, path) or "").strip())
+    key = "review.lock_stale_seconds" if named else "review.lock_empty_seconds"
+    return deps.clock.now() - modified >= timedelta(seconds=deps.settings.number(key))
 
 
 def held(deps: Deps) -> bool:
     modified = deps.fs.modified(deps.paths.lock)
-    return modified is not None and not _is_stale(deps, modified)
+    return modified is not None and not _is_stale(deps, deps.paths.lock, modified)
 
 
 def _read(deps: Deps) -> str | None:
-    try:
-        return deps.fs.read_text(deps.paths.lock) if deps.fs.is_file(deps.paths.lock) else None
-    except PortError:
-        return None
+    return _read_at(deps, deps.paths.lock)
 
 
 def _take_over(deps: Deps, token: str) -> Result[str]:
@@ -39,7 +51,7 @@ def _take_over(deps: Deps, token: str) -> Result[str]:
     unique = hashlib.sha256(f"{token}{deps.clock.now().isoformat()}".encode()).hexdigest()[:12]
     aside = f"{lock}.stale-{unique}"
     try:
-        deps.fs.move(lock, aside)
+        deps.fs.move(lock, aside, PRIVATE_DIR)
     except PortError as error:
         # Either another start moved the file first, or the folder cannot be written.
         return (
@@ -48,12 +60,16 @@ def _take_over(deps: Deps, token: str) -> Result[str]:
             else err(ErrorCode.REVIEW_BUSY)
         )
     moved = deps.fs.modified(aside)
-    if moved is not None and not _is_stale(deps, moved):
-        deps.fs.create_exclusive(lock, deps.fs.read_text(aside))
+    if moved is not None and not _is_stale(deps, aside, moved):
+        deps.fs.create_exclusive(lock, deps.fs.read_text(aside), PRIVATE_FILE)
         deps.fs.remove(aside)
         return err(ErrorCode.REVIEW_BUSY)
     deps.fs.remove(aside)
-    return Ok(token) if deps.fs.create_exclusive(lock, token) else err(ErrorCode.REVIEW_BUSY)
+    return (
+        Ok(token)
+        if deps.fs.create_exclusive(lock, token, PRIVATE_FILE)
+        else err(ErrorCode.REVIEW_BUSY)
+    )
 
 
 def _take_over_noted(deps: Deps, token: str) -> Result[str]:
@@ -71,7 +87,7 @@ def acquire(deps: Deps, label: str) -> Result[str]:
     """
     token = f"{label} {deps.now_iso()}\n"
     try:
-        if deps.fs.create_exclusive(deps.paths.lock, token):
+        if deps.fs.create_exclusive(deps.paths.lock, token, PRIVATE_FILE):
             return Ok(token)
         if held(deps):
             return err(ErrorCode.REVIEW_BUSY)
@@ -84,7 +100,7 @@ def refresh(deps: Deps, token: str) -> None:
     """Renews the age of the lock before a long step, but only while it is still ours."""
     if _read(deps) == token:
         try:
-            deps.fs.write_text(deps.paths.lock, token)
+            deps.fs.write_text(deps.paths.lock, token, PRIVATE_FILE)
         except PortError:
             return
 

@@ -24,17 +24,17 @@ def read_through[T](fs: FileSystem, path: str, consume: Callable[[Iterator[str]]
         return err(ErrorCode.IO_READ, path=path, detail=error)
 
 
-def write(fs: FileSystem, path: str, text: str) -> Result[None]:
+def write(fs: FileSystem, path: str, text: str, mode: int) -> Result[None]:
     try:
-        fs.write_text(path, text)
+        fs.write_text(path, text, mode)
     except PortError as error:
         return err(ErrorCode.IO_WRITE, path=path, detail=error)
     return Ok(None)
 
 
-def move(fs: FileSystem, source: str, target: str) -> Result[None]:
+def move(fs: FileSystem, source: str, target: str, folder_mode: int) -> Result[None]:
     try:
-        fs.move(source, target)
+        fs.move(source, target, folder_mode)
     except PortError as error:
         return err(ErrorCode.IO_WRITE, path=target, detail=error)
     return Ok(None)

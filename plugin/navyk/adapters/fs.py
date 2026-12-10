@@ -44,24 +44,22 @@ class LocalFileSystem:
         except OSError as error:
             raise PortError(str(error)) from error
 
-    def write_text(self, path: str, text: str) -> None:
+    def write_text(self, path: str, text: str, mode: int) -> None:
         """Writes through a unique temporary file so a crash never leaves half a skill."""
         try:
-            atomic.write_atomic(Path(path), text)
+            atomic.write_atomic(Path(path), text, mode)
         except OSError as error:
             raise PortError(str(error)) from error
 
-    def create_exclusive(self, path: str, text: str) -> bool:
+    def create_exclusive(self, path: str, text: str, mode: int) -> bool:
         try:
-            return atomic.create_exclusive(Path(path), text)
+            return atomic.create_exclusive(Path(path), text, mode)
         except OSError as error:
             raise PortError(str(error)) from error
 
-    def append_text(self, path: str, text: str) -> None:
+    def append_text(self, path: str, text: str, mode: int) -> None:
         try:
-            Path(path).parent.mkdir(parents=True, exist_ok=True)
-            with Path(path).open("a", encoding="utf-8") as handle:
-                handle.write(text)
+            atomic.append(Path(path), text, mode)
         except OSError as error:
             raise PortError(str(error)) from error
 
@@ -74,9 +72,9 @@ class LocalFileSystem:
         found = (p for p in base.rglob("*") if p.is_file() and not p.is_symlink())
         return sorted(p.relative_to(base).as_posix() for p in found)
 
-    def move(self, source: str, target: str) -> None:
+    def move(self, source: str, target: str, folder_mode: int) -> None:
         try:
-            Path(target).parent.mkdir(parents=True, exist_ok=True)
+            atomic.make_dirs(Path(target).parent, folder_mode)
             try:
                 Path(source).rename(target)
             except OSError as error:
@@ -104,9 +102,18 @@ class LocalFileSystem:
         except OSError:
             return None
 
-    def make_dir(self, path: str) -> None:
+    def make_dir(self, path: str, mode: int) -> None:
         try:
-            Path(path).mkdir(parents=True, exist_ok=True)
+            atomic.make_dirs(Path(path), mode)
+        except OSError as error:
+            raise PortError(str(error)) from error
+
+    def mode_of(self, path: str) -> int | None:
+        return atomic.mode_of(Path(path))
+
+    def set_mode(self, path: str, mode: int) -> None:
+        try:
+            Path(path).chmod(mode)
         except OSError as error:
             raise PortError(str(error)) from error
 

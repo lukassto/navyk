@@ -5,6 +5,7 @@ import json
 import re
 from typing import Any
 
+from navyk.core.modes import PRIVATE_FILE
 from navyk.ports.errors import PortError
 from navyk.ports.filesystem import FileSystem
 
@@ -53,7 +54,9 @@ def highest_id(fs: FileSystem, path: str) -> int:
 
 
 def write_rows(fs: FileSystem, path: str, rows: list[dict[str, Any]]) -> None:
-    fs.write_text(path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    fs.write_text(
+        path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), PRIVATE_FILE
+    )
 
 
 def line_break_needed(fs: FileSystem, path: str) -> str:
@@ -72,4 +75,6 @@ def line_break_needed(fs: FileSystem, path: str) -> str:
 
 def append_row(fs: FileSystem, path: str, row: dict[str, Any]) -> None:
     """Appends one row on a line of its own, in a single write."""
-    fs.append_text(path, line_break_needed(fs, path) + json.dumps(row, ensure_ascii=False) + "\n")
+    fs.append_text(
+        path, line_break_needed(fs, path) + json.dumps(row, ensure_ascii=False) + "\n", PRIVATE_FILE
+    )

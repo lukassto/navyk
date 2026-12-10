@@ -21,6 +21,7 @@ from navyk.core.codes import ErrorCode
 from navyk.core.curate import Action, managed, plan
 from navyk.core.lint import flat_file
 from navyk.core.models import CLEAN, TAINTED, Provenance, SkillInfo
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result, err
 from navyk.ports.reviewer import ReviewRequest
@@ -185,9 +186,11 @@ def consolidate(deps: Deps, project: str) -> Result[int]:
             drafts_service.folder_for(deps, name),
             join(deps.paths.digests, f"{name}.md"),
         )
-        drafts_service.clear(deps, folder)
+        ready = drafts_service.prepare(deps, folder)
+        if isinstance(ready, Err):
+            return ready
         shown = shown_skills(deps, project)
-        fsresult.write(deps.fs, inventory, inventory_text(deps, project, shown))
+        fsresult.write(deps.fs, inventory, inventory_text(deps, project, shown), PRIVATE_FILE)
         result = deps.reviewer.run(
             ReviewRequest(
                 s.string("review.claude_command"),

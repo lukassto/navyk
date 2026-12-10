@@ -7,6 +7,9 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+from navyk.adapters.atomic import make_dirs
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
+
 if sys.platform != "win32":
     import fcntl
 
@@ -21,8 +24,8 @@ def exclusive(path: str) -> Iterator[None]:
     if sys.platform == "win32":
         yield
         return
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+    make_dirs(Path(path).parent, PRIVATE_DIR)
+    descriptor = os.open(path, os.O_RDWR | os.O_CREAT, PRIVATE_FILE)
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX)
         yield

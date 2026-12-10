@@ -3,6 +3,7 @@
 
 from navyk.app import queueing
 from navyk.app.deps import Deps
+from navyk.core.modes import SHARED_DIR
 from navyk.core.paths import project_paths
 from navyk.ports.errors import PortError
 
@@ -16,7 +17,7 @@ def ensure(deps: Deps, project: str) -> str:
     if deps.fs.is_dir(folder):
         return ""
     try:
-        deps.fs.make_dir(folder)
+        deps.fs.make_dir(folder, SHARED_DIR)
     except PortError:
         return ""
     return folder

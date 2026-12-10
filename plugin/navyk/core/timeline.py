@@ -6,10 +6,11 @@ free text from a draft. Every value that came from a file is neutralised before 
 """
 
 import re
-import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+
+from navyk.core.terminal import clean
 
 REVIEW = "review"
 CHANGE = "change"
@@ -23,7 +24,6 @@ TODAY = "today"
 SHORT_ID = 8
 _SHOWN = 80
 _UNSEEN = "-"
-_HIDDEN = frozenset({"Cf", "Cc", "Cs", "Co", "Cn", "Zl", "Zp"})
 _PLAIN = re.compile(r"[\w.,:/ \-]{1,40}")
 _DAYS = re.compile(r"(\d{1,4})d")
 
@@ -50,7 +50,7 @@ class Selection:
 
 def neutral(value: object) -> str:
     """Text safe to print: hidden and control characters become `?`, long text is cut."""
-    text = "".join("?" if unicodedata.category(c) in _HIDDEN else c for c in str(value)).strip()
+    text = clean(value).strip()
     return text if len(text) <= _SHOWN else text[: _SHOWN - 1] + "…"
 
 

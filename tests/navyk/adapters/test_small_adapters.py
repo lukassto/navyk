@@ -40,7 +40,7 @@ def test_clock_and_environment() -> None:
 def test_jsonl_is_tolerant_and_the_ledger_numbers_entries(tmp_path: Path) -> None:
     path = str(tmp_path / "l.jsonl")
     assert read_rows(FS, path) == []
-    FS.write_text(path, 'not json\n{"id": 4}\n[1]\n')
+    FS.write_text(path, 'not json\n{"id": 4}\n[1]\n', 0o644)
     assert read_rows(FS, path) == [{"id": 4}]
     ledger = JsonlLedger(FS, path)
     assert ledger.next_id() == 5
@@ -55,7 +55,7 @@ def test_queue_round_trip_and_damaged_rows(tmp_path: Path) -> None:
     queue = JsonlQueue(FS, str(tmp_path / "q.jsonl"), str(tmp_path / "r.jsonl"))
     row = QueueRow("s", "/p", "/t", 3, "now")
     queue.save([row])
-    FS.append_text(str(tmp_path / "q.jsonl"), '{"session_id": "x"}\n')
+    FS.append_text(str(tmp_path / "q.jsonl"), '{"session_id": "x"}\n', 0o644)
     assert queue.rows() == [row]
     queue.save_reviewed([{"session_id": "s"}])
     assert queue.reviewed() == [{"session_id": "s"}]
@@ -63,10 +63,10 @@ def test_queue_round_trip_and_damaged_rows(tmp_path: Path) -> None:
 
 def test_snapshots_restore_prune_and_refuse_escapes(tmp_path: Path) -> None:
     root = tmp_path / "project"
-    FS.write_text(str(root / "skills" / "a" / "SKILL.md"), "before")
+    FS.write_text(str(root / "skills" / "a" / "SKILL.md"), "before", 0o644)
     store = TarSnapshotStore(str(tmp_path / "snaps"))
     snap = store.create("000001", str(root), ["skills/a", "skills/missing"])
-    FS.write_text(str(root / "skills" / "a" / "SKILL.md"), "after")
+    FS.write_text(str(root / "skills" / "a" / "SKILL.md"), "after", 0o644)
     assert store.exists(snap)
     store.restore(snap, str(root))
     assert FS.read_text(str(root / "skills" / "a" / "SKILL.md")) == "before"
@@ -145,8 +145,8 @@ def test_the_reviewer_builds_the_headless_command(tmp_path: Path) -> None:
 
 def test_the_evaluator_wraps_the_skill_in_a_throwaway_plugin(tmp_path: Path) -> None:
     skill = tmp_path / "skills" / "fresh"
-    FS.write_text(str(skill / "SKILL.md"), "s")
-    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p")
+    FS.write_text(str(skill / "SKILL.md"), "s", 0o644)
+    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p", 0o644)
     script = tmp_path / "eval-claude"
     script.write_text(
         f"#!{sys.executable}\nimport json, sys\nout = sys.argv[sys.argv.index('--json') + 1]\n"
@@ -160,11 +160,11 @@ def test_the_evaluator_wraps_the_skill_in_a_throwaway_plugin(tmp_path: Path) -> 
 
 def test_the_evaluator_reports_unknown_when_it_cannot_measure(tmp_path: Path) -> None:
     skill = tmp_path / "skills" / "fresh"
-    FS.write_text(str(skill / "SKILL.md"), "s")
+    FS.write_text(str(skill / "SKILL.md"), "s", 0o644)
     evaluator = ClaudeEvaluator(FS, RUNNER, [])
     no_cases = evaluator.evaluate(EvalRequest(sys.executable, str(skill), "m", 1, 1.0, 30, ENV))
     assert no_cases.verdict == "unknown"
-    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p")
+    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p", 0o644)
     silent = evaluator.evaluate(EvalRequest(sys.executable, str(skill), "m", 1, 1.0, 30, ENV))
     assert silent.verdict == "unknown"
     broken = tmp_path / "broken-claude"

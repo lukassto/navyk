@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from navyk.app import fsresult
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.result import Ok, Result, err
 
 _CODE_BYTES = 8
@@ -39,7 +40,7 @@ def _load(deps: Deps) -> list[tuple[str, datetime]]:
 
 def _save(deps: Deps, rows: list[tuple[str, datetime]]) -> Result[None]:
     body = [{"hash": h, "until": until.isoformat()} for h, until in rows]
-    return fsresult.write(deps.fs, deps.paths.owner_codes, json.dumps(body) + "\n")
+    return fsresult.write(deps.fs, deps.paths.owner_codes, json.dumps(body) + "\n", PRIVATE_FILE)
 
 
 def issue(deps: Deps) -> Result[str | None]:

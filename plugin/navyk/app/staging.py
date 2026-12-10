@@ -14,6 +14,7 @@ from navyk.app.planning import prepare
 from navyk.core.codes import ErrorCode
 from navyk.core.judge import after_write
 from navyk.core.models import Proposal, Provenance
+from navyk.core.modes import PRIVATE_DIR, PRIVATE_FILE
 from navyk.core.paths import join
 from navyk.core.plan import Plan, render_diff
 from navyk.core.proposals import parse_proposal, to_json
@@ -71,7 +72,7 @@ def stage(
         "proposal": body,
     }
     for name, text in ((_META, json.dumps(meta, indent=1)), (_DIFF, render_diff(plan))):
-        done = fsresult.write(deps.fs, join(folder, name), text)
+        done = fsresult.write(deps.fs, join(folder, name), text, PRIVATE_FILE)
         if not isinstance(done, Ok):
             return done
     return Ok(item_id)
@@ -139,7 +140,7 @@ def _close(
 ) -> Result[None]:
     meta = {**meta, "status": status, "closed_at": deps.now_iso(), "ledger_id": ledger_id}
     return fsresult.write(
-        deps.fs, join(deps.paths.staged, item_id, _META), json.dumps(meta, indent=1)
+        deps.fs, join(deps.paths.staged, item_id, _META), json.dumps(meta, indent=1), PRIVATE_FILE
     )
 
 
@@ -175,6 +176,7 @@ def approve(deps: Deps, item_id: str) -> Result[int]:
             deps.fs,
             join(deps.paths.staged, item_id, _CLAIMED),
             join(deps.paths.staged, item_id, _META),
+            PRIVATE_DIR,
         )
     return done
 
@@ -182,7 +184,7 @@ def approve(deps: Deps, item_id: str) -> Result[int]:
 def _claim(deps: Deps, item_id: str) -> Result[None]:
     """Renames the item file. Only one of two simultaneous approvals can: the other finds none."""
     folder = join(deps.paths.staged, item_id)
-    moved = fsresult.move(deps.fs, join(folder, _META), join(folder, _CLAIMED))
+    moved = fsresult.move(deps.fs, join(folder, _META), join(folder, _CLAIMED), PRIVATE_DIR)
     return Ok(None) if isinstance(moved, Ok) else err(ErrorCode.STAGE_NOT_FOUND, id=item_id)
 
 

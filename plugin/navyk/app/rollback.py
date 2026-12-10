@@ -5,6 +5,7 @@ from navyk.app import fsresult
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
 from navyk.core.fingerprint import fingerprint
+from navyk.core.modes import SHARED_DIR
 from navyk.core.paths import join
 from navyk.core.result import Ok, Result, err
 from navyk.ports.errors import PortError
@@ -71,7 +72,7 @@ def _shelve(deps: Deps, entry: Entry) -> Result[list[str]]:
     for path in (str(p) for p in entry.get("created") or []):
         if deps.fs.exists(path):
             target = _free_target(deps, str(entry["archive_root"]), path)
-            moved = fsresult.move(deps.fs, path, target)
+            moved = fsresult.move(deps.fs, path, target, SHARED_DIR)
             if not isinstance(moved, Ok):
                 return moved
             shelved.append(target)

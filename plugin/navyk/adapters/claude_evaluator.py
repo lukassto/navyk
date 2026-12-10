@@ -5,6 +5,7 @@ import json
 from collections.abc import Sequence
 
 from navyk.core import evalverdict
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join
 from navyk.ports.errors import PortError
 from navyk.ports.evaluator import EvalRequest, EvalResult
@@ -36,6 +37,7 @@ class ClaudeEvaluator:
             self._fs.write_text(
                 join(plugin, ".claude-plugin", "plugin.json"),
                 json.dumps({"name": f"eval-{name}", "version": "0.0.0"}),
+                PRIVATE_FILE,
             )
             self._fs.copy_tree(request.skill_dir, join(plugin, "skills", name), ("evals",))
             self._fs.copy_tree(join(request.skill_dir, "evals"), join(plugin, "evals"), ())

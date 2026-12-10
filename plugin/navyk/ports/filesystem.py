@@ -31,16 +31,20 @@ class FileSystem(Protocol):
         """
         ...
 
-    def write_text(self, path: str, text: str) -> None:
-        """Writes atomically and creates missing parent folders. Raises PortError."""
+    def write_text(self, path: str, text: str, mode: int) -> None:
+        """Writes atomically and creates missing parent folders. Raises PortError.
+
+        `mode` is the mode of a new file and of the folders made for it (see `core.modes`), the
+        umask can only narrow it. An existing file keeps its mode unless `mode` is private.
+        """
         ...
 
-    def create_exclusive(self, path: str, text: str) -> bool:
+    def create_exclusive(self, path: str, text: str, mode: int) -> bool:
         """Creates a file only if none exists, in one step. False if it exists. Raises PortError."""
         ...
 
-    def append_text(self, path: str, text: str) -> None:
-        """Appends to a file, creating it and its folders. Raises PortError."""
+    def append_text(self, path: str, text: str, mode: int) -> None:
+        """Appends to a file, creating it and its folders with `mode`. Raises PortError."""
         ...
 
     def list_dir(self, path: str) -> list[str]:
@@ -51,8 +55,11 @@ class FileSystem(Protocol):
         """The sorted regular files below a folder, relative to it. Symbolic links are left out."""
         ...
 
-    def move(self, source: str, target: str) -> None:
-        """Moves a file or folder and creates the parent of the target. Raises PortError."""
+    def move(self, source: str, target: str, folder_mode: int) -> None:
+        """Moves a file or folder and creates the parent of the target with `folder_mode`.
+
+        Raises PortError.
+        """
         ...
 
     def remove(self, path: str) -> None:
@@ -65,8 +72,19 @@ class FileSystem(Protocol):
         """The size of a file in bytes, or None when it does not exist."""
         ...
 
-    def make_dir(self, path: str) -> None:
-        """Creates a folder and its parents. An existing folder is fine. Raises PortError."""
+    def make_dir(self, path: str, mode: int) -> None:
+        """Creates a folder and its missing parents with `mode`. Existing ones are fine.
+
+        Raises PortError.
+        """
+        ...
+
+    def mode_of(self, path: str) -> int | None:
+        """The permission bits of a file or folder, or None when it does not exist."""
+        ...
+
+    def set_mode(self, path: str, mode: int) -> None:
+        """Sets the permission bits of an existing file or folder. Raises PortError."""
         ...
 
     def resolve(self, path: str) -> str:

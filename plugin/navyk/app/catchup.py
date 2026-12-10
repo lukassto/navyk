@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from navyk.app import fsresult, queueing
 from navyk.app.deps import Deps
 from navyk.core.codes import ErrorCode
+from navyk.core.modes import PRIVATE_FILE
 from navyk.core.paths import join, slug
 from navyk.core.result import Ok
 
@@ -80,5 +81,5 @@ def run(deps: Deps, project: str, current: str) -> int:
             checked[session] = stamp.isoformat()
         elif result.failure.code is ErrorCode.QUEUE_FULL:
             break
-    fsresult.write(deps.fs, stamp_path, json.dumps(checked))
+    fsresult.write(deps.fs, stamp_path, json.dumps(checked), PRIVATE_FILE)
     return queued

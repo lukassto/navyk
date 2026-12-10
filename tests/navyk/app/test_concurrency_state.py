@@ -153,6 +153,8 @@ def test_only_eight_hex_digits_name_a_staged_item(item_id: str) -> None:
 def test_a_damaged_ledger_time_does_not_break_the_session_notice(at: object) -> None:
     w = _held("off")
     base = {"project": PROJECT, "source": "review"}
+    for name in ("a", "ok"):
+        w.fs.write_text(f"{PROJECT}/.claude/skills/{name}/SKILL.md", "x")
     w.ledger.append({**base, "action": "create", "label": "a", "at": at})
     w.ledger.append({**base, "action": "patch", "label": "ok", "at": "2026-12-09T10:00:00+00:00"})
     w.fs.write_text("/state/navyk/seen/-work-project", "2026-12-01T00:00:00+00:00\n")

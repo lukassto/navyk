@@ -17,6 +17,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | `review.max_turns` | `40` | Turn cap of one background pass. |
 | `review.timeout_seconds` | `3600` | Seconds before a background pass is stopped. |
 | `review.lock_stale_seconds` | `7200` | Seconds after which a lock left by a crashed pass is ignored. It must exceed review.timeout_seconds and evals.timeout_seconds, because a running pass renews the lock only between steps. |
+| `review.lock_empty_seconds` | `120` | Seconds after which a lock file that is empty or unreadable is ignored. A pass killed between creating the lock and writing its owner leaves such a file. A younger empty lock belongs to a pass that is starting up. |
 | `review.max_attempts` | `2` | A session whose review failed this many times is left alone. |
 | `review.pass_tool_calls` | `150` | Most new tool calls one pass reviews. A longer session is reviewed in several passes, each continuing where the last stopped. |
 | `review.max_deferrals` | `6` | Reviews that failed because of a usage limit or a permission denial are tried again later, at most this many times in all. |
@@ -226,6 +227,7 @@ Override a key in `~/.claude/navyk/config.toml`, or in `$NAVYK_HOME/config.toml`
 | --- | --- | --- |
 | `state.closed_staged_keep` | `200` | Closed staged proposals kept (applied or rejected). The oldest copies are removed, the ledger keeps every decision. |
 | `state.digest_max_age_days` | `14` | Days a digest of a session that is no longer queued stays on disk. |
+| `state.open_listed` | `5` | Files and folders `navyk doctor` names when others can write to them. More are counted. |
 
 ## Section notify
 
