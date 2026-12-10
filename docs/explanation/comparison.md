@@ -10,20 +10,20 @@ This page compares navyk with other ways to keep what an agent learned, by categ
 | An agent that writes its own skills freely | The model, during or after the session | The model's own judgement | Only if the person set up version control | None up front, and any text the agent reads can become a rule |
 | A scanner on top of such an agent | The model, then a filter | Patterns for known attack phrasing | Depends on the setup | A filter is a net, and what it does not know passes |
 | Auto-memory of the agent | The model, during the session | None added by the memory feature itself | By editing the files | Fast and convenient, and the facts are loaded in every later session |
-| navyk | The model proposes, a script writes | Evidence from the session, taint, scan, risky-claim check, lint | Snapshot, ledger, archive and `navyk rollback` | A background model call per reviewed session, and a session that has ended |
+| navyk | The model proposes, a script writes | Evidence from the session, taint, scan, risky-claim check, lint | Snapshot, ledger, archive and `navyk rollback` | Background model calls, and a lesson that arrives after the work |
 
 ## Where is navyk weaker?
 
 - **A lesson arrives later.** The review runs in the background, in parts while a long session runs (`review.mid_session`, on by default) and after it ends. A session that was killed is queued by the next start of the same project. A lesson reaches the running session only as a named skill at its next prompt, and reaches the next session in full.
 - **It works with Claude Code only.** It reads Claude Code transcripts, skill folders and memory, and runs through the `claude` command.
 - **It refuses good lessons.** A lesson without a quote from the session is refused, and so is a useful URL that never ran. Some value is lost on purpose.
-- **It needs a model call per session.** The background review uses your Claude Code usage, with `review.model`, `review.max_turns` and a timeout as limits.
+- **It needs background model calls.** One per review pass, plus test runs of new skills (`policy.evals`) and a weekly curator pass. They use your Claude Code usage, with `review.model`, `review.max_turns`, `evals.max_cost_usd` and timeouts as limits.
 - **It runs Python.** The plugin needs `python3` 3.12 or newer and nothing else, which is less than most tools and more than a folder of Markdown files.
 - **It is young and its effect is not measured.** Whether the combination of checks reduces poisoning in practice is not shown by an evaluation yet. The tests show that each check does what it says.
 
 ## When should you pick something else?
 
-- **Hand-written skills only** when a few skills cover your work and you want every word to be yours. navyk does not touch hand-written skills, so you can use both.
+- **Hand-written skills only** when a few skills cover your work and you want every word to be yours. navyk does not touch hand-written skills unless you adopt one, so you can use both.
 - **A free-writing agent or auto-memory** when you work alone on a throwaway project, read nothing from outside and accept that a bad lesson costs you a cleanup.
 - **A scanner** when you already have an agent that writes skills and want one more check on top. A scanner and navyk do not exclude each other.
 

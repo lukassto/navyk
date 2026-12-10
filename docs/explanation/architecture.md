@@ -37,6 +37,8 @@ The scripts in `plugin/bin/` hold no logic. They put `plugin/` on the import pat
 7. **Route.** The plan is applied, or staged with its diff when `policy.approval` is `on`, when it is `tainted` and the session was tainted, or when the scan flagged the text ([staged approval](design-choices.md#staged-approval), [taint tiers](design-choices.md#taint-has-two-tiers)).
 8. **Commit.** A snapshot is taken, the files are written and the change lands in the ledger with its evidence, provenance and snapshot. A failed write restores the snapshot. This is the only code path that changes skills and memory.
 9. **Notice.** The next session start shows what the background passes did, in a short line.
+10. **Watch.** Each session start and each background pass runs the probation sweep: new agent-made skills are re-scanned and counted for harm signals, and a harmful one is archived through the same writer ([skill probation](../how-to/skill-probation.md)).
+11. **Announce.** The writer appends one row per background event to `logs/notifications.jsonl`, and the mod shows a toast and plays a chime ([see what navyk did](../how-to/see-what-navyk-did.md)).
 
 Every proposal ends in exactly one ledger entry: applied, staged or refused. The details of each check are in [how learning works](how-learning-works.md).
 
@@ -46,4 +48,4 @@ Once a week, `SessionStart` starts the curator for a project. A deterministic st
 
 ## Where does state live?
 
-Under `~/.claude/navyk/`, or `$NAVYK_HOME`: the config, the queue, the ledger, snapshots, drafts, digests, staged proposals, rule votes and logs. The skills and the archive stay in the project in `.claude/skills/` and `.claude/skills-archive/`, and memory facts in the project's Claude Code memory folder. The full list is in the [plugin layout](../reference/plugin-layout.md#where-does-state-live).
+Under `~/.claude/navyk/`, or `$NAVYK_HOME`: the config, the queue, the ledger, snapshots, digests, staged proposals, rule votes, owner codes and logs. Drafts are outside it, by default in `~/.local/state/navyk/drafts` ([state and disk use](state-and-disk-use.md)). The skills and the archive stay in the project in `.claude/skills/` and `.claude/skills-archive/`, and memory facts in the project's Claude Code memory folder. The full list is in the [plugin layout](../reference/plugin-layout.md#where-does-state-live).
