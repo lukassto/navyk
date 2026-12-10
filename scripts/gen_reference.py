@@ -67,7 +67,8 @@ def config_entries(text: str) -> list[tuple[str, str, str]]:
     """
     values = tomllib.loads(text)
     entries: list[tuple[str, str, str]] = []
-    section, comment, after_key = "", [], False
+    section, after_key = "", False
+    comment: list[str] = []
     for line in text.splitlines():
         if line.startswith("#"):
             if after_key:
