@@ -7,7 +7,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img src="assets/hero-light.svg" alt="Three Claude Code sessions each have the same sentence typed in: run the linter before you commit. Only the repeated instruction is learned: a one-off, fix a typo, is not kept. The three lines become one skill, lint before commit, which is checked before it is written. In a fourth session you type commit my changes and Claude runs the linter first. You did not have to say it again." width="880">
+    <img src="assets/hero-light.svg" alt="An example: three Claude Code sessions each have the same sentence typed in: run the linter before you commit. Only the repeated instruction is learned: a one-off, fix a typo, is not kept. The three lines become one skill, lint before commit, which is checked before it is written. In a fourth session you type commit my changes and Claude runs the linter first. You did not have to say it again." width="880">
   </picture>
 </p>
 
@@ -20,7 +20,7 @@
 </p>
 
 
-**Say it three times and Claude remembers it.** navyk watches for instructions you keep repeating and turns them into skills, so you stop repeating them. A plain script does the writing, never the model, so nothing a web page says can slip into your skills. The name is the Russian word навык (navyk), a skill acquired by practice.
+**Correct Claude once or twice and it remembers.** navyk watches for corrections and for instructions you repeat, and turns the ones that hold for a class of tasks into skills, so you stop repeating them. A plain script does the writing, never the model, and it checks every change, so a page Claude reads cannot write into your skills on its own. The checks are heuristics and can miss things, see [what we do not stop](docs/explanation/what-we-do-not-stop.md). The name is the Russian word навык (navyk), a skill acquired by practice.
 
 ## Install
 
@@ -46,7 +46,7 @@ An agent that rewrites its own skills and memory can be steered by any text it r
 
 ## How does it work?
 
-The review reads a digest of the session and writes drafts only. The writer treats every draft as untrusted input: it takes a snapshot, asks for evidence from the session, lints the result and records the change in a ledger. Nothing is deleted, only archived. See [how learning works](docs/explanation/how-learning-works.md).
+The review reads a digest of the session and writes drafts only. The writer treats every draft as untrusted input: it takes a snapshot, asks for evidence from the session, lints the result and records the change in a ledger. Skills are never deleted, only archived. See [how learning works](docs/explanation/how-learning-works.md).
 
 ## What keeps it safe?
 
@@ -56,6 +56,8 @@ The review reads a digest of the session and writes drafts only. The writer trea
 | [Scan of every write](docs/explanation/design-choices.md#the-scan-sees-folded-text) | Hidden characters, hidden comments and instructions aimed at the AI. |
 | [Taint tracking](docs/explanation/design-choices.md#taint-has-two-tiers), two tiers | A lesson, URL or command planted through a page or tool result. Reading a neighbouring project does not count. |
 | [Staged approval](docs/explanation/design-choices.md#staged-approval), optional and off by default (`policy.approval`) | With `tainted` or `on`, an unattended change from a tainted session or any session. Flagged text is always held. |
+| [Owner code](docs/explanation/design-choices.md#deciding-commands-need-an-owner-code) | An agent approving or rolling back its own change. Commands that decide need a code that only you see. |
+| [Probation](docs/how-to/skill-probation.md) | A harmful new skill staying in use: it is re-scanned and archived at once on clear harm. |
 | [Rollback](docs/explanation/design-choices.md#rollback) | A bad change that got through. |
 | [Recall output scan](docs/explanation/design-choices.md#recall-results-are-data) | A poisoned past session that would re-inject itself when quoted. |
 
@@ -64,16 +66,16 @@ The [threat model](docs/explanation/threat-model.md) explains each guard. navyk 
 ## Good to know
 
 - **Platforms.** macOS and Linux. The hooks call `python3`, and Windows is not supported.
-- **Cost.** The review runs one Claude call in the background after a long session (10 or more tool calls) and uses tokens. It is bounded by `review.max_turns` (40) and `review.timeout_seconds` (3600), and there is no dollar cap. Switch it off with `review.enabled = false` or by creating the file `auto-off` in `~/.claude/navyk`, see [configure navyk](docs/how-to/configure.md#how-do-i-turn-things-off).
-- **Privacy.** Everything stays on your machine under `~/.claude/navyk`. There is no telemetry, and the plugin makes no network calls. The one thing that leaves is the review call, which goes through your own Claude Code.
+- **Cost.** The background review uses tokens: one Claude call per pass of at most 150 new tool calls (`review.pass_tool_calls`), for a session of 10 or more tool calls, repeated while a long session runs (`review.mid_session`). New skills are also test-run (`policy.evals`, capped at `evals.max_cost_usd` per skill), and a weekly curator pass reviews the library. Each review call is bounded by `review.max_turns` (40) and `review.timeout_seconds` (3600), and there is no overall dollar cap. Switch it off with `review.enabled = false` or by creating the file `auto-off` in `~/.claude/navyk`, see [configure navyk](docs/how-to/configure.md#how-do-i-turn-things-off).
+- **Privacy.** Everything stays on your machine: state in `~/.claude/navyk`, drafts in `~/.local/state/navyk`, skills and memory facts in your project, and the recall index, if you opt in, in the navyk home. There is no telemetry, and the plugin makes no network calls. What leaves is what your own Claude Code sends for the review, the evals and the curator pass. See [state and disk use](docs/explanation/state-and-disk-use.md).
 - **Limits.** navyk does not judge whether a skill is wise, and it cannot stop you from approving a bad one. Read [what we do not stop](docs/explanation/what-we-do-not-stop.md) before you rely on it.
 - **Uninstall.** Two commands, and your skills stay. See [uninstall navyk](docs/how-to/uninstall.md).
 
 ## Day to day
 
-Most of the time there is nothing to do. These are the commands you may reach for:
+Most of the time there is nothing to do. `navyk <command>` stands for `python3 -I <plugin>/bin/navyk_cli.py <command>`, and the rule that navyk adds to every session names the path. The [command reference](docs/how-to/cli-reference.md) shows the full form of every command. Commands that decide or change history (`approve`, `reject`, `rollback`, `restore`, `retry`, `requeue`, `apply`, `apply-curator`, `adopt`, `unadopt`, `learn-apply`) need an owner code: run `navyk code` in your own terminal and add `--code <code>`, see [approve a proposal](docs/how-to/approve.md). These are the commands you may reach for:
 
-- `navyk doctor` checks that the plugin, Python and the hooks work.
+- `navyk doctor` prints the version, the Python it runs on, the config, the state folders and what waits or went wrong.
 - `navyk problems` shows what went wrong in a background pass, and `navyk retry <session>` tries a stuck session again ([see what went wrong](docs/how-to/see-what-went-wrong.md)).
 - `navyk explain <session>` shows, in numbers, why a session taught something or nothing ([explain a session](docs/how-to/explain-a-session.md)).
 - `navyk log` shows one timeline of what navyk did and why it did nothing ([see what navyk did](docs/how-to/see-what-navyk-did.md)).
@@ -87,7 +89,7 @@ Most of the time there is nothing to do. These are the commands you may reach fo
 
 ## Optional pieces
 
-The plugin also shows a coloured line and plays a chime when a skill is created ([what you see and hear](docs/how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session)). Recall is a local index of your past sessions, off by default and stored as redacted text on your disk only.
+The plugin also ships a small mod: you see one coloured line and hear a short chime when a skill is created, updated or restored, and a toast when a background pass does something ([what you see and hear](docs/how-to/see-what-navyk-did.md#what-do-i-see-and-hear-in-the-session)). Recall is a local index of your past sessions, off by default and stored as redacted text on your disk only.
 
 ## Prior art
 

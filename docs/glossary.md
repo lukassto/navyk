@@ -8,7 +8,7 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Draft.** One JSON file that the reviewer or the curator writes into a drafts folder, which the writer reads as untrusted input and either applies, stages or refuses. See [why](explanation/design-choices.md#the-reviewer-writes-drafts-the-writer-reads-them).
 
-**Drafts folder.** The folder outside `.claude` where the reviewer writes its drafts. See [configure navyk](how-to/configure.md#where-do-the-drafts-go-and-can-i-move-them).
+**Drafts folder.** The folder outside any `.claude` folder where the reviewer writes its drafts, by default `~/.local/state/navyk/drafts`. See [why](explanation/design-choices.md#drafts-live-outside-the-claude-folder) and [configure navyk](how-to/configure.md#where-do-the-drafts-go-and-can-i-move-them).
 
 **Evidence.** The part of a session, quoted in a proposal, that shows why a change is justified and that a risky claim really ran. See [how learning works](explanation/how-learning-works.md#what-does-the-writer-check).
 
@@ -20,9 +20,9 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Mod.** The part of the plugin that colours the tool lines of skill events and shows toasts and a chime for background events. See [plugin options](how-to/plugin-options.md).
 
-**Owner code.** The one-time code that proves a person decides, needed by every command that approves, rejects or undoes. See [the owner code](how-to/owner-code.md).
+**Owner code.** The short-lived code, shown only to the person, that every command which approves, rejects or undoes needs, so that an agent cannot approve its own change. See [the owner code](how-to/owner-code.md).
 
-**Probation.** The first days of an agent-made skill, in which navyk re-scans it and archives it at once on clear harm. See [skill probation](how-to/skill-probation.md).
+**Probation.** The period in which a new agent-made skill is re-scanned and counted for harm signals, and archived at once on clear harm. See [skill probation](how-to/skill-probation.md).
 
 **Proposal.** A suggested change to a skill, returned by the background review as data and never applied by the review itself. See [how learning works](explanation/how-learning-works.md).
 
@@ -40,6 +40,6 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Staged proposal.** A proposal that waits for the owner's approval together with its diff. Only with `policy.approval` set to `tainted` or `on`, or when the scan holds the text. See [why](explanation/design-choices.md#staged-approval) and [taint tiers](explanation/design-choices.md#taint-has-two-tiers).
 
-**Taint.** The mark on a session that read outside content, which restricts what its proposals may contain. Reading a local file near the project is mild: recorded as `local:<kind>`, no taint. See [why](explanation/design-choices.md#taint-has-two-tiers).
+**Taint.** The mark on a session that read outside content, which restricts what its proposals may contain. Strict sources (web, MCP, downloads, subagents that fetched) taint a session. Mild sources (a local file near the project, an install of the project's own dependencies) are recorded as `local:<kind>` and do not. See [why](explanation/design-choices.md#taint-has-two-tiers).
 
 **Writer.** The deterministic script that is the only thing allowed to change skills and memory. See [why](explanation/design-choices.md#the-reviewer-writes-drafts-the-writer-reads-them).

@@ -10,7 +10,7 @@ Claude Code installs the folder `plugin/` of the repository and nothing else, as
 
 An install copies files. The plugin declares no install script and no build step, and it has no dependencies to fetch.
 
-Code runs later, on four Claude Code events, as `python3 -B -I` on a script under `plugin/bin/`:
+Code runs later, on five Claude Code events, as `python3 -B -I` on a script under `plugin/bin/`:
 
 | Event | Script |
 | --- | --- |
@@ -18,6 +18,7 @@ Code runs later, on four Claude Code events, as `python3 -B -I` on a script unde
 | SessionEnd | `session_end.py` |
 | Stop | `checkpoint.py` |
 | PreCompact | `checkpoint.py` |
+| UserPromptSubmit | `prompt_submit.py` |
 
 `review.py` starts a background review or curator pass, and `navyk_cli.py` is the command line that the skills call. The scripts hold no logic and call into `navyk.entry`. The hooks are listed in the [hooks reference](../reference/hooks.md). The `-I` flag runs Python in isolated mode: no user site packages and no environment paths. The code opens no network connections of its own. The only outside process it starts is the `claude` command for the review, and `git` to find a project's root.
 
