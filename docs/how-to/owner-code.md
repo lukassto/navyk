@@ -1,4 +1,4 @@
-# The owner code
+# Owner code
 
 The owner code is a one-time code that proves a person, not the agent, is deciding. Commands that approve, reject or undo something need it as `--code <code>`. The list is in the [command line reference](cli-reference.md#which-commands-need-the-owner-code).
 
