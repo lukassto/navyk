@@ -18,8 +18,6 @@ from navyk.entry.format import outcome_line
 
 type Command = Callable[[Deps, argparse.Namespace, TextIO], Result[None]]
 
-# These decide for the owner, so they need the owner code like `approve` does.
-OWNER_ONLY = frozenset({"adopt", "unadopt", "learn-apply"})
 # The audit prints its own summary, so main adds no second line for its exit status.
 QUIET = frozenset({ErrorCode.AUDIT_FINDINGS})
 

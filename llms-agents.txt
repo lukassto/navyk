@@ -231,7 +231,7 @@ The background pass has the same steps without a human. You get the digest path 
 - E_SKILL_NAME: The skill name {name} is not valid. Fix: Use lowercase letters, digits and hyphens, starting with a letter or digit.
 - E_SKILL_EXISTS: The skill {name} already exists. Fix: Patch the existing skill instead of creating it again.
 - E_SKILL_MISSING: The skill {name} does not exist. Fix: Create it first, or check the name.
-- E_SKILL_HAND_WRITTEN: The skill {name} was written by hand and is never patched automatically. Fix: Edit it yourself, or let the owner approve the change by hand.
+- E_SKILL_HAND_WRITTEN: The skill {name} was written by hand and is never patched automatically. Fix: Edit it yourself, or the owner adopts it with `navyk adopt {name} --code <code>` so navyk may patch it.
 - E_SKILL_PROTECTED: The skill {name} is pinned or locked. Fix: Remove `pinned: true` or `locked: true` from its frontmatter if navyk may change it.
 - E_SKILL_PATH: The path {path} is not allowed in a skill. Fix: Support files go under references, templates, scripts, evals or assets, inside the skill folder.
 - E_SKILL_NOT_READ: The review pass was not shown the current text of the skill {name}. Fix: The skill is missing from the digest, too large for it, or it changed after the digest was made. Review again so the pass reads the skill first.
@@ -257,9 +257,9 @@ The background pass has the same steps without a human. You get the digest path 
 - E_STAGE_STALE: The staged proposal {id} no longer applies: {reason} Fix: The skill changed since it was staged. Reject it and let a new review propose again.
 - E_STAGE_REJECTED: The proposal {id} was rejected before and is not staged again. Fix: The owner's no is remembered. Delete the folder of {id} under the staged folder to allow it.
 - E_STAGE_CLOSED: The proposal {id} was already {status} and is not staged again. Fix: Closed items stay on disk with their status. Delete the folder of {id} under the staged folder to stage it anew.
-- E_OWNER_REQUIRED: This command needs the owner code. Fix: Run it in your own terminal, not through the agent, and add --code <code> with a code from `navyk code`, which prints a fresh one in a terminal that you type in (in VS Code: Terminal, New Terminal). Never paste the code into the chat.
+- E_OWNER_REQUIRED: This command needs the owner code. Fix: Needed for {commands}. Run it in your own terminal, not through the agent, and add --code <code> with a code from `navyk code` (in VS Code: Terminal, New Terminal). Never paste the code into the chat.
 - E_CODE_NO_TERMINAL: The owner code is only printed in a terminal that you type in. Fix: Open a terminal yourself (in VS Code: Terminal, New Terminal) and run navyk code there. The agent's shell has no terminal and never gets the code.
-- E_ROLLBACK_NOT_FOUND: No change with ledger id {id} can be rolled back. Fix: Only create, patch, write_file, memory and archive entries can be rolled back.
+- E_ROLLBACK_NOT_FOUND: No change with ledger id {id} can be rolled back. Fix: Find ids with `navyk log`. Only create, patch, write_file, memory, archive, restore, adopt and unadopt entries can be rolled back.
 - E_ROLLBACK_DONE: The change {id} was already rolled back. Fix: Read the ledger to see when.
 - E_ROLLBACK_CHANGED: The change {id} cannot be rolled back safely: later edits changed {paths}. Fix: Rolling back would overwrite them. Run `navyk rollback {id} --force` to restore the snapshot anyway.
 - E_ROLLBACK_NO_SNAPSHOT: The snapshot of change {id} is gone. Fix: Snapshots are pruned beyond snapshots.keep. Raise it to keep more.
@@ -333,4 +333,4 @@ The background pass has the same steps without a human. You get the digest path 
 - `probation.auto_archive`, default `true`: Archive a skill that reaches the harm threshold. Off only reports it. Hand-written, pinned and locked skills are never touched either way.
 - `recall.enabled`, default `false`: Opt in to `navyk recall`, a local full-text search over your past sessions. Off, because it stores the text of your conversations on this disk (file mode 0600, never sent anywhere). When on, a finished session is indexed at its end.
 - `skills.scope`, default `"project"`: Where navyk writes skills. project: the project's .claude/skills. user: your ~/.claude/skills, for skills that hold for every project. The writer keeps all its guards, and a user-scope write needs policy.approval = "on" because a skill there reaches every project.
-- `approval.require_owner`, default `true`: Deciding on staged items or changing history (approve, reject, rollback, restore, retry, apply, apply-curator) needs a one-time code that is shown to you when a session starts and never given to the model. Pass it as `--code`. Off removes the check, so an agent session that can run navyk can approve its own proposals.
+- `approval.require_owner`, default `true`: Deciding on staged items or changing history (approve, reject, rollback, restore, retry, requeue, apply, apply-curator, adopt, unadopt, learn-apply) needs a one-time code that is shown to you when a session starts and never given to the model. Pass it as `--code`. Off removes the check, so an agent session that can run navyk can approve its own proposals.

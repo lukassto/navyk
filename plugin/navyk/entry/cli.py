@@ -28,6 +28,7 @@ from navyk.app.rollback import rollback
 from navyk.app.session_data import load
 from navyk.app.setup import run_setup
 from navyk.core.codes import ErrorCode
+from navyk.core.owner_commands import OWNER_ONLY
 from navyk.core.paths import join, slug
 from navyk.core.result import Err, Ok, Result, err
 from navyk.entry import explain_cli, library_cli, log_cli, problems_cli, recall_cli, skills_cli
@@ -35,13 +36,7 @@ from navyk.entry.code_cli import run as show_code
 from navyk.entry.compose import build_deps, catalog_for
 from navyk.entry.format import outcome_line, queue_lines
 
-# `approve --show` and `staged` only read, so they stay open to the agent.
-_OWNER_ONLY = (
-    frozenset(
-        {"approve", "reject", "rollback", "restore", "retry", "requeue", "apply", "apply-curator"}
-    )
-    | library_cli.OWNER_ONLY
-)
+_OWNER_ONLY = OWNER_ONLY
 
 type Command = Callable[[Deps, argparse.Namespace, TextIO], Result[None]]
 type Plain = Callable[[Deps, TextIO], Result[None]]
