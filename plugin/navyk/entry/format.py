@@ -76,6 +76,20 @@ def _probation(catalog: Catalog, row: SkillRow) -> str:
     return catalog.msg("skills.probation_until", until=row.probation_until)
 
 
+_EVAL_KEYS = {
+    "keep": "skills.eval_keep",
+    "no-gain": "skills.eval_no_gain",
+    "inconclusive": "skills.eval_inconclusive",
+    "negative": "skills.eval_negative",
+}
+
+
+def _eval(catalog: Catalog, row: SkillRow) -> str:
+    """What the eval found, for a result that says something. A missing result shows nothing."""
+    key = _EVAL_KEYS.get(row.eval_verdict)
+    return catalog.msg(key) if key else ""
+
+
 def _row_line(catalog: Catalog, row: SkillRow, window: int) -> str:
     msg = catalog.msg
     flags = [
@@ -99,6 +113,7 @@ def _row_line(catalog: Catalog, row: SkillRow, window: int) -> str:
         )
         + _signals(catalog, row, window)
         + _probation(catalog, row)
+        + _eval(catalog, row)
     )
 
 

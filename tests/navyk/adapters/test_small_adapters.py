@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import json
 import sys
 import time
 from datetime import UTC
@@ -156,6 +157,25 @@ def test_the_evaluator_wraps_the_skill_in_a_throwaway_plugin(tmp_path: Path) -> 
     request = EvalRequest(str(script), str(skill), "sonnet", 1, 1.0, 30, ENV)
     result = ClaudeEvaluator(FS, RUNNER, []).evaluate(request)
     assert (result.verdict, result.delta) == ("keep", 0.5)
+
+
+def test_the_evaluator_keeps_file_tools_from_every_case(tmp_path: Path) -> None:
+    skill = tmp_path / "skills" / "fresh"
+    FS.write_text(str(skill / "SKILL.md"), "s")
+    FS.write_text(str(skill / "evals" / "c" / "prompt.md"), "p")
+    seen = tmp_path / "argv.json"
+    script = tmp_path / "argv-claude"
+    script.write_text(
+        f"#!{sys.executable}\nimport json, sys\njson.dump(sys.argv, open({str(seen)!r}, 'w'))\n"
+        "json.dump({}, open(sys.argv[sys.argv.index('--json') + 1], 'w'))\n"
+    )
+    script.chmod(0o755)
+    ClaudeEvaluator(FS, RUNNER, []).evaluate(
+        EvalRequest(str(script), str(skill), "sonnet", 1, 1.0, 30, ENV)
+    )
+    argv = json.loads(seen.read_text())
+    denied = argv[argv.index("--disallow-tools") + 1 :]
+    assert {"Read", "Glob", "Grep", "Bash", "Write", "Edit"} <= set(denied)
 
 
 def test_the_evaluator_reports_unknown_when_it_cannot_measure(tmp_path: Path) -> None:

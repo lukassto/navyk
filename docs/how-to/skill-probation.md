@@ -14,7 +14,7 @@ A sweep runs at each session start (not after a compaction), after each backgrou
 
 - **Re-scan.** The skill is scanned and linted again with the current rules: hidden characters, injection phrasing, secrets, lint errors, and risky claims in a tainted skill. One error-level finding archives the skill at once.
 - **Harmful votes.** Reviewer votes that a rule was harmful, counted over distinct sessions and only with evidence (`probation.votes_sessions`).
-- **Eval.** A negative result (`no-gain`) of an eval that ran. An inconclusive or missing result never counts.
+- **Eval.** A negative result (`negative`: worse with the skill) of an eval that ran. `no-gain`, an inconclusive result and a missing result never count.
 - **Corrections.** Sessions where the owner's next turn after the skill was used starts with a correction phrase from `probation.correction_phrases`. It is a weak signal that counts only over `probation.correction_sessions` distinct sessions.
 - **Tool errors.** Sessions where `probation.error_hits` of the next `probation.error_window` tool results after the skill was read failed, over `probation.error_sessions` sessions.
 

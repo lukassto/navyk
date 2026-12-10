@@ -149,6 +149,7 @@ def test_effect_is_unknown_without_a_result_and_never_counts_as_good() -> None:
     assert _part(_score(eval_verdict="inconclusive"), EFFECT)[0] is None
     assert _part(_score(eval_verdict="keep"), EFFECT) == (100, "score.reason_effect_good", "")
     assert _part(_score(eval_verdict="no-gain"), EFFECT)[1] == "score.reason_effect_poor"
+    assert _part(_score(eval_verdict="negative"), EFFECT)[0] == 0
     votes = _score(helpful_votes=1, harmful_votes=3)
     assert _part(votes, EFFECT) == (25, "score.reason_effect_poor", "3")
     mixed = _score(eval_verdict="keep", helpful_votes=0, harmful_votes=1)

@@ -57,7 +57,7 @@ Write no draft for any of these, even when the session spent a long time on it:
 2. Add a support file (`references/`, `templates/`, `scripts/`) to such a skill.
 3. Create a new skill only when no existing one fits, and make it a class-level skill, not a log of this session. Hand-written skills are never patched. If one is wrong, say so in a memory fact or leave it.
 
-A procedure from a repeated owner instruction is a good reason for a class-level skill, for example `project-workflow` with the rules the owner keeps repeating, not one skill per rule. A new skill needs one to three eval cases: a short read-only task (`prompt`) and what a good answer must show (`criteria`). The script runs them with and without the skill.
+A procedure from a repeated owner instruction is a good reason for a class-level skill, for example `project-workflow` with the rules the owner keeps repeating, not one skill per rule. A new skill needs one to three eval cases: a short task (`prompt`) and what a good answer must show (`criteria`). The script runs them with and without the skill, and the model has no file access in them: the `prompt` must describe the situation in full (for example the project has `lint.sh` and a change is ready to commit, what are the exact steps?), and the `criteria` must name the rule the skill adds.
 
 ## Evidence
 

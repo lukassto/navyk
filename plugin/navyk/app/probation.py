@@ -20,7 +20,7 @@ from navyk.app.rulesets import probation_rules
 from navyk.app.skill_plan import prepare_archive
 from navyk.core import probation as rules_of
 from navyk.core.curate import managed
-from navyk.core.evalverdict import NO_GAIN
+from navyk.core.evalverdict import NEGATIVE
 from navyk.core.models import Provenance, SkillInfo
 from navyk.core.probation import Signals, Standing
 from navyk.core.result import Ok
@@ -148,7 +148,7 @@ def sweep(deps: Deps, project: str) -> Sweep:
         signals = Signals(
             scans.get(item.name, ()),
             len(votes.get(item.name, SkillVotes()).harm_sessions),
-            verdicts.get(item.name) == NO_GAIN,
+            verdicts.get(item.name) == NEGATIVE,
             seen.corrected.get(item.name, 0),
             seen.errored.get(item.name, 0),
         )

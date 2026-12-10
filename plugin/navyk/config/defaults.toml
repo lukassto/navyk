@@ -80,7 +80,7 @@ description_chars = 100
 web_learning = "risky-grounded"
 # Staging for `navyk approve`. off: nothing is staged, the writer applies proposals at once, also those of a tainted session (the default, learning is automatic). tainted: proposals from a tainted session wait in the staging area. on: every proposal waits. Every other guard of the writer stays on in each mode.
 approval = "off"
-# Eval policy for new skills. off: no evals. lenient: archive skills proven to add nothing. strict: keep only skills proven to help.
+# Eval policy for new skills. off: no evals. lenient: archive a skill only when its eval shows it made the answer worse, keep it on no gain or an unclear result. strict: keep only skills proven to help, which includes archiving on no gain.
 evals = "lenient"
 
 [approval]
@@ -178,7 +178,7 @@ correction_chars = 200
 # Tool results after a skill was read that are checked for errors, and how many of them must be errors for the session to count.
 error_window = 3
 error_hits = 2
-# Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict counts at once.
+# Distinct sessions needed before a signal counts, during probation: harmful votes with evidence, corrections after a use, tool errors after a read. A negative eval verdict (worse with the skill, not a tie) counts at once.
 votes_sessions = 2
 correction_sessions = 3
 error_sessions = 3

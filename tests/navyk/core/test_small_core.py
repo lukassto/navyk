@@ -43,6 +43,8 @@ def test_eval_verdicts_and_policies() -> None:
     assert evalverdict.verdict({"delta": 0.5, "score": 1}) == "keep"
     assert evalverdict.verdict({"delta": 0, "score": 1}) == "no-gain"
     assert evalverdict.verdict({"delta": 0, "score": 0}) == "inconclusive"
+    assert evalverdict.verdict({"delta": -0.5, "score": 1}) == "negative"
+    assert evalverdict.verdict({"delta": -0.5, "score": 0}) == "inconclusive"
     assert evalverdict.verdict({"delta": None}) == "unknown"
     assert evalverdict.verdict({"delta": 1, "partial": True}) == "unknown"
     assert evalverdict.parse_report(
@@ -52,7 +54,10 @@ def test_eval_verdicts_and_policies() -> None:
         "delta": 2,
         "partial": False,
     }
-    assert evalverdict.should_archive("lenient", "no-gain")
+    assert not evalverdict.should_archive("lenient", "no-gain")
+    assert not evalverdict.should_archive("lenient", "inconclusive")
+    assert evalverdict.should_archive("lenient", "negative")
+    assert evalverdict.should_archive("strict", "no-gain")
     assert not evalverdict.should_archive("lenient", "unknown")
     assert evalverdict.should_archive("strict", "unknown")
     assert not evalverdict.should_archive("strict", "keep")

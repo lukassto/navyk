@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass, replace
 
-from navyk.app import probation, skill_health
+from navyk.app import evals, probation, skill_health
 from navyk.app.deps import Deps
 from navyk.app.inventory import list_skills, with_usage
 from navyk.app.rulesets import curator_rules
@@ -37,12 +37,14 @@ def survey(deps: Deps, project: str) -> Survey:
     rules = curator_rules(deps.settings)
     today = deps.clock.now().date()
     standing = probation.standings(deps, project, skills)
+    verdicts = evals.verdicts(deps, project)
     rows = [
         replace(
             row_of(s, today, rules, starts),
             probation=standing[s.name].state,
             probation_until=standing[s.name].until,
             probation_uses_left=standing[s.name].uses_left,
+            eval_verdict=verdicts.get(s.name, ""),
         )
         for s in skills
         if not s.flat

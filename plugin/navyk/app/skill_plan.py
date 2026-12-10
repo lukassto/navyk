@@ -39,9 +39,9 @@ def _case_files(skill_dir: str, cases: tuple[EvalCase, ...]) -> list[FileWrite]:
     for index, case in enumerate(cases):
         slug = _CASE_SLUG.sub("-", case.name.lower()).strip("-")[:40] or f"case-{index}"
         base = join(skill_dir, "evals", slug)
-        prompt = (
-            f"---\nmax_turns: 6\nallowed_tools: [Read, Glob, Grep, Skill]\n---\n\n{case.prompt}\n"
-        )
+        # Only the Skill tool: with file access the model reads the project's own rule and the
+        # arms tie, so a convention the skill carries could never show a gain.
+        prompt = f"---\nmax_turns: 6\nallowed_tools: [Skill]\n---\n\n{case.prompt}\n"
         grader = f"---\ntype: llm\nweight: 1\n---\n\n{case.criteria}\n"
         writes.append(FileWrite(join(base, "prompt.md"), prompt, None))
         writes.append(FileWrite(join(base, "graders", "criteria.md"), grader, None))

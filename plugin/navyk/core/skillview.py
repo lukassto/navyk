@@ -35,6 +35,7 @@ class SkillRow:
     probation: str = ""  # "probation", "proven", "regular" or empty when not judged
     probation_until: str = ""
     probation_uses_left: int = 0
+    eval_verdict: str = ""  # newest eval result of the skill, empty without one
 
 
 _STATUS = {"archive": ARCHIVE_NEXT, "review": REVIEW}
