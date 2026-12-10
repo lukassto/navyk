@@ -29,7 +29,7 @@ def test_rulesets_have_the_required_fields() -> None:
         rules = {rule["type"]: rule for rule in by_name[branch]["rules"]}
         assert rules["pull_request"]["parameters"]["allowed_merge_methods"] == [method]
         checks = rules["required_status_checks"]["parameters"]["required_status_checks"]
-        assert [check["context"] for check in checks] == ["gate"]
+        assert [check["context"] for check in checks] == ["gate", "attribution"]
 
 
 def test_dry_run_prints_and_changes_nothing(capsys: pytest.CaptureFixture[str]) -> None:

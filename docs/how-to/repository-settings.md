@@ -17,11 +17,11 @@ This page lists the GitHub settings that the workflows and docs assume. The rele
 
 | File | Applies to | Rules |
 |---|---|---|
-| `.github/rulesets/main.json` | `main` | Pull request required, rebase merge only, linear history, status check `gate`, conversations resolved, no force push, no deletion. |
-| `.github/rulesets/next.json` | `next` | Pull request required, squash merge only, status check `gate`, conversations resolved, no force push, no deletion. |
+| `.github/rulesets/main.json` | `main` | Pull request required, rebase merge only, linear history, status checks `gate` and `attribution`, conversations resolved, no force push, no deletion. |
+| `.github/rulesets/next.json` | `next` | Pull request required, squash merge only, status checks `gate` and `attribution`, conversations resolved, no force push, no deletion. |
 | `.github/rulesets/tags.json` | tags `v*` and `*-v*` | No update, no deletion. |
 
-The repository admin role can bypass the branch rulesets in `pull_request` mode only: it can merge a pull request despite a failing check, and it cannot push. Tag creation is not restricted, because release-please creates tags with the default token. The branch rulesets name the `gate` check from GitHub Actions (integration id 15368).
+The repository admin role can bypass the branch rulesets in `pull_request` mode only: it can merge a pull request despite a failing check, and it cannot push. Tag creation is not restricted, because release-please creates tags with the default token. The branch rulesets name the `gate` and `attribution` checks from GitHub Actions (integration id 15368).
 
 Apply them with the script. It prints the calls and changes nothing without `--apply`. It updates a ruleset that already has the same name:
 

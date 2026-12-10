@@ -17,7 +17,7 @@ uvx pre-commit install --hook-type pre-commit --hook-type commit-msg   # or: pre
 1. Fork the repository, or create a branch if you have write access. Name the branch after the change.
 2. Open the pull request against `next`, not `main`. Nobody pushes to `main` or `next` directly.
 3. Give the pull request a [Conventional Commit](https://www.conventionalcommits.org/) title: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, for example `feat(writer): refuse a URL without evidence`. Mark breaking changes with `!`.
-4. The pull request is squash-merged, so the title becomes the commit message. The `pr-title` check verifies it, and the pre-commit hook checks local commits.
+4. The pull request is squash-merged, so the title becomes the commit message. The `pr-title` check verifies it, and the pre-commit hook checks local commits. The `attribution` check fails a pull request whose body or commit messages carry `Co-Authored-By`, `Signed-off-by`, `Generated with`, `claude.com/claude-code` or a robot emoji.
 5. The maintainer moves `next` into `main` and cuts releases. See [how releases work](docs/how-to/release.md).
 
 CI runs on every pull request into `next` and `main`: the full check on Ubuntu and macOS, the docs checks, CodeQL, gitleaks, zizmor and the dependency review. The `gate` check collects the required ones.
