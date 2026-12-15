@@ -18,7 +18,7 @@ One term per concept across the docs. Each entry has one sentence and a link to 
 
 **Ledger.** The append-only record of every change the writer made, with its evidence and its snapshot. See [how learning works](explanation/how-learning-works.md).
 
-**Mod.** The part of the plugin that colours the tool lines of skill events and shows toasts and a chime for background events. See [plugin options](how-to/plugin-options.md).
+**Mod.** The part of the plugin that colours the tool lines of skill events and shows a line under the answer, a status line, a toast and a chime for background events. See [plugin options](how-to/plugin-options.md).
 
 **Owner code.** The short-lived code, shown only to the person, that every command which approves, rejects or undoes needs, so that an agent cannot approve its own change. See [the owner code](how-to/owner-code.md).
 

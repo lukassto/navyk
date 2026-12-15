@@ -37,18 +37,29 @@ The plugin ships a small mod, so no second install is needed. When a skill event
 
 The background review and the probation sweep run in their own process, so no tool call shows them. The writer therefore appends one row per event to `logs/notifications.jsonl` in the navyk home, and the mod reads that file when a session starts and when a turn ends. A mod can read files through `$.fs`, so nothing else is needed.
 
-For every kind of event that is new since the last look, the mod shows one toast, writes one line into the session history (`$.ui.log`, which Claude does not read) and plays the chime once. The VS Code panel shows toasts and plays the chime. The hook message at the start of a session is not shown there, which is why the mod and `navyk code` exist.
+For every kind of event that is new since the last look, the mod uses the channels the mods documentation promises in the VS Code panel, most reliable first:
 
-| Kind | What happened | Toast and history line | Sound |
-| --- | --- | --- | --- |
-| `created` | The writer created a skill | `✨ Skill created: <names>` | chime |
-| `updated` | The writer patched a skill or wrote a file in it | `✨ Skill updated: <names>` | chime |
-| `restored` | A skill came back from the archive | `✨ Skill restored: <names>` | chime |
-| `staged` | A change waits for your approval | `✨ Skill change waits for your approval: <names>` | chime |
-| `archived` | The curator or the probation sweep archived a skill | `○ Skill archived: <names>` | softer chime |
-| `problem` | A background pass gave up | `○ navyk needs a look, run navyk problems: <code>` | softer chime |
+1. **A line under the answer.** The `turn.complete` handler of the main conversation returns it as `text`. It says what happened and how to look at it or undo it, for example `navyk updated the skill github-repo-release-ownership. See navyk log, undo with navyk rollback <id>.` The chime plays in the same handler call, so the sound and the text cannot part.
+2. **The status line** above the prompt, one line per mod, holding the latest kind.
+3. **A toast** above the prompt, as a bonus, because it disappears after a few seconds and is hidden while a permission request or a dialog shows.
+4. **A history line** (`$.ui.log`, which Claude does not read), only at session start, where there is no text channel.
 
-The calm mark `○` and the shorter toast mark archived and problem events. Nothing is red, because red reads as an error. Toasts and history lines are plain text, so the mod cannot colour them. The coloured lines of the table above stay for what happens in your session.
+The hook message at the start of a session is not shown in VS Code, which is why the mod and `navyk code` exist.
+
+| Kind | What happened | Toast and status line | Line under the answer | Sound |
+| --- | --- | --- | --- | --- |
+| `created` | The writer created a skill | `✨ Skill created: <names>` | `navyk created the skill <names>. See navyk log, undo with navyk rollback <id>.` | chime |
+| `updated` | The writer patched a skill or wrote a file in it | `✨ Skill updated: <names>` | `navyk updated the skill <names>. See navyk log, undo with navyk rollback <id>.` | chime |
+| `restored` | A skill came back from the archive | `✨ Skill restored: <names>` | `navyk restored the skill <names>. See navyk log.` | chime |
+| `staged` | A change waits for your approval | `✨ Skill change waits for your approval: <names>` | `navyk staged a change to <names>, it waits for your approval: /navyk:approve.` | chime |
+| `archived` | The curator or the probation sweep archived a skill | `○ Skill archived: <names>` | `navyk archived the skill <names>. See navyk log, bring it back with navyk restore <name>.` | softer chime |
+| `problem` | A background pass gave up | `○ navyk needs a look, run navyk problems: <code>` | `navyk needs a look (<code>). Run navyk problems.` | softer chime |
+
+Each batch of one kind is one line with at most three names and `and N more`. When a row has no safe name, the line gives a count instead.
+
+Several windows: the time of the last row shown lives in `$.store`, which every local session of the plugin shares. The first session that finishes a turn or starts after a row was written shows it, plays the chime and moves the marker in one call, so an event is shown once in total. It appears in the window that took it, which is not always the one you are looking at. If you only hear a chime, run `navyk log --since today`.
+
+The calm mark `○` and the shorter toast mark archived and problem events. Nothing is red, because red reads as an error. Toasts, status lines and the lines under the answer are plain text, so the mod cannot colour them. The coloured lines of the table above stay for what happens in your session.
 
 Rules that keep it quiet:
 
@@ -68,7 +79,11 @@ The code and the colour of the lines for your own session are in `plugin/hooks/r
 - `[notify] enabled = false` in `config.toml` stops navyk from writing rows. `kinds` limits them, for example `kinds = ["created", "problem"]`, and `quiet_stages` lists the problem stages that stay silent. `name_max` caps a name. The keys are in the [configuration reference](../reference/config.md).
 - Setting `gain` and the gap in the `EVENTS` block of `plugin/hooks/events.ts` changes the volume (`quietGain` 0 keeps archived and problem events silent) and the spacing. The mod's tests run with `claude plugin test plugin`, see [why](../explanation/design-choices.md#background-events-reach-the-mod-through-a-file).
 
-What the mod could not be tested in is a real VS Code window: the tests run on the plugin test kit, which stands in for the engine.
+What is verified: the tests run on the plugin test kit, which stands in for the engine, and check the text per kind, no text without rows, the marker, the batch and hostile names. What is not verified: a real VS Code window. The documentation says the line under the answer, the status line and the toast render there, but an earlier version that used only the toast and the history line produced a chime and nothing visible in a real panel, so check the line under the answer after an update and report it in an issue if it is missing.
+
+## I only hear a chime and see nothing
+
+Run `navyk log --since today`. The chime and the line come from the same call, but the window that took the event may not be the one you are looking at, and a toast is gone after a few seconds.
 
 ## How do I narrow it down?
 

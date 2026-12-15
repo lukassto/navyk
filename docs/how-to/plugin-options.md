@@ -5,7 +5,7 @@ The plugin has two options in its manifest (`userConfig` in `plugin/.claude-plug
 | Option | Title in Claude Code | Default | What it does |
 | --- | --- | --- | --- |
 | `party` | Party mod | on | Shows one coloured line and plays a short chime when a skill is created, updated, applied or restored in your session. Off switches the whole mod off. |
-| `events` | Background events | on | Shows a toast and plays the chime when the background review or the probation sweep creates, updates, archives or restores a skill, stages a change or hits a problem. Needs `party` on. Off keeps only the lines for what happens in your session. |
+| `events` | Background events | on | Shows a line under the answer, a status line and a toast, and plays the chime when the background review or the probation sweep creates, updates, archives or restores a skill, stages a change or hits a problem. Needs `party` on. Off keeps only the lines for what happens in your session. |
 
 ## How do I set them?
 

@@ -6,7 +6,7 @@ When you start a session, navyk can tell you what its background passes did sinc
 
 In a terminal session the hook shows it as one message at the top, in the form `Skills: <part> · <part>`. It appears on a fresh start only, not on a resume, `/clear` or a compaction. The message goes to you and does not enter the conversation, so Claude does not read it.
 
-The VS Code panel does not show that message. There the [mod](plugin-options.md) shows toasts for background events instead, from the file `logs/notifications.jsonl` in the navyk home, see [see what navyk did](see-what-navyk-did.md#what-do-i-see-and-hear-when-navyk-works-in-the-background). The owner code line is missing in VS Code too, so run `navyk code` in a terminal, see [the owner code](owner-code.md).
+The VS Code panel does not show that message. There the [mod](plugin-options.md) shows background events instead (a line under the answer, a status line and a toast), from the file `logs/notifications.jsonl` in the navyk home, see [see what navyk did](see-what-navyk-did.md#what-do-i-see-and-hear-when-navyk-works-in-the-background). The owner code line is missing in VS Code too, so run `navyk code` in a terminal, see [the owner code](owner-code.md).
 
 Separately from the notice, the session start tells Claude the names and short descriptions of the skills navyk made, capped by `context.skills_max`, `context.skills_chars` and `context.description_chars`. A description that is cut ends at a whole word with `...`.
 

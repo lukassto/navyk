@@ -52,13 +52,15 @@ Deciding commands such as `approve` and `rollback` need one. See [the owner code
 
 ## How do I protect the owner code?
 
-Add a deny rule for the navyk home to your Claude Code settings, so the agent's file tools cannot read or change the hashed owner codes. `navyk setup` prints it for your folder:
+Add a deny rule for the owner code file to your Claude Code settings, so the agent's file tools cannot read or change the hashed owner codes. `navyk setup` prints it for your folder:
 
 ```json
-{"permissions": {"deny": ["Read(~/.claude/navyk/**)", "Edit(~/.claude/navyk/**)"]}}
+{"permissions": {"deny": ["Read(~/.claude/navyk/owner-codes.json)", "Edit(~/.claude/navyk/owner-codes.json)"]}}
 ```
 
-Claude Code applies these rules to its file tools and to common file commands such as `cat`, not to a script that opens the file itself, so this is a barrier and not a wall. See [what we do not stop](../explanation/what-we-do-not-stop.md).
+Name only that file. Do not deny the whole navyk folder with a `/**` rule: the background reviewer runs as `claude -p` under your user settings and reads its digest from the `digests` folder there, so a rule on the folder makes its read fail with "blocked by your permission settings" and every review fails. In a real probe the file rule refused the codes file while a digest in a sibling folder stayed readable.
+
+This is not full protection. A Bash command can still read the file, because Claude Code applies these rules to its file tools, not to a script or shell command that opens the file itself, so this is a barrier and not a wall. See [what we do not stop](../explanation/what-we-do-not-stop.md#a-tainted-agent-that-gets-the-owner-code).
 
 ## Work on navyk itself
 

@@ -89,10 +89,17 @@ export const register: Register = (on, options) => {
     })
     on('turn.complete', async ($, e, next) => {
       const result = await next(e)
-      if (e.agentId === undefined) {
-        await showNewEvents($, state, false, CONFIG.chime)
+      if (e.agentId !== undefined) {
+        return result
       }
-      return result
+      // The text is the line under the answer, the channel the docs promise in the VS Code panel. The chime comes from this
+      // same call, so the sound and the text cannot part. Text another mod returned stays, ours follows it.
+      const text = await showNewEvents($, state, false, CONFIG.chime)
+      if (text === null) {
+        return result
+      }
+      const earlier = typeof result?.text === 'string' && result.text !== '' ? `${result.text}\n` : ''
+      return { ...result, text: earlier + text }
     })
   }
 
